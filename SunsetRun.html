@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sunset Run • Build 56</title>
+<title>Sunset Run • Build 57</title>
 <link rel="icon" href="data:,">
 
 <style>*{box-sizing:border-box}
@@ -766,10 +766,10 @@ to{opacity:1;transform:none}}
 </head>
 <body><noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10131a;padding:25px;font:20px Arial">Download SunsetRun.html and open it in Chrome or Edge with JavaScript enabled.</div></noscript><main id="app">
 <div id="garage">
-<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 56</b></div>
+<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 57</b></div>
 <div class="account"><div id="wins"></div><div id="cash"></div>
 <button id="sound" aria-label="Toggle audio" onclick="toggle('sound')"></button>
-<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 56</div>
+<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 57</div>
 <button id="calendarButton" onclick="openPage('Calendar')" aria-label="Championship calendar and fuel"></button>
 <div id="logo" aria-label="Sunset Run">
 <svg viewBox="0 0 420 203" aria-hidden="true">
@@ -1445,9 +1445,9 @@ function advance(r,dt,key){
   if(!r.neutral)drive(a,dt,key.gas,key.brake,key.steer,r.auto,r.track,r.assist,key.hand||0);
   if(failed(b)){b.v=0;b.skid=0;b.brake=true}
   else if(r.cpuTime==null)ai(b,r,dt);
-  else if(b.s<r.length+140){
-    // Leave the entire finish chute clear, with no collision after the flag.
-    b.s+=dt*Math.max(18,b.v);b.angle*=1-dt*4;b.roll*=1-dt*5;b.skid=0
+  else{
+    // Keep rolling at the recorded crossing speed until both cars can brake.
+    b.s+=dt*b.v;b.angle*=1-dt*4;b.roll*=1-dt*5;b.skid=0
   }
   if(!b.failure&&!a.failure&&r.cpuTime==null&&a.s<r.length&&b.s<r.length&&Math.abs(a.s-b.s)<4.25&&Math.abs(a.x-b.x)<1.95){
    contact(a,b);
@@ -1558,6 +1558,7 @@ function resizeRoad(){
  }
  });
  if(!trees.length)trees=[0,1,2].map(buildTree);
+ if(race)prepareLandscape(race.track,night);
 }
 </script>
 <script>"use strict";
@@ -2354,6 +2355,251 @@ function station(table,s){
 </script>
 <script>"use strict";
 
+// Each plot is tied to a course station and a lateral distance in metres.
+// The same layout is used for both directions of view and both times of day.
+const landscapeArt=new Map();
+function landscapePlots(track){
+ const end=routes[track][2],plots=[];
+ function place(s,x,width,kind){
+   // Leave the inside of a tight bend clear, even where it doubles back.
+   if(track){
+     const px=worldX[s]+Math.cos(heading[s])*x,pz=worldZ[s]-Math.sin(heading[s])*x;
+     for(let i=0;i<=end+220;i+=8){
+       if((px-worldX[i])**2+(pz-worldZ[i])**2<(width*.5+17)**2)return
+     }
+   }
+   plots.push({s,x,width,kind})
+ }
+ for(const side of [-1,1]){
+   for(let j=0,s=side<0?22:39;s<end+240;j++,s+=27+(j*13%19)){
+     const offset=29+Math.round(7*Math.sin(2.4*j+side));
+     place(s,side*offset,10+(j*7%9),track&&j%3===0?'rocks':j%2?'scrub':'agave');
+   }
+   const district=track?['pines','villa','rocks','village','pines','rocks','villa']:
+     ['palms','warehouse','palms','court','palms','warehouse'];
+   for(let j=0,s=side<0?65:108;s<end+270;j++,s+=64+(j*19%29)){
+     const kind=district[(j+(side>0?1:0))%district.length];
+     place(s,side*(49+(j*23%22)),kind==='rocks'?32:37+(j*7%12),kind)
+   }
+   for(let j=0,s=side<0?160:210;s<end+355;j++,s+=116+(j*37%54)){
+     const portSide=side<0?j:j+1;
+     const kind=track?['village','rocks','village','pines'][portSide%4]:portSide%2?'wharf':'town';
+     place(s,side*(95+j*13%36),65+(j*17%20),kind)
+   }
+ }
+ if(track){
+   place(274,-79,45,'beacon');
+   place(928,83,52,'beacon');
+   place(1460,-69,44,'beacon');
+   place(2020,80,54,'beacon')
+ }else{
+   place(115,-52,39,'motel');place(408,60,44,'tank');
+   place(718,-62,41,'tank');place(1010,56,39,'motel')
+ }
+ return plots.sort((a,b)=>a.s-b.s)
+}
+const landscapes=[landscapePlots(0),landscapePlots(1)];
+const landscapeKinds=landscapes.map(plots=>new Set(plots.map(p=>p.kind)));
+function landscapeSprite(kind,night){
+ const key=kind+(night?'Night':'Day');
+ if(!landscapeArt.has(key)){
+   landscapeArt.set(key,sceneryLayer(400,240,pen=>paintLandscape(pen,kind,night)))
+ }
+ return landscapeArt.get(key)
+}
+function prepareLandscape(track,night){
+ for(const kind of landscapeKinds[track])landscapeSprite(kind,night)
+}
+
+function drawLandscape(r,g,w,h,back,camera,ground){
+ const {proj,zoom,H}=camera,visible=[];
+ const far=back?265:400;
+ for(const plot of landscapes[r.track]){
+   const ahead=(plot.s-r.you.s)*(back?-1:1);
+   if(ahead< -90||ahead>far+70)continue;
+   const p=proj(plot.s),depth=p.z+p.rz*plot.x;
+   if(depth<9||depth>far)continue;
+   const scale=zoom/depth,x=w*.5+(p.u+p.rx*plot.x)*scale,width=plot.width*scale;
+   if(x+width*.5<0||x-width*.5>w)continue;
+   // The ground outside the rails is level across each station, not banked.
+   const y=H+p.y*scale;
+   if(y-width*.54>h)continue;
+   const fade=Math.min(1,(far-depth)/95,(ahead+90)/65,(far+70-ahead)/100,(depth-9)/20);
+   if(fade<=0)continue;
+   visible.push({plot,depth,x,y,width,fade})
+ }
+ visible.sort((a,b)=>b.depth-a.depth);
+ for(const {plot,depth,x,y,width,fade} of visible){
+   const sprite=landscapeSprite(plot.kind,r.night);
+   // Carry elevated plots down to the horizon on the strip's rolling hills.
+   if(y<H){
+     const half=width*.47;
+     g.globalAlpha=fade;
+     const run=(H-y)*3;
+     g.beginPath();g.moveTo(x-half-run,H+1);
+     g.bezierCurveTo(x-half-run*.5,H,x-half-run*.5,y-1,x-half,y-1);
+     g.lineTo(x+half,y-1);
+     g.bezierCurveTo(x+half+run*.5,y-1,x+half+run*.5,H,x+half+run,H+1);
+     g.fillStyle=ground;g.fill()
+   }
+   g.globalAlpha=fade*clamp(1.08-depth*.0017,.42,1);
+   sprite(g,x-width*.5,y-width*.54,width,width*.6)
+ }
+ g.globalAlpha=1
+}
+
+// Small, reusable landscape paintings. All feet and shadows meet at y = 216.
+function paintLandscape(g,kind,night){
+ const ink=night?'#10152c':'#352537',shade=night?'#192039':'#553545';
+ const stone=night?'#2d3450':'#a55b4b',rim=night?'#48516b':'#eb935b';
+ const stucco=night?'#363957':'#f6ae75',tile=night?'#443247':'#b94b38';
+ const green=night?'#162438':'#384043',leaf=night?'#253348':'#73604c';
+ const lamp=night?'#ffcf79':'#ffce87',glass=night?'#151d38':'#4a3644';
+ const box=(c,...a)=>rect(g,c,...a),poly=(c,...a)=>polygon(g,c,...a);
+ const dot=(c,...a)=>oval(g,c,...a);
+ function line(c,x,y,u,v,size=2){
+   g.strokeStyle=c;g.lineWidth=size;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+ }
+ function glow(x,y,r){
+   if(night){
+     const halo=g.createRadialGradient(x,y,0,x,y,r);
+     halo.addColorStop(0,'#ffb74c90');halo.addColorStop(1,'#ff812000');
+     dot(halo,x,y,r,r)
+   }
+   dot(lamp,x,y,2.4,2.4)
+ }
+ function bush(x,y,r){
+   for(let i=0;i<6;i++){
+     const a=x+r*(i-2.5)*.49,b=y-r*(.28+.18*Math.sin(i*4+x));
+     dot(i%2?green:ink,a,b,r*.63,r*(.42+.1*Math.cos(i+x)));
+     dot(leaf,a-2,b-r*.32,r*.39,r*.13)
+   }
+ }
+ function pine(x,y,h){
+   box(ink,x-1,y-h,3,h);
+   poly(green,x,y-h,x+h*.09,y-h*.45,x+h*.08,y-10,x,y-4,x-h*.09,y-12,x-h*.065,y-h*.68);
+   poly(leaf,x,y-h,x-h*.04,y-h*.32,x-h*.07,y-14,x-h*.092,y-h*.58)
+ }
+ function palm(x,y,h,lean){
+   const u=x+lean,v=y-h;
+   poly(ink,x-3,y,u-2,v,u+2,v,x+4,y);
+   line(stone,x-3,y,u-2,v,1.3);
+   for(let j=0;j<12;j++){
+     const dx=(j%2?1:-1)*h*(.24+.12*Math.cos(j*2.35)),dy=h*(j/29-.15);
+     g.fillStyle=j%3?ink:green;g.beginPath();g.moveTo(u,v);
+     g.quadraticCurveTo(u+dx*.7,v+dy*.5-h*.28,u+dx,v+dy);
+     for(let k=9;k>0;k--){
+       const t=k/10;
+       g.lineTo(u+dx*t,v+dy*t-h*t*(1-t)*.36+(k%2?4:0))
+     }
+     g.fill()
+   }
+ }
+ function windows(x,y,n,step,w,h){
+   for(let j=0;j<n;j++){
+     const lit=(j*7+Math.floor(x+y))%5<2;
+     box(night&&lit?lamp:glass,x+j*step,y,w,h);
+     if(w>6)box(shade,x+j*step+w*.5,y,1,h)
+   }
+ }
+ function house(x,y,w,h){
+   box(shade,x,y-h,w,h);box(stucco,x,y-h,w*.69,h);
+   box(stone,x+w*.16,y-h-13,6,14);
+   poly(tile,x-5,y-h+1,x+w*.16,y-h-13,x+w*.8,y-h-13,x+w+5,y-h+1);
+   line(ink,x-4,y-h+2,x+w+4,y-h+2,3);
+   windows(x+6,y-h+7,4,(w-8)/4,w*.11,h*.31);
+   box(ink,x+w*.41,y-h*.49,w*.14,h*.49)
+ }
+ dot(night?'#060d206e':'#40243955',200,216,185,8);
+ if(kind==='agave'||kind==='scrub'||kind==='rocks'){
+   if(kind==='rocks'){
+     for(const [x,w,h] of [[152,129,82],[220,96,58],[71,94,42],[302,66,34]]){
+       poly(shade,x-w*.45,216,x-w*.35,216-h*.65,x,216-h,x+w*.4,216-h*.76,x+w*.64,216);
+       poly(stone,x-w*.45,216,x-w*.35,216-h*.65,x,216-h,x+w*.14,216-h*.85,x-w*.08,210);
+       poly(rim,x-w*.35,216-h*.65,x,216-h,x+w*.14,216-h*.85,x-w*.08,216-h*.8)
+     }
+   }
+   for(let j=0;j<6;j++)bush(52+j*57,216,8+(j*19%17));
+   if(kind==='agave')for(const [x,h] of [[100,39],[146,62],[278,46]]){
+     for(let i=-5;i<=5;i++)poly(i%2?green:leaf,x-6,216,x+i*h*.19,216-h*(1-.027*i*i),x+6,216)
+   }
+   return
+ }
+ if(kind==='palms'||kind==='pines'){
+   for(let i=0;i<8;i++){
+     const x=58+i*40,h=67+(i*43)%87;
+     if(kind==='palms')palm(x,216,h,14*Math.sin(i*3.6));else pine(x,216,h)
+   }
+ }else if(kind==='village'||kind==='villa'||kind==='beacon'){
+   if(kind==='beacon'){
+     poly(ink,48,216,102,188,198,181,292,190,356,216);
+     poly(stucco,168,190,182,68,212,68,226,190);
+     poly(shade,204,68,212,68,226,190,208,190);
+     for(const y of [92,146])poly(tile,181-(y-68)*.11,y,213+(y-68)*.11,y,215+(y-68)*.11,y+17,179-(y-68)*.11,y+17);
+     box(ink,172,64,50,7);box(ink,180,40,34,25);
+     box(lamp,184,44,26,17);glow(197,52,36);
+     poly(tile,175,40,197,24,219,40);line(ink,197,21,197,31,3);
+     house(221,199,70,30);pine(131,207,82)
+   }else{
+     pine(62,216,86);pine(87,216,112);pine(331,216,86);
+     if(kind==='village'){
+       poly(shade,26,216,50,178,210,141,318,172,370,216);
+       for(let i=0;i<5;i++)house(65+i*48,183-Math.sin(i*.8)*24,52,25+(i*11)%16);
+       for(let i=0;i<4;i++)house(42+i*76,216,80,34+(i*13)%21)
+     }else{
+       house(116,216,169,74);house(81,216,107,39);house(223,216,92,44);pine(307,216,107)
+     }
+   }
+ }else if(kind==='wharf'||kind==='town'){
+   if(kind==='wharf'){
+     for(const x of [114,252]){
+       const y=x===114?52:78;
+       line(ink,x,y,x,211,8);line(ink,x,140,x-33,211,7);line(ink,x,140,x+33,211,7);
+       line(ink,x-43,y+50,x+96,y+9,6);line(shade,x,y,x+94,y+9);line(shade,x-40,y+50,x,y);
+       box(stone,x-44,y+45,25,16);box(tile,x-10,y+30,30,19);
+       line(ink,x+82,y+16,x+82,y+71);box(ink,x+79,y+69,6,6);glow(x,y,10)
+     }
+   }
+   for(let i=0;i<12;i++){
+     const x=26+i*29,h=kind==='town'?40+(i*37)%85:18+(i*19)%27;
+     box(i%2?shade:stone,x,216-h,34,h);box(ink,x+24,216-h,10,h);box(shade,x+6,210-h,14,7);
+     for(let y=222-h;y<211;y+=11)windows(x+4,y,3,7,4,5)
+   }
+ }else if(kind==='warehouse'){
+   for(const x of [80,109]){
+     box(shade,x,71,13,137);box(rim,x,71,3,129);box(ink,x-2,70,17,5);glow(x+6,68,9)
+   }
+   for(let j=0;j<4;j++){
+     const x=52+j*72;
+     box(stone,x,156,72,60);poly(shade,x,156,x+65,128,x+72,128,x+72,156);
+     box(ink,x+12,177,49,39);windows(x+8,160,6,10,7,9)
+   }
+ }else{
+   palm(328,216,137,12);palm(303,216,95,-5);
+   box(stone,54,164,258,52);box(stucco,54,170,237,46);
+   box(tile,48,156,270,11);windows(61,177,10,23,15,24);
+   box(ink,47,194,249,4);
+   if(kind==='tank'){
+     for(const x of [119,186])line(ink,x,83,x,178,6);
+     for(const y of [95,130]){
+       line(ink,119,y,186,y+35);line(ink,186,y,119,y+35)
+     }
+     box(shade,112,46,81,48);box(stone,115,46,47,48);
+     poly(ink,103,46,152,24,203,46);box(ink,108,90,90,6);
+     for(const y of [54,79])box(ink,112,y,81,3)
+   }else if(kind==='motel'){
+     line(ink,109,66,109,171,8);
+     poly(ink,42,61,173,77,165,124,53,117);poly('#17616a',46,65,169,80,162,120,56,114);
+     g.fillStyle=night?'#ffce86':'#ffe6ad';g.font='bold 30px Arial';g.fillText('MOTEL',54,105);
+     for(let i=0;i<7;i++)glow(61+i*15,110+i*.55,6);
+     glow(151,57,14);line(lamp,151,42,151,72);line(lamp,140,57,162,57)
+   }else palm(102,216,153,-15)
+ }
+ for(let i=0;i<8;i++)bush(39+i*46,216,7+(i*29)%14)
+}
+</script>
+<script>"use strict";
+
 // The reflection shows the front of the pursuing car, including its
 // paint, grille and lights. All coordinates here are in car widths.
 // Reuse the showroom artwork and the race car's profile. The mirror looks
@@ -2603,7 +2849,7 @@ function drawMirror(g){
  g.restore()
 }
 function refreshRoadGraphics(){
- trees=[];reflections.clear();sprites.clear();
+ trees=[];landscapeArt.clear();reflections.clear();sprites.clear();
  if(race){resizeRoad();renderRoad(race)}
 }
 canvas.addEventListener('contextrestored',refreshRoadGraphics);
@@ -2666,6 +2912,8 @@ function drawScene(r,g,w,h,back){
    g.moveTo(x1-skirt,H+1);g.lineTo(x1,y);g.lineTo(x2,y);g.lineTo(x2+skirt,H+1);g.closePath()
  }
  g.fillStyle=ground;g.fill();
+ // Draw the outer landscape first so the road, crests and signs always occlude it.
+ drawLandscape(r,g,w,h,back,camera,ground);
  const spans=[];
  for(let i=0;i<poses.length-1;i++){
    const p=poses[i],q=poses[i+1];
@@ -2786,7 +3034,7 @@ function drawScene(r,g,w,h,back){
        if(face.z>.55)reflectedCar(g,b,point(face,b.x+Math.sin(direction)*1.85),yaw-(r.track?station(heading,b.s):0)-direction);
        if(r.night&&face.z>.55){const pos=point(face,b.x+Math.sin(direction)*1.85);headlights44(g,pos.x,pos.y,2.1*pos.k)}
      }
-   }else if((b.s<r.length+135||r.rollout?.followCPU)&&b.s>=p.s&&b.s<q.s){
+   }else if(b.s>=p.s&&b.s<q.s){
     const pos=point(proj(b.s),b.x);
     const size=2.1*pos.k;
     if(pos.y<h*1.5&&pos.x>-1.5*size&&pos.x<w+1.5*size){
@@ -4848,12 +5096,14 @@ function impactAudio(d){
 // The race has one possible speed check. All pursuit distances are in metres.
 // Draw once at the start so the encounter rate does not depend on frame rate.
 const roadLimit=t=>t?55:65;
+const patrolChance=.14;
+const patrolPace=.90;
 function nightOut(day=state.season.events.length,year=state.season.year){
  return (day*2+year-1973)%5>=3
 }
 function assignPatrol(r){
  r.limit=roadLimit(r.track);
- if(Math.random()<.20)r.patrol={station:r.length*(.23+.32*Math.random()),mode:'watch'}
+ if(Math.random()<patrolChance)r.patrol={station:r.length*(.23+.32*Math.random()),mode:'watch'}
 }
 function chaseStep(r,dt){
  const p=r.patrol,a=r.you;
@@ -4862,12 +5112,13 @@ function chaseStep(r,dt){
  if(p.mode==='watch'){
    if(a.s<p.station)return;
    if(mph<=r.limit){p.mode='clear';return}
-   Object.assign(p,{mode:'chase',age:0,gap:56,early:Math.max(3,(a.v-r.limit/2.23694)/6.7+1),speed:a.v,peak:mph});
+   Object.assign(p,{mode:'chase',age:0,gap:56,early:Math.max(3,(a.v-r.limit/2.23694)/6.7+1),speed:a.v*patrolPace,peak:mph});
  }
  if(p.mode!=='chase')return;
  p.age+=dt;p.peak=Math.max(mph,p.peak);
- const top=(r.track?88:105)/2.23694;
- p.speed+=clamp(top-p.speed,-3.6*dt,5.1*dt);
+ // Scale the whole speed curve so the patrol also starts slower on a fast pass.
+ const target=(r.track?88:105)*patrolPace/2.23694;
+ p.speed+=clamp(target-p.speed,-3.6*dt*patrolPace,5.1*dt*patrolPace);
  p.gap+=(a.v-p.speed)*dt;
  const yielded=mph<=r.limit,early=yielded&&p.age<=p.early;
  if(yielded||p.age>p.early&&p.gap<=5){
@@ -5128,7 +5379,7 @@ function settle(quit=false,rollToStop=false){
  save();
  if(rollToStop&&!jumped&&!quit){
    keys={};r.throttle=0;$('#hud').classList?.add('rolling');
-   r.rollout={elapsed:0,rest:0,show:showResult,followCPU:r.cpu.s<r.length+135,
+   r.rollout={elapsed:0,rest:0,show:showResult,
      side:Math.sign(r.cpu.x-r.you.x)||-1};
    r.time=r.finish.time;
    updateHud();
@@ -5236,7 +5487,7 @@ function runOut(r,dt){
  const o=r.rollout,a=r.you,b=r.cpu;
  o.elapsed+=dt;
  slowCar(a,o.elapsed,dt);
- if(!b.failure&&o.followCPU){
+ if(!b.failure){
    if(b.s<r.length)b.s+=b.v*dt;
    else{
      o.braking=(o.braking||0)+dt;
