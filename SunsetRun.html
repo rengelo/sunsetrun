@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sunset Run • Build 55</title>
+<title>Sunset Run • Build 56</title>
 <link rel="icon" href="data:,">
 
 <style>*{box-sizing:border-box}
@@ -766,10 +766,10 @@ to{opacity:1;transform:none}}
 </head>
 <body><noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10131a;padding:25px;font:20px Arial">Download SunsetRun.html and open it in Chrome or Edge with JavaScript enabled.</div></noscript><main id="app">
 <div id="garage">
-<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 55</b></div>
+<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 56</b></div>
 <div class="account"><div id="wins"></div><div id="cash"></div>
 <button id="sound" aria-label="Toggle audio" onclick="toggle('sound')"></button>
-<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 55</div>
+<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 56</div>
 <button id="calendarButton" onclick="openPage('Calendar')" aria-label="Championship calendar and fuel"></button>
 <div id="logo" aria-label="Sunset Run">
 <svg viewBox="0 0 420 203" aria-hidden="true">
@@ -944,9 +944,15 @@ function stats(c){
 </script>
 <script>"use strict";
 
-const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',1860]];
+const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
 
-const bends=[[152,358,1/130],[417,609,-1/89],[649,794,1/114],[848,1064,-1/108],[1164,1338,1/68],[1372,1530,-1/92],[1568,1716,1/138]];
+// Start, end and signed inverse radius in metres. Negative turns left.
+const bends=[
+ [152,358,1/130],[417,609,-1/89],[649,794,1/114],[848,1064,-1/108],
+ // Unwind after turn four, sweep left, then brake on the straight for the tight right.
+ [1130,1330,-1/315],
+ [1454,1628,1/68],[1662,1820,-1/92],[1858,2006,1/138]
+];
 function curvature(s){
  for(let [a,b,k] of bends)if(s>=a&&s<b){
    const u=(s-a)/(b-a);
@@ -956,7 +962,15 @@ function curvature(s){
  }
  return 0;
 }
-function grade(s){return .027*Math.sin(s/84)+.014*Math.sin(s/39)}
+function cliffSlope(s){return .027*Math.sin(s/84)+.014*Math.sin(s/39)}
+function grade(s){
+ // Rejoin the original hills before the tight right and keep the finish approach intact.
+ const exit=bends[4][1],entry=bends[5][0];
+ if(s<=exit)return cliffSlope(s);
+ if(s>=entry)return cliffSlope(s-290);
+ const t=(s-exit)/(entry-exit);
+ return lerp(cliffSlope(s),cliffSlope(s-290),t*t*(3-2*t))
+}
 // Pier Strip stays straight. Distances and elevations are in metres.
 const pierProfile=[[50,0],[315,14],[500,5],[740,19],[925,10],[1130,19]];
 const pierWind=19; // Steady onshore headwind in m/s, shared by both lanes.
@@ -2740,8 +2754,10 @@ function drawScene(r,g,w,h,back){
    for(let v of [-1,1]){
      let start=point(p,v*6.75),end=point(q,v*6.75);
      if(start.y>h*1.8&&end.y>h*1.8)continue;
-     if(!back&&v===1&&p.s>=0&&p.s%280===70)speedBoard(g,point(p,7.15),r.limit??roadLimit(r.track),r.night);
-     if(n%7===0)scenery(p,n/7,v,r,point,g,w,back);
+     // Keep a chevron from covering the speed sign on a left bend.
+     const board=!back&&v===1&&p.s>=0&&p.s%280===70;
+     if(board)speedBoard(g,point(p,7.15),r.limit??roadLimit(r.track),r.night);
+     if(n%7===0&&!(board&&r.track))scenery(p,n/7,v,r,point,g,w,back);
      const {x,y,k}=start,xx=end.x,yy=end.y,kk=end.k;
      if(n%2===0)rect(g,'#281f2d',x,y-.85*k,.15*k,.85*k);
      polygon(g,r.night?'#303752':'#493843',x,y-.45*k,x,y-.8*k,xx,yy-.8*kk,xx,yy-.45*kk);
