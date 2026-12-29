@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sunset Run • Build 53</title>
+<title>Sunset Run • Build 55</title>
 <link rel="icon" href="data:,">
 
 <style>*{box-sizing:border-box}
@@ -50,11 +50,26 @@ small,.eyebrow{display:block;color:#ffcb78;font-size:.81rem;letter-spacing:.13em
 #spec strong{font:clamp(19px,2.1vw,44px) var(--title);letter-spacing:.028em;text-transform:uppercase;white-space:nowrap}
 #spec strong span{font:600 .55em Bahnschrift,Arial}
 #modal{z-index:8;display:grid;place-items:center;background:#050910b8;backdrop-filter:blur(7px);padding:3vh 4vw}
-article{width:min(860px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(130deg,#232933,#10151d);border-top:4px solid var(--gold);box-shadow:0 20px 70px #0009;padding:clamp(18px,3vw,40px);scrollbar-color:#6b6c71 #161920}
+article{--pad:clamp(18px,3vw,40px);--strip:64px;width:min(860px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(130deg,#232933,#10151d);border-top:4px solid var(--gold);box-shadow:0 20px 70px #0009;padding:0 var(--pad) var(--pad);scrollbar-color:#6b6c71 #161920;scroll-padding-top:calc(var(--strip) + 8px)}
+.cashStrip{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;min-height:var(--strip);margin:0 calc(-1 * var(--pad)) 16px;padding:6px var(--pad);border-bottom:1px solid var(--line);background:#121822}
+.figures{display:flex;align-items:center;flex:1;flex-wrap:wrap;gap:6px 24px;font-variant-numeric:tabular-nums}
+.figures>div:first-child{margin-right:auto;color:var(--gold)}
+.figures>div+div{text-align:right}
+.figures small{color:#e1dccf;font-size:12px;letter-spacing:.1em}
+.figures strong{display:block;font-size:clamp(24px,2.1vw,30px);line-height:1.1}
+.stat b.price,.choice b.price{font-size:1.2em;font-variant-numeric:tabular-nums}
+@media(max-width:600px),(max-height:500px){
+ article{--strip:52px}
+ .cashStrip{gap:9px;padding:5px 12px;margin-bottom:10px}
+ .figures{column-gap:10px}
+ .figures small{font-size:10px;letter-spacing:.06em}
+ .figures strong{font-size:clamp(18px,5.6vw,23px)}
+ article .cashStrip button{width:36px;height:36px}
+}
 .head,.between,.bar{justify-content:space-between;gap:14px}
 .head{margin-bottom:20px}
-.head button,#pause{width:42px;height:42px;background:#ffffff13;flex:none}
-.head button:hover,#pause:hover{background:#ffffff33}
+.cashStrip button,#pause{width:42px;height:42px;background:#ffffff13;flex:none}
+.cashStrip button:hover,#pause:hover{background:#ffffff33}
 h1,h2,h3,p{margin:0}
 h1,h2,h3,.huge{font:clamp(34px,4.2vw,60px)/1.1 var(--title);text-transform:uppercase;letter-spacing:.025em}
 h2{font-size:clamp(25px,2.5vw,36px)}
@@ -194,7 +209,7 @@ footer{bottom:4%}
 .adFilters{gap:4px}}
 @media(max-width:374px){.adFilters button,.adFilters select{padding-left:4px;padding-right:4px;font-size:13px}}
 @media(min-width:701px) and (max-height:850px){
- article:has(.adFilters){padding:20px 26px}
+ article:has(.adFilters){--pad:26px;padding-bottom:20px}
  article:has(.adFilters) .head{margin-bottom:10px}
  .adgrid .ad{min-height:77px;padding:8px}
  .paper:has(.adFilters)+.bar{margin-top:12px;padding-top:12px}
@@ -546,6 +561,8 @@ to{opacity:1}}
 /* Pacific County race posters */
 #modal:has(>article.aftermath){padding:0;background:#100e18;backdrop-filter:none}
 article.aftermath{width:100%;height:100%;max-height:none;padding:0;border:0;background:#100f18;box-shadow:none;isolation:isolate}
+.aftermath .cashStrip{margin:0;padding-inline:6vw}
+.aftermath .ending{min-height:calc(100% - var(--strip))}
 .ending{position:relative;min-height:100%;overflow:hidden;isolation:isolate;padding:7vh 6.6vw 6vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(23px,5vh,68px);--paper:#ffeac1;--ink:#13111c;color:var(--paper);background:linear-gradient(112deg,#151522,#23141e 60%,#110f19)}
 .ending:before,.ending:after,.endArt:before,.endArt:after,.rivalHero:before{content:"";position:absolute;pointer-events:none}
 .ending:before{inset:0;z-index:-1;background:linear-gradient(90deg,#12111b 0%,#12111bf7 23%,#14131e88 40%,transparent 62%),linear-gradient(0deg,#0b0b17a6,transparent 28%)}
@@ -749,10 +766,10 @@ to{opacity:1;transform:none}}
 </head>
 <body><noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10131a;padding:25px;font:20px Arial">Download SunsetRun.html and open it in Chrome or Edge with JavaScript enabled.</div></noscript><main id="app">
 <div id="garage">
-<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 53</b></div>
+<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 55</b></div>
 <div class="account"><div id="wins"></div><div id="cash"></div>
 <button id="sound" aria-label="Toggle audio" onclick="toggle('sound')"></button>
-<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 53</div>
+<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 55</div>
 <button id="calendarButton" onclick="openPage('Calendar')" aria-label="Championship calendar and fuel"></button>
 <div id="logo" aria-label="Sunset Run">
 <svg viewBox="0 0 420 203" aria-hidden="true">
@@ -778,12 +795,12 @@ to{opacity:1;transform:none}}
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),lerp=(a,b,k)=>a+(b-a)*k;
 const models=[
  {name:'Vandal 302',year:1969,kg:1460,hp:212,body:0,grip:.94,price:1600},
- {name:'Marlin Six',year:1956,kg:1330,hp:163,body:1,grip:1.04,price:940},
- {name:'Marlin V8',year:1957,kg:1520,hp:278,body:1,grip:.96,price:2450},
- {name:'Vandal 440',year:1970,kg:1540,hp:360,body:0,grip:1,price:3900},
- {name:'Ford Mustang',year:1965,kg:1280,hp:225,body:2,grip:.96,price:2150,wheelbase:2.74},
- {name:'Corvette Stingray',year:1963,kg:1420,hp:340,body:3,grip:1.02,price:4750,wheelbase:2.49},
- {name:'Pontiac GTO',year:1966,kg:1590,hp:360,body:4,grip:.99,price:4050,wheelbase:2.92},
+ {name:'Marlin Six',year:1956,kg:1330,hp:163,body:1,grip:1.04,price:900},
+ {name:'Marlin V8',year:1957,kg:1520,hp:278,body:1,grip:.96,price:1950},
+ {name:'Vandal 440',year:1970,kg:1540,hp:360,body:0,grip:1,price:2500},
+ {name:'Ford Mustang',year:1965,kg:1280,hp:225,body:2,grip:.96,price:1850,wheelbase:2.74},
+ {name:'Corvette Stingray',year:1963,kg:1420,hp:340,body:3,grip:1.02,price:2750,wheelbase:2.49},
+ {name:'Pontiac GTO',year:1966,kg:1590,hp:360,body:4,grip:.99,price:2550,wheelbase:2.92},
  {name:'Chevrolet Master De Luxe',year:1938,kg:1275,hp:150,body:5,grip:.89,price:425,wheelbase:2.85}
 ];
 const colors=['Torch red','Lagoon blue','Citrus gold','Seafoam','Violet','Arctic silver'];
@@ -806,18 +823,18 @@ const upgradeScale=.9;
 // The array positions are saved part IDs. Preserve the old factory, close and race slots.
 const transmissions=[
  {name:'Automatic',price:0,shift:.39,auto:true,ratios:[2.62,1.65,1.12]},
- {name:'4-Speed Automatic',price:330,shift:.24,auto:true,ratios:[2.85,1.90,1.35,1]},
- {name:'4-Speed Racing Manual',price:710,shift:.13,auto:false,ratios:[3.08,2.14,1.54,1.09]},
- {name:'4-Speed Manual',price:420,shift:.20,auto:false,ratios:[3.00,2.04,1.45,1.04]}
+ {name:'4-Speed Automatic',price:280,shift:.24,auto:true,ratios:[2.85,1.90,1.35,1]},
+ {name:'4-Speed Racing Manual',price:605,shift:.13,auto:false,ratios:[3.08,2.14,1.54,1.09]},
+ {name:'4-Speed Manual',price:355,shift:.20,auto:false,ratios:[3.00,2.04,1.45,1.04]}
 ];
 const transmission=c=>transmissions[c.p[3]];
 const parts=[
  [], // Engines are catalogued by exact model below.
- [['Stock carb',0,0],['Four barrel',180,23],['Twin carbs',460,48]],
- [['Cast manifold',0,0],['Headers',130,16],['Open pipes',350,34]],
+ [['Stock carb',0,0],['Four barrel',155,23],['Twin carbs',390,48]],
+ [['Cast manifold',0,0],['Headers',110,16],['Open pipes',300,34]],
  transmissions.map(t=>[t.name,t.price,t.shift]),
- [['Street',0,0],['Sport',240,.14],['Competition',600,.29]],
- [['Drums',0,0],['Front discs',190,1.3],['Race discs',470,2.4]]
+ [['Street',0,0],['Sport',205,.14],['Competition',510,.29]],
+ [['Drums',0,0],['Front discs',160,1.3],['Race discs',400,2.4]]
 ].map(group=>group.map(([name,price,rating])=>[
  name,price,+lerp(group[0][2],rating,upgradeScale).toFixed(5)
 ]));
@@ -827,14 +844,14 @@ const parts=[
 // Each line belongs to a model ID, including variants that share bodywork.
 // Limit, intake and exhaust gains, then [engine, price, output, torque peak].
 const enginePaths=[
- [390,38,25,['302 V8',0,212,4140],['302 Street V8',590,264,4250],['331 Stroker V8',1290,327,4350]],
- [245,18,12,['235 Six',0,163,3300],['235 Street Six',340,188,3500],['261 Race Six',780,215,3750]],
- [465,42,30,['283 V8',0,278,3850],['283 High Lift V8',650,332,4050],['327 Race V8',1400,393,4300]],
- [560,44,32,['440 V8',0,360,3600],['440 Six Pack V8',745,420,3850],['493 Stroker V8',1580,484,4050]],
- [425,42,28,['289 V8',0,225,4000],['289 HiPo V8',615,280,4300],['347 Stroker V8',1360,355,4450]],
- [550,44,30,['327 V8',0,340,4200],['327 Fuelie V8',810,402,4300],['377 Race V8',1680,476,4550]],
- [535,42,28,['389 V8',0,360,3700],['389 Tri Power V8',710,410,3950],['421 HO V8',1490,465,4100]],
- [270,20,14,['216 Stovebolt Six',0,150,3500],['235 Truck Six',265,190,3700],['261 Hot Rod Six',690,236,4000]]
+ [390,38,25,['302 V8',0,212,4140],['302 Street V8',495,264,4250],['331 Stroker V8',1095,327,4350]],
+ [245,18,12,['235 Six',0,163,3300],['235 Street Six',290,188,3500],['261 Race Six',660,215,3750]],
+ [465,42,30,['283 V8',0,278,3850],['283 High Lift V8',550,332,4050],['327 Race V8',1190,393,4300]],
+ [560,44,32,['440 V8',0,360,3600],['440 Six Pack V8',635,420,3850],['493 Stroker V8',1345,484,4050]],
+ [425,42,28,['289 V8',0,225,4000],['289 HiPo V8',525,280,4300],['347 Stroker V8',1155,355,4450]],
+ [550,44,30,['327 V8',0,340,4200],['327 Fuelie V8',690,402,4300],['377 Race V8',1430,476,4550]],
+ [535,42,28,['389 V8',0,360,3700],['389 Tri Power V8',605,410,3950],['421 HO V8',1265,465,4100]],
+ [270,20,14,['216 Stovebolt Six',0,150,3500],['235 Truck Six',225,190,3700],['261 Hot Rod Six',585,236,4000]]
 ].map(([limit,intake,exhaust,...engines],id)=>{
  const m=models[id];
  if(engines[0][2]!==m.hp||engines[2][2]+intake+exhaust!==limit)throw Error('Engine rating: '+m.name);
@@ -846,25 +863,29 @@ const shopPart=(c,g,l)=>g===0?enginePart(c.id,l):{g,l,q:100,make:l||g>=4?-1:mode
 </script>
 <script>"use strict";
 
+// Ratings are out of 100. They stay with the driver through upgrades and car wagers.
+function driverSkills(reaction,cornering,braking,racecraft,consistency){
+ return {reaction,cornering,braking,racecraft,consistency}
+}
 const rivals=[
- ['Jo Vega',car(1,3,[0,1,0,0,0,0]),100,.56,.67],
- ['Cal Rivers',car(0,2,[0,1,1,0,0,0]),180,.235,.785],
- ['Kit Lane',car(2,4,[0,1,1,1,1,1]),280,.21,.812],
- ['Doc Quinn',car(3,1,[0,1,1,1,1,1]),420,.195,.83],
- ['Ray Silva',car(5,BLACK,[1,1,2,1,2,2]),650,.18,.84],
- ['Eddie Pike',car(7,2,[2,2,2,2,2,2]),100,.52,.67],
- ['June Park',car(0,5,[0,1,0,1,0,0]),155,.315,.754],
- ['Lou Cruz',car(4,0,[0,1,0,0,1,0]),215,.258,.791],
- ['Pearl West',car(6,0,[0,1,2,1,1,1]),440,.194,.831],
- ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,.198,.828],
- ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,.19,.834],
- ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,.192,.836],
- ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,.187,.838],
- ['Dee Knox',car(3,2,[1,0,1,1,1,2]),490,.191,.835],
- ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,.185,.839],
- ['Toby Nash',car(7,3),75,.68,.62],
- ['Nell Brooks',car(7,0,[0,2,2,0,0,0],94),115,.46,.70],
- ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,.205,.822]
+ ['Jo Vega',car(1,3,[0,1,0,0,0,0]),100,driverSkills(62,62,60,58,66)],
+ ['Cal Rivers',car(0,2,[0,1,1,0,0,0]),180,driverSkills(82,79,80,83,82)],
+ ['Kit Lane',car(2,4,[0,1,1,1,1,1]),280,driverSkills(85,94,88,84,86)],
+ ['Doc Quinn',car(3,1,[0,1,1,1,1,1]),420,driverSkills(89,84,91,93,91)],
+ ['Ray Silva',car(5,BLACK,[1,1,2,1,2,2]),650,driverSkills(98,98,98,98,98)],
+ ['Eddie Pike',car(7,2,[2,2,2,2,2,2]),100,driverSkills(65,60,58,63,56)],
+ ['June Park',car(0,5,[0,1,0,1,0,0]),155,driverSkills(73,74,71,70,76)],
+ ['Lou Cruz',car(4,0,[0,1,0,0,1,0]),215,driverSkills(80,77,76,80,69)],
+ ['Pearl West',car(6,0,[0,1,2,1,1,1]),440,driverSkills(90,89,82,87,85)],
+ ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,driverSkills(96,74,76,75,92)],
+ ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78)],
+ ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73)],
+ ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,driverSkills(94,95,96,94,95)],
+ ['Dee Knox',car(3,2,[1,0,1,1,1,2]),490,driverSkills(91,87,94,96,89)],
+ ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84)],
+ ['Toby Nash',car(7,3),75,driverSkills(55,55,55,55,55)],
+ ['Nell Brooks',car(7,0,[0,2,2,0,0,0],94),115,driverSkills(67,66,67,65,79)],
+ ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,driverSkills(87,82,78,79,72)]
 ];
 // Append new IDs only. The display order can change independently of saved races.
 const RAY=4,TOBY=15,NELL=16,VIC=17;
@@ -919,13 +940,6 @@ function stats(c){
  const hp=c.p.slice(0,3).includes(null)?0:Math.min(path.limit,Math.round((m.hp+v[0]+v[1]+v[2])*(.65+.0035*c.health)));
  const peak=block?basePeak+c.tune*650:0;
  return {...m,engineName:block?engineName:"Empty",peak,maxHP:path.limit,kg:m.kg-(c.stripped?28:0),hp,grip:c.p[4]===null?0:m.grip+v[4],stop:c.p[5]===null?0:7.6+v[5]+v[4]*4,shift:v[3],box:transmission(c)?.ratios??[],final:c.final,tune:c.tune};
-}
-function resale(c){
- const value=c.p.reduce((sum,n,g)=>{
-   if(n===null)return sum-(c.salvage?0:factoryPrice[g]);
-   return sum+itemSpec(c.id,g,n)[1]*mounted(c,g).q/100
- },c.salvage?0:models[c.id].price);
- return Math.round(value*(.36+.002*c.health))
 }
 </script>
 <script>"use strict";
@@ -1208,14 +1222,36 @@ function contact(a,b){
 </script>
 <script>"use strict";
 
+// Seconds from green, shared with the workshop's standing start estimate.
+function reactionDelay({reaction}){
+ const lag=98-reaction;
+ return .15+.009*lag+.00008*lag*lag
+}
+
+// Sample once per race, never per frame. A missed braking point affects one
+// approach and fades by the exit. It cannot change the car's power or grip.
+function rivalForm(skills,random=Math.random){
+ const {reaction,consistency}=skills;
+ const scatter=(100-consistency)/45;
+ const jitter=()=>(2*random()-1)*scatter;
+ const delay=reactionDelay(skills)+.095*jitter();
+ const rpm=3300-50*Math.max(0,80-reaction)+900*jitter();
+ const errors=bends.map(()=>{
+   if(random()>=scatter*.34)return 0;
+   return (random()<.7?-1:1)*(.35+.65*scatter)
+ });
+ return {delay,rpm,errors,next:0}
+}
+
 // Lane offsets are measured from the road centre. Positive is right.
 // Read the next bend before turn in, then unwind towards the next straight.
-function racingLine(d,road){
+function racingLine(d,road,cornering){
  if(!road)return Math.sign(d.x||-1)*2.3;
- const preview=d.s+d.v*.85;
+ const preview=d.s+d.v*.65;
  const apex=clamp(curvature(preview)*112,-1,1);
  const entry=clamp(curvature(preview+45)*112,-1,1);
- return 1.65*apex-1.08*(1-Math.abs(apex))*entry
+ const line=1.65*apex-1.08*(1-Math.abs(apex))*entry;
+ return line*(.7+.3*(cornering-55)/43)
 }
 function passingSide(d,x,inside,skill){
  let best=-Infinity,choice=0;
@@ -1228,12 +1264,13 @@ function passingSide(d,x,inside,skill){
  }
  return choice
 }
-function tactics(d,r,dt,skill,press){
+function tactics(d,r,dt,skills){
  // The more assertive drivers look for smaller openings, with one defensive move per challenge.
  const a=r.you,road=r.track;
  const plan=d.plan??={mode:'line',side:0,aim:d.x,hold:0,used:false};
- const level=clamp((skill-.67)/.17,0,1);
- const line=racingLine(d,road);
+ const level=(skills.racecraft-55)/43;
+ const press=skills.racecraft>=70;
+ const line=racingLine(d,road,skills.cornering);
  const inside=road?clamp(curvature(d.s+d.v*1.35+6)*112,-1,1):0;
  let aim=line,limit=100,avoid=0;
  plan.hold=Math.max(0,plan.hold-dt);
@@ -1325,27 +1362,43 @@ function tactics(d,r,dt,skill,press){
  plan.aim+=clamp(aim-plan.aim,-rate*dt,rate*dt);
  return {aim:plan.aim,limit,avoid}
 }
+function cornerPace(d,skills,form,attacking){
+ while(form.next<bends.length&&d.s>=bends[form.next][1])form.next++;
+ let error=form.errors[form.next]||0;
+ if(error){
+   const [start,end]=bends[form.next];
+   error*=clamp((d.s-start+75)/60,0,1)*clamp((end-d.s)/55,0,1)
+ }
+ // Better braking lets a driver carry speed deeper into the approach.
+ // A late brake risks running wide. An early one costs time before the apex.
+ const braking=.46+.16*(skills.braking-55)/43+(attacking?.02:0)+.105*error;
+ const cornerSpeed=attacking?1.08:1.15;
+ const reserve=d.plan.mode==='pass'?.965:attacking?.935:1;
+ // pace takes lateral acceleration, which scales with the square of corner speed.
+ const lateral=(.596+.0071*(skills.cornering-55))*reserve*cornerSpeed**2;
+ return pace(d,lateral*(1-.09*Math.abs(error)),braking)
+}
 function ai(d,r,dt){
- const [,,,delay,skill]=r.rival;
- const practiced=skill>.67&&skill<.84;
+ const skills=r.rival[3];
+ const form=d.form??=rivalForm(skills);
  // Stage a controlled launch using the same rev window and grip limits as the player.
- if(r.time<delay){
-   if(practiced)d.rpm=3300;
+ if(r.time<form.delay){
+   d.rpm=form.rpm;
    return
  }
- if(practiced&&d.launch===undefined)d.launch=d.rpm>=2800&&d.rpm<=4100;
- const {aim,limit,avoid}=tactics(d,r,dt,skill,practiced);
+ if(d.launch===undefined)d.launch=d.rpm>=2800&&d.rpm<=4100;
  const road=r.track;
+ const {aim,limit,avoid}=tactics(d,r,dt,skills);
  const attacking=d.plan.mode==='pass'||d.plan.mode==='defend'||d.plan.mode==='alongside';
- const fraction=d.plan.mode==='alongside'?.985:attacking?1.013:.96;
- // Give experienced drivers later braking points without adding engine power.
- const braking=.56+(practiced ? .065*clamp((skill-.70)/.14,0,1):0);
- // Carry momentum into an open passing lane, but keep a grip reserve in traffic.
- const paceFactor=d.plan.mode==='pass'?1.046:attacking?1.015:1.074;
- const paceLimit=road?pace(d,practiced?skill*paceFactor:skill*fraction,braking+(attacking?.02:0)):100;
+ const paceLimit=road?cornerPace(d,skills,form,attacking):100;
  const speed=Math.min(limit,paceLimit);
- const need=road?curvature(d.s+d.v*.45)*d.v**2:0;
- const steering=((attacking?.84:.75)*need+(aim-d.x)*2.12-d.vy*2.02)/(d.spec.grip*9.81);
+ // Shorter steering preview in traffic keeps the car in its lane on corner entry.
+ const alongside=d.plan.mode==='alongside';
+ const preview=alongside ? .18 : attacking ? .20 : .36;
+ const need=road?curvature(d.s+d.v*preview)*d.v**2:0;
+ // Correct drift sooner when another car occupies the other lane.
+ const correction=alongside?(aim-d.x)*2.7-d.vy*2.35:(aim-d.x)*2.12-d.vy*2.02;
+ const steering=((attacking?.84:.75)*need+correction)/(d.spec.grip*9.81);
  // Keep enough front grip to hold a side by side line under power.
  const bend=clamp(Math.abs(need)/(9.81*d.spec.grip),0,1);
  const runningWide=clamp((aim-d.x-d.vy*.5)*Math.sign(need)*.58,0,1);
@@ -2802,7 +2855,14 @@ let beamTexture;
 function makeBeamTexture(){
  const image=surface(512,256),g=image.getContext('2d',{willReadFrequently:true});
  const light=g.createLinearGradient(0,256,0,0);
- light.addColorStop(0,'#ffcb8000');light.addColorStop(.18,'#ffcf8fc2');light.addColorStop(.68,'#ffd9a3c2');light.addColorStop(.96,'#ffe6bb2c');light.addColorStop(1,'#ffdfb000');
+ // Add to the blue night asphalt. Keep blue low so the reflected light
+ // reads as warm ivory even where the two lamps overlap.
+ light.addColorStop(0,'#ffcd5400');
+ light.addColorStop(.18,'#ffce58dc');
+ light.addColorStop(.52,'#ffdf75ff');
+ light.addColorStop(.70,'#ffdd68ea');
+ light.addColorStop(.96,'#ffd45b32');
+ light.addColorStop(1,'#ffd45b00');
  g.globalCompositeOperation='lighter';
  // On a level road the projected edges are straight. Use a nominal camera
  // distance of 8 metres and express horizontal offsets in focal lengths.
@@ -2872,8 +2932,8 @@ function speedBoard(g,v,limit,night){
 function headlights44(g,x,y,size){
  for(const side of [-1,1]){
    const xx=x+side*size*.354,yy=y-size*.292;
-   bloom44(g,xx,yy,size*.45+4,'#ffd596',.82);
-   oval(g,'#fff0cc',xx,yy,Math.max(1,size*.064),Math.max(1,size*.041))
+   bloom44(g,xx,yy,size*.45+4,'#ffda79',.92);
+   oval(g,'#fff8d5',xx,yy,Math.max(1,size*.064),Math.max(1,size*.041))
  }
 }
 function patrolCar(g,pos,age){
@@ -2929,6 +2989,8 @@ function migrateCareer(data){
  // Installed engines inherit the host model. Bind older loose engines once,
  // preferring the active car, then another owned matching body, then a donor.
  for(const c of data.cars)c.fuel??=16;
+ // Reprice the saved issue in place. Never bring back sold or declined ads.
+ if(data.lot?.cars)for(const c of data.lot.cars)c.ask=listingPrice(c,data.lot.day);
  for(const c of [...data.cars,...Object.values(data.rivalCars||{}),...Object.values(data.season.parking?.prepared||{}),...(data.lot?.cars||[])]){
    if(c?.mount?.[0])c.mount[0]=enginePart(c.id,c.p[0],c.mount[0].q)
  }
@@ -2980,10 +3042,11 @@ const money=x=>'$'+x.toLocaleString('en-US');
 const paintStyle=c=>models[c.id].body>=2?(c.id===7?'aspect-ratio:1199/476;':'')+'--model:var(--ride'+models[c.id].body+(c.stripped?'bare':'')+');background-image:var(--model);background-size:100% 100%;filter:'+paintFilter(c):(c.stripped?'background-image:var(--bareCar);':'')+'background-position:center '+(models[c.id].body?'bottom':'top')+';filter:'+paintFilter(c);
 const label=c=>(c.converted440?models[0].year:models[c.id].year)+' '+models[c.id].name;
 const art=c=>'<div class="carArt" style="'+paintStyle(c)+'"></div>';
-const line=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>';
+const valueLabel=value=>'<b'+(/^[+]?\$\d/.test(value)?' class="price"':'')+'>'+value+'</b>';
+const line=(a,b)=>'<div class="stat"><span>'+a+'</span>'+valueLabel(b)+'</div>';
 const btn=(a,b,p=false,dis=false)=>`<button class="btn ${p?'primary':''}" onclick="${b}" ${dis?'disabled':''}>${a}</button>`;
 const tabs=(names,sel,action)=>'<div class="tabs">'+names.map((a,i)=>`<button class="${i===sel?'selected':''}" onclick="${action}(${i})">${a}</button>`).join('')+'</div>';
-const row=(a,b,action,on=false,dis=false)=>`<button class="choice ${on?'selected':''}" onclick="${action}" ${dis?'disabled':''}><span>${a}</span><b>${b}</b></button>`;
+const row=(a,b,action,on=false,dis=false)=>`<button class="choice ${on?'selected':''}" onclick="${action}" ${dis?'disabled':''}><span>${a}</span>${valueLabel(b)}</button>`;
 const bar=(a,b)=>'<div class="bar">'+a+b+'</div>';
 let page='',rival=0,track=0,wager=1,group=0,bay=0,idx=0,race=null;
 const modal=$('#modal'),article=$('article');
@@ -3006,6 +3069,33 @@ function issuePick(day,slot,salt,count){
  x=Math.imul(x^(x>>>16),2246822507);
  return ((x^(x>>>13))>>>0)%count
 }
+// A factory car includes one set of parts. Replacing a part removes its
+// factory allowance before adding the value of the actual fitted part.
+function resale(c,best=false){
+ const price=models[c.id].price;
+ const damage=Math.round((100-c.health)*Math.min(3,price*.003));
+ let value=c.salvage?0:Math.round(price*(best ? .85 : .80))-damage;
+ for(let g=0;g<c.p.length;g++){
+   const p=mounted(c,g);
+   if(c.salvage&&!p?.l)continue;
+   if(!c.salvage)value-=spareValue({g,l:0,q:100},best);
+   // Used tires have value on the car only.
+   value+=g===4&&p?Math.floor(catalogPrice(p)*.45*p.q/100):spareValue(p,best)
+ }
+ return Math.max(0,value)
+}
+function purchaseFloor(c){
+ // Even a perfect negotiation must leave a gap above the best resale.
+ return resale(c,true)+Math.max(10,Math.round(models[c.id].price*.02))
+}
+function listingPrice(c,day){
+ const price=models[c.id].price;
+ const variation=day?(issuePick(day,c.id,3,7)-3)/100:0;
+ const damage=(100-c.health)*Math.min(4,price*.004);
+ const equipment=c.p.reduce((sum,l,g)=>l?sum+itemSpec(c.id,g,l)[1]-factoryPrice[g]:sum,0);
+ const ask=price*(1+variation)-damage+equipment*.75;
+ return Math.round(ask/5)*5
+}
 function dailyLot(day){
  if(!day)return listings.map(v=>JSON.parse(JSON.stringify(v)));
  const ids=[1,0,2,3].filter(id=>id!==[3,2,0][(day-1)%3]);
@@ -3019,8 +3109,7 @@ function dailyLot(day){
    if(i||day%2===0)kit[1+pick(2,5)]=1;
    if(i===2&&pick(5,2))kit[1+pick(6,5)]=1;
    const c=car(id,(id*2+day)%colors.length,kit,health);
-   const equipment=kit.reduce((v,t,g)=>v+itemSpec(id,g,t)[1],0);
-   c.ask=Math.round((models[id].price*(.75+.002*health+pick(3,12)/100)+equipment*.58)/5)*5;
+   c.ask=listingPrice(c,day);
    return c
  })
 }
@@ -3028,7 +3117,7 @@ function stockList(){
  if(state.lot?.day!==state.races)state.lot={day:state.races,cars:dailyLot(state.races)};
  return state.lot.cars
 }
-function asking(c){return c.ask??models[c.id].price}
+function asking(c){return Math.max(c.ask??listingPrice(c,0),purchaseFloor(c))}
 function cheapest(){
  return stockList().filter(c=>!c.declined).reduce((a,b)=>!a||asking(b)<asking(a)?b:a,null)
 }
@@ -3036,17 +3125,25 @@ function minPrice(){const c=cheapest();return c?asking(c):Infinity}
 function cheapestLabel(){return cheapest()?money(minPrice()):'None available'}
 
 function selectCar(i){idx=i;lot()}
+function tradeEstimate(price){
+ const ride=current();
+ if(!ride)return '';
+ const offer=resale(ride),left=state.cash+offer-price;
+ return line('Offer for your '+models[ride.id].name,money(offer))+
+   line(left<0?'Short after selling':'Cash after both deals',money(Math.abs(left)))+
+   '<p class="note">Estimate at opening prices. Sell separately in My cars.</p>'
+}
 function lot(){
  if(!current())section=0;
  if(page==='Classifieds'&&section)return section===1?newsstand():section===3?salesDesk():spareRack();
  const buying=page==='Classifieds',list=buying?stockList():state.cars;
- if(buying&&!list.length)return panel('Classifieds',marketTabs()+'<p class="note">Sold out. New cars after your next run.</p>','Issue '+(state.races+1)+' / '+money(state.cash));
+ if(buying&&!list.length)return panel('Classifieds',marketTabs()+'<p class="note">Sold out. New cars after your next run.</p>','Issue '+(state.races+1));
  idx=clamp(idx,0,list.length-1);
  const c=list[idx],price=buying?asking(c):resale(c);
  let left=list.map((v,i)=>row(label(v)+'<br><em>'+paintName(v)+' · '+stats(v).hp+' hp · '+v.health+'%</em>',buying?v.declined?declineTag():money(asking(v)):state.active===i?'Driving':'#'+(i+1),'selectCar('+i+')',idx===i)).join('');
  let actions=buying?c.declined?btn('Negotiation declined','',false,true):btn('Negotiate purchase',"bargain('buyCar',"+idx+")",true):btn('Drive','choose()',true,state.active===idx)+btn('Negotiate sale',"bargain('sellCar',"+idx+")");
 
- panel(current()?page:'Buy a replacement',(!current()?'<p>'+state.noRide+' Choose a car to continue.</p><br>':buying?marketTabs():'')+'<div class="grid"><div>'+left+'</div>'+preview(c)+'</div>'+bar('<span class="note">'+(buying?c.declined?'Negotiation declined. New listings after your next run.':'Asking '+money(price)+' · '+(!current()&&list.filter(v=>!v.declined&&asking(v)<=state.cash).length===1?'Losing your last affordable offer ends your career.':'New stock after each run'):'Buyer offers '+money(price)+(list.length===1?' · Last car':' · Includes fitted parts'))+'</span>','<div class="row">'+actions+'</div>'),(buying?'Classifieds / Issue '+(state.races+1):'Garage')+' / '+money(state.cash),true)
+ panel(current()?page:'Buy a replacement',(!current()?'<p>'+state.noRide+' Choose a car to continue.</p><br>':buying?marketTabs():'')+'<div class="grid"><div>'+left+'</div>'+'<div>'+preview(c)+(buying&&!c.declined?tradeEstimate(price):'')+'</div></div>'+bar('<span class="note">'+(buying?c.declined?'Negotiation declined. New listings after your next run.':'Asking '+money(price)+' · '+(!current()&&list.filter(v=>!v.declined&&asking(v)<=state.cash).length===1?'Losing your last affordable offer ends your career.':'New stock after each run'):'Buyer offers '+money(price)+(list.length===1?' · Last car':' · Includes fitted parts'))+'</span>','<div class="row">'+actions+'</div>'),(buying?'Classifieds / Issue '+(state.races+1):'Garage'),true,buying?(c.declined?{}:{Asking:price}):{Offer:price})
 }
 function buy(price){
  const list=stockList(),c=list[idx];if(!c||c.declined)return;
@@ -3081,12 +3178,12 @@ function emptyGarage(rayWon=false){
  endOfRoad(rayWon)
 }
 // Results have their own poster layout. Keep the timing slip available on demand.
-function ending({title,kicker,lead,story,actions,details='',scene='',style='loss',remark=''}){
+function ending({amounts,title,kicker,lead,story,actions,details='',scene='',style='loss',remark=''}){
  modal.hidden=false;venue.inert=true;$('#garage').inert=true;
  article.className='aftermath';
  const words=title.split(' ');
  const extra=details?'<details class="slip"><summary>Race details</summary><div>'+details+'</div></details>':'';
- article.innerHTML='<section class="ending '+style+'"><div class="endArt" aria-hidden="true">'+scene+'</div>'+
+ article.innerHTML=cashStrip(amounts)+'<section class="ending '+style+'"><div class="endArt" aria-hidden="true">'+scene+'</div>'+
  '<div class="endCopy"><div class="endKicker"><i></i>'+kicker+'</div>'+
  '<h1 aria-label="'+title+'"><span>'+words[0]+'</span> <span>'+words.slice(1).join(' ')+'</span></h1>'+
  '<div class="endLead">'+lead+'</div><p class="endStory">'+story+'</p>'+remark+extra+'</div>'+
@@ -3098,7 +3195,7 @@ function endOfRoad(rayWon=false){
  const cash=state.cash,price=minPrice(),count=state.wins;
  const short=Number.isFinite(price)?money(price-cash)+' short':'No cars left';
  const reason=Number.isFinite(price)?'You have '+money(cash)+'. The cheapest car costs '+money(price)+'.':'No seller in this issue will sell you a car.';
- ending({title:'Game Over',style:'bankrupt',kicker:'Pacific County &nbsp; / &nbsp; '+state.season.year+' &nbsp; / &nbsp; '+count+(count===1?' win':' wins'),
+ ending({amounts:Number.isFinite(price)?{Cheapest:price}:{},title:'Game Over',style:'bankrupt',kicker:'Pacific County &nbsp; / &nbsp; '+state.season.year+' &nbsp; / &nbsp; '+count+(count===1?' win':' wins'),
    lead:short,story:state.noRide+' '+reason,remark:rayWon?rayRemark:'',
    actions:btn('Main menu','mainMenu()')+btn('Restart career','resetGame()',true),scene:`<svg aria-hidden="true" class="lastRoad" viewBox="0 0 960 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -3151,7 +3248,7 @@ function lossPoster({title,course,opponentCar,who,stake,bet,ride,reason,details,
  const rider=rivals.findIndex(a=>a[0]===who);
  const scene='<div class="rivalHero">'+art(opponentCar)+'' + driverArt(Math.max(0,rider)) + '</div>';
  const after=!current()?'Buy a replacement to stay in the race.':!remaining()?(champion()?'Season complete. You won the title.':'The season is over.'):'';
- ending({title,kicker:course+' &nbsp; / &nbsp; '+(bet===2?'Pink slips':bet===1?'Cash race':'Free test'),scene,
+ ending({amounts:bet===1?{Lost:stake}:{},title,kicker:course+' &nbsp; / &nbsp; '+(bet===2?'Pink slips':bet===1?'Cash race':'Free test'),scene,
    lead,story:reason+(after?' '+after:'')+'<span class="endBalance">'+money(state.cash)+' cash &nbsp; · &nbsp; '+timeLeft()+'</span>',
    actions:resultButtons(),remark:rayWon?rayRemark:'',details})
 }
@@ -3300,10 +3397,16 @@ function recordStart(stake){
  state.season.events.push(event);
  save();return event
 }
+function fuelOrder(){return Math.min(Math.ceil(16-gallons()),state.cash)}
+function fuelAction(n){return n>=16-gallons()?'Fill tank':'Add '+n+' gal'}
+function fuelQuote(){
+ const price=fuelOrder();
+ return price?{[fuelAction(price)]:price}:{}
+}
 function fuelButtons(){
- const room=16-gallons(),can=Math.min(Math.ceil(room),state.cash);
+ const room=16-gallons(),can=fuelOrder();
  if(!can)return room?'<span class="note">Fuel costs $1 per gallon.</span>':'<span class="note">Tank full</span>';
- return (can>1?btn('1 gal · $1','refuel(1)'):'')+btn((can>=room?'Fill tank':'Add '+can+' gal')+' · '+money(can),'refuel('+can+')')
+ return (can>1?btn('1 gal · $1','refuel(1)'):'')+btn(fuelAction(can)+' · '+money(can),'refuel('+can+')')
 }
 function refuel(n){
  const c=current();
@@ -3334,7 +3437,7 @@ function calendar(){
  const left='<div>'+stage+'<p class="note plan">One day per start. Tests give no credit. Out means a crash or retirement. Jail costs the next three days of June.</p></div>';
  const tank='<div class="tank"><div><small>'+models[current().id].name+' / Fuel</small><b>'+gallons()+' of 16 gal</b></div><div class="row">'+fuelButtons()+'</div></div>';
  panel(n?'Championship calendar':won?'Season won':'Season over','<div class="grid">'+left+right+'</div>'+tank+
- bar(btn('Garage','closePage()'),n?btn('Race night',"openPage('Race')",true):btn('Start June '+(year+1),'nextSeason()',true)),money(state.cash)+' / Deadline June 30, '+year);
+ bar(btn('Garage','closePage()'),n?btn('Race night',"openPage('Race')",true):btn('Start June '+(year+1),'nextSeason()',true)),'Deadline June 30, '+year,true,fuelQuote());
 }
 function nextSeason(){
  if(remaining()||race||state.pending)return;
@@ -3521,7 +3624,7 @@ function inspectZone(z){
  const summary=[line('Output',m.hp+' hp')+line('Torque peak',m.peak?m.peak+' rpm':'No engine'),line('Grip',Number(m.grip.toFixed(3))+' g')+line('Braking',(Math.min(m.stop,m.grip*9.81)/.3048).toFixed(2)+' ft/s²'),line('Car condition',c.health+'%'),line('Shift time',m.box.length?Math.round(m.shift*1000)+' ms':'No gearbox')][z];
  const extra=z===0||z===3?btn('Tune','bench(1,'+(z===0?0:3)+')',true):btn('Workbench','bench(0,'+(z===1?4:0)+')',true);
  page='Inspect';article.scrollTop=0;
- panel(title,'<div class="grid"><div>'+art(c)+summary+'</div><div><small>Fitted to your car</small>'+details+'</div></div>'+bar(btn('Garage','closePage()'),extra),label(c)+' / '+money(state.cash))
+ panel(title,'<div class="grid"><div>'+art(c)+summary+'</div><div><small>Fitted to your car</small>'+details+'</div></div>'+bar(btn('Garage','closePage()'),extra),label(c))
 }
 </script>
 <script>"use strict";
@@ -3607,11 +3710,12 @@ function meet(){
  const left='<small>'+(titleRace()?(roadFinal()?'Championship final':'Championship qualifier'):'Challenging')+'</small><h2 class="gold">'+name+'</h2>'+line('Car',label(c))+line('Power',stats(c).hp+' hp')+line('Weight',pounds(stats(c).kg)+' lb')+line('Pier Strip',courseMark(0))+line('Cliff Road',courseMark(1))+'<br>'+btn('‹ Diner','goDiner()');
  const right='<div class="rivalStand"><canvas width="600" height="202" tabindex="0" id="rivalPreview" aria-label="Rotate '+label(c)+' with arrow keys or drag"></canvas><div><b>'+label(c)+'</b><span>Drag to rotate</span></div></div><small>'+routes[track][1]+' / '+(track?'1.16 mi':'3,960 ft')+' / '+(nightOut()?'Night':'Sunset')+' / '+roadLimit(track)+' mph limit</small>'+raceTabs(['Pier Strip','Cliff Road'],track,'pickTrack')+'<small>Stakes</small>'+raceTabs(['Free run','Cash','For cars'],wager,'pickBet',true)+line('Your gearbox',gearbox?.name??'Empty')+'<p class="note">On green, press E for '+(gearbox?.auto?'Drive. Shifts are automatic.':'first gear. Lift to shift with E or Q.')+' An early start loses the race.</p><p class="note">Patrols can stop you for speeding. Fines cost $20 to $75. If you cannot pay, you spend three days in jail.</p>';
  const reason=raceBlock();
- const desc=reason||(wager===2?(titleRace()?'Pink slips. ':'Ask for pink slips. ')+wagerTerms():wager===1?'Bet '+money(bettingLine().open)+(track?'. Accept, counter or walk away.':'. Cash only on Pier Strip.'):'No prize or title progress. Damage and repair costs still apply.');
+ const bet=wager===1&&!reason?bettingLine().open:0;
+ const desc=reason||(wager===2?(titleRace()?'Pink slips. ':'Ask for pink slips. ')+wagerTerms():wager===1?'Bet '+money(bet)+(track?'. Accept, counter or walk away.':'. Cash only on Pier Strip.'):'No prize or title progress. Damage and repair costs still apply.');
  const goal=raceGoal();
  const overview='<button class="raceDate" onclick="openPage(\'Calendar\')"><b>'+calendarLine()+'</b><span>'+seasonGoal()+' ›</span></button>';
  const tank='<div class="tank"><div><small>Cost per start</small><b>'+costLine()+'</b></div><div class="row"><b>'+gallons()+' gal left</b>'+fuelButtons()+'</div></div>';
- panel('Race night',overview+'<div class="grid"><div>'+left+'<p class="note">'+goal+'</p></div><div>'+right+'<p class="raceTerms">'+desc+'</p></div></div>'+tank+bar('<div><small>Your ride</small>'+label(current())+' · '+stats(current()).hp+' hp</div>',btn(wager===2?(titleRace()?'Review pink slips':'Propose cars'):wager?'Negotiate':'Start test','start()',true,!!reason)),money(state.cash)+' / '+(state.best[recordSlot(track)]?'Best '+state.best[recordSlot(track)].toFixed(2)+' s':'Pacific County'));
+ panel('Race night',overview+'<div class="grid"><div>'+left+'<p class="note">'+goal+'</p></div><div>'+right+'<p class="raceTerms">'+desc+'</p></div></div>'+tank+bar('<div><small>Your ride</small>'+label(current())+' · '+stats(current()).hp+' hp</div>',btn(wager===2?(titleRace()?'Review pink slips':'Propose cars'):wager?'Negotiate':'Start test','start()',true,!!reason)),(state.best[recordSlot(track)]?'Best '+state.best[recordSlot(track)].toFixed(2)+' s':'Pacific County'),true,bet?{...fuelQuote(),Bet:bet}:fuelQuote());
  showOpponent(c)
 }
 </script>
@@ -3634,10 +3738,16 @@ function home(){
  $('#spec').innerHTML=[['Current ride',label(c)],['Power',m.hp+' <span>HP</span>'],['Weight',pounds(m.kg)+' <span>LB</span>'],['Condition',c.health+'%']].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('');
 }
 
-function panel(title,body,sub='Garage  /  '+money(state.cash),closable=true){
+function cashStrip(amounts,closable=false){
+ const figures=Object.entries({Cash:state.cash,...amounts}).map(([name,value])=>
+   '<div><small>'+name+'</small><strong>'+money(value)+'</strong></div>').join('');
+ const close=closable?'<button aria-label="Close" onclick="closePage()">'+icon('close')+'</button>':'';
+ return '<div class="cashStrip"><div class="figures" aria-live="polite">'+figures+'</div>'+close+'</div>'
+}
+function panel(title,body,sub='Garage',closable=true,amounts={}){
  article.className='';
  const top=article.scrollTop;modal.hidden=false;venue.inert=true;$('#garage').inert=true;
- article.innerHTML=`<div class="head"><div><small>${sub}</small><h1>${title}</h1></div>${closable?'<button aria-label="Close" onclick="closePage()">'+icon('close')+'</button>':''}</div>${body}`;
+ article.innerHTML=cashStrip(amounts,closable)+`<div class="head"><div><small>${sub}</small><h1>${title}</h1></div></div>${body}`;
  article.scrollTop=top;
 }
 function closePage(){
@@ -3864,7 +3974,7 @@ function newsstand(){
  }
  const count=ads.length+(ads.length===1?' AD':' ADS');
  const paper='<div class="paper"><div class="mast"><strong>Pacific County Post</strong><span aria-live="polite">ISSUE '+(ed.number+1)+' &nbsp; / &nbsp; '+count+' &nbsp; / &nbsp; PAGE '+(folio+1)+' OF '+pages+'</span></div>'+adControls()+'<div class="adgrid">'+(cards||'<p class="noAds">No matching parts in this issue.</p>')+'</div></div>';
- panel('Classifieds',marketTabs()+paper+bar('<span class="note">Select an ad to inspect. New issue after each race.</span>','<div class="row">'+(folio?btn('‹ Previous','turnPaper('+(folio-1)+')'):'')+(folio+1<pages?btn('Next page ›','turnPaper('+(folio+1)+')'):'')+'</div>'),label(current())+' / '+money(state.cash))
+ panel('Classifieds',marketTabs()+paper+bar('<span class="note">Select an ad to inspect. New issue after each race.</span>','<div class="row">'+(folio?btn('‹ Previous','turnPaper('+(folio-1)+')'):'')+(folio+1<pages?btn('Next page ›','turnPaper('+(folio+1)+')'):'')+'</div>'),label(current()))
 }
 </script>
 <script>"use strict";
@@ -3872,9 +3982,9 @@ function newsstand(){
 // Factory parts have their own retail value, separate from the upgrade price table.
 const factoryPrice=[90,25,20,55,0,30];
 const resaleBasis=p=>p.l?catalogPrice(p):factoryPrice[p.g];
-function spareValue(p){
+function spareValue(p,best=false){
  if(!p||p.g===4||p.q<=0)return 0;
- return Math.max(1,Math.floor(resaleBasis(p)*.60*p.q/100))
+ return Math.max(1,Math.floor(resaleBasis(p)*(best ? .65 : .60)*p.q/100))
 }
 function stockSpare(c,g){
  return spares().find(p=>p.g===g&&!p.l&&p.q>0&&fits(p,c))
@@ -3901,7 +4011,7 @@ function salesDesk(receipt=''){
  const stock=partNames.map((_,g)=>mounted(car,g)).filter(Boolean);
  const left='<div><small>On the shelf · '+shelf.length+'</small>'+(items(shelf,false)||'<p class="note">No spares yet. Fit an upgrade to put the old part here.</p>')+'</div>';
  const right='<div><small>Fitted · '+label(car)+'</small>'+items(stock,true)+'</div>';
- panel('Sell parts',marketTabs()+receipt+'<p class="note saleIntro">Select an offer to negotiate. Fitted parts need a replacement. Check the swap and any cost before accepting.</p><div class="grid saleRows">'+left+right+'</div>'+bar(btn('Browse ads','openMarket(1)'),btn('Workshop',"openPage('Workshop')")),money(state.cash)+' / Garage')
+ panel('Sell parts',marketTabs()+receipt+'<p class="note saleIntro">Select an offer to negotiate. Fitted parts need a replacement. Check the swap and any cost before accepting.</p><div class="grid saleRows">'+left+right+'</div>'+bar(btn('Browse ads','openMarket(1)'),btn('Workshop',"openPage('Workshop')")),'Garage')
 }
 function saleReceipt(p,net,note=''){
  return '<p class="swapReceipt" role="status"><b>Sold</b> '+partTitle(p)+' · '+(net<0?'Paid ':'Received ')+money(Math.abs(net))+' · Cash '+money(state.cash)+(note?'<br>'+note:'')+'</p>'
@@ -3955,7 +4065,7 @@ function inspectPart(i){
  const p=partAd(i),short=p.price>state.cash;
  article.scrollTop=0;
  const hint=short?money(p.price-state.cash)+' above your budget':money(catalogPrice(p)-p.price)+' below retail';
- panel('Inspect part',comparison(p)+bar('<span class="note">Asking '+money(p.price)+' · '+hint+'</span>','<div class="row">'+btn('Pass','openMarket(1)')+btn('Negotiate price',"bargain('buyPart',"+i+")",true)+'</div>'),'Classifieds / '+money(state.cash))
+ panel('Inspect part',comparison(p)+bar('<span class="note">Asking '+money(p.price)+' · '+hint+'</span>','<div class="row">'+btn('Pass','openMarket(1)')+btn('Negotiate price',"bargain('buyPart',"+i+")",true)+'</div>'),'Classifieds',true,{Asking:p.price})
 }
 function buyPart(i,install,price=partAd(i).price){
  if(!Number.isInteger(i)||i<0||i>17||partBlocked(i))return;
@@ -3969,7 +4079,7 @@ function buyPart(i,install,price=partAd(i).price){
 function spareRack(swap=''){
  const list=spares().slice().reverse().map(p=>'<div class="rackRow">'+row(partTitle(p)+' · '+p.q+'%<br><em>'+partNames[p.g]+' / '+application(p)+'</em>',fits(p,current())?'Inspect ›':'Other car ›','inspectSpare('+p.uid+')')+saleButton(p)+'</div>').join('');
  panel('Classifieds',marketTabs()+swap+(list||'<p>Your shelf is empty. Buy a part to store or remove an upgrade in the workshop.</p>')+
-   bar(btn('Browse ads','openMarket(1)'),btn('Workshop',"openPage('Workshop')",true)),label(current())+' / '+money(state.cash))
+   bar(btn('Browse ads','openMarket(1)'),btn('Workshop',"openPage('Workshop')",true)),label(current()))
 }
 function inspectSpare(uid){
  const p=spares().find(a=>a.uid===uid);if(!p)return;
@@ -3977,12 +4087,12 @@ function inspectSpare(uid){
  const offer=spareValue(p);
  panel('Spare part',comparison(p)+bar(btn('Back','openMarket(2)')+
    (offer?btn('Sell · '+money(offer),"bargain('sellPart',"+uid+")"):btn('Discard','confirmSale('+uid+')')),
-   btn('Fit for free','useSpare('+uid+',true)',true,!fits(p,current())||!p.q)),label(current())+' / '+money(state.cash))
+   btn('Fit for free','useSpare('+uid+',true)',true,!fits(p,current())||!p.q)),label(current()),true,{Offer:offer})
 }
 function confirmSale(uid){
  const p=spares().find(a=>a.uid===uid);if(!p)return;
  const offer=spareValue(p);
- panel(offer?'Sell part?':'Discard part?',line(partTitle(p),p.q+'%')+bar(btn('Keep it','inspectSpare('+uid+')'),btn(offer?'Accept '+money(offer):'Discard for $0','useSpare('+uid+',false)',true)))
+ panel(offer?'Sell part?':'Discard part?',line(partTitle(p),p.q+'%')+bar(btn('Keep it','inspectSpare('+uid+')'),btn(offer?'Accept '+money(offer):'Discard for $0','useSpare('+uid+',false)',true)),'Garage',true,{Offer:offer})
 }
 function useSpare(uid,install,price){
  const list=spares(),i=list.findIndex(a=>a.uid===uid),p=list[i],c=current();
@@ -4114,16 +4224,17 @@ function tradeItem(kind,id,mood=Math.random()){
  }else return;
  const quality=carItem?carItem.health:part.q;
  // Draw patience once per negotiation. The same quote is used through confirmation.
- const room=kind==='shop' ? .05+.10*mood : sale ? .045+.095*mood : .09+.105*mood+(100-quality)*.0008;
- let limit=Math.round(base*(1+(sale?room:-room)));
- if(kind==='buyPart'||kind==='sellPart'||kind==='sellFitted'){
-   const ceiling=Math.max(1,Math.floor(resaleBasis(part)*.65*quality/100));
+ let limit;
+ if(kind==='sellCar')limit=Math.round(lerp(base,resale(carItem,true),.3+.7*mood));
+ else if(kind==='buyCar')limit=Math.max(purchaseFloor(carItem),Math.round(base*(.95-.07*mood)));
+ else if(kind==='shop')limit=Math.round(base*(.95-.10*mood));
+ else{
+   const ceiling=spareValue(part,true);
    // Vary the discount even on a bargain ad, keeping purchase above the best resale.
    if(sale)limit=base+Math.ceil(Math.max(0,ceiling-base)*(.08+.92*mood));
    else if(part.g===4)limit=base-Math.round(base*(.02+.10*mood));
    else limit=base-Math.round(Math.min(base-ceiling,base*.22)*(.35+.65*mood))
  }
- if(kind==='buyCar')limit=Math.max(limit,Math.ceil(resale(carItem)*1.14));
  return {kind,id,owner,carItem,part,base,credit,fee,replacement,sale,limit,mood,quality,day:state.races,
     name:carItem?label(carItem):partTitle(part),person:sale?'Buyer':kind==='shop'?'Mechanic':'Seller'}
 }
@@ -4179,20 +4290,22 @@ function offerPrice(n){
 function showTrade(){
  const t=trade,amount=t.amount,net=amount-t.credit-t.fee;
  const balance=state.cash+(t.sale?net:-net),last=t.kind==='sellCar'&&state.cars.length===1;
+ const flow=(t.sale?net>=0:net<0)?'You receive':'You pay';
+ const amounts=t.closed?{}:{...(t.credit||t.fee?{Offer:amount}:{}),[flow]:Math.abs(net)};
  const item='<div class="paper ticket tradeItem">'+(t.carItem?art(t.carItem):engraving(t.part.g))+
    '<em>'+(t.carItem?paintName(t.carItem)+' · '+stats(t.carItem).hp+' hp':partNames[t.part.g]+' · '+application(t.part))+'</em><strong>'+t.name+'</strong>'+
    line('Condition',t.quality+'%')+line(t.sale?'Opening offer':'Asking price',money(t.base))+'</div>';
  const title=t.closed?(t.sale?'No deal':'Negotiation declined'):t.agreed?'Agreed price':t.done?'Final price':t.turns?'Current offer':t.sale?'Buyer offers':'Seller asks';
  const summary='<div class="tradeSummary"><small>'+title+'</small><h2 class="gold">'+(t.closed?(t.sale?'Declined':'Unavailable'):money(amount))+'</h2>'+
-   (t.closed?'':(t.credit?line('Trade credit',money(t.credit)):'')+(t.fee?line('New factory part',money(t.fee)):'')+line((t.sale?net>=0:net<0)?'You receive':'You pay',money(Math.abs(net)))+line(balance<0?'Short by':'Cash after deal',money(Math.abs(balance))))+'</div>';
+   (t.closed?'':(t.credit?line('Trade credit',money(t.credit)):'')+(t.fee?line('New factory part',money(t.fee)):'')+line(flow,money(Math.abs(net)))+line(balance<0?'Short by':'Cash after deal',money(Math.abs(balance))))+'</div>';
  const chat='<div class="bids" aria-live="polite">'+(t.bid?'<p><b>You</b> '+money(t.bid)+'</p>':'')+'<p><b>'+t.person+'</b> '+t.reply+'</p></div>';
  let bids='';
  if(!t.done){
-   const rates=t.sale?[1.04,1.10,1.20]:[.80,.90,.96];
+   const rates=t.kind==='sellCar'?[1.02,1.04,1.06]:t.kind==='buyCar'?[.88,.92,.96]:t.sale?[1.04,1.10,1.20]:[.80,.90,.96];
    const options=[...new Set(rates.map(x=>Math.round(amount*x)))].filter(n=>n>0&&n!==amount);
    const max=state.cash+t.credit;
    if(!t.sale&&max>0&&max<amount&&!options.includes(max))options.push(max);
-   const initial=t.sale?Math.ceil(amount*1.08):Math.min(Math.floor(amount*.90),max);
+   const initial=t.sale?Math.ceil(amount*(t.carItem?1.04:1.08)):Math.min(Math.floor(amount*.90),max);
    bids='<small>'+(t.sale?'Ask for more':'Make a lower offer')+'</small><div class="haggle"><div class="row">'+options.map(n=>btn(money(n),'offerPrice('+n+')',false,!t.sale&&n>max)).join('')+
    '</div><div class="customPrice"><label>$ <input id="priceBid" aria-label="Your price in dollars" type="number" inputmode="numeric" min="1" step="1" max="999999" value="'+initial+'"></label>'+btn('Send offer','submitPrice()')+'</div></div><p id="priceError" role="alert"></p>'
  }
@@ -4212,7 +4325,7 @@ function showTrade(){
  }
  panel(t.sale?'Negotiate sale':'Negotiate price','<div class="grid tradeTop">'+item+summary+'</div>'+chat+bids+
    (t.closed&&!t.sale?'<p class="note tradeNote">'+(!current()&&state.cash<minPrice()?state.noRide:'This offer is closed for this issue. Choose another listing or return after your next run.')+'</p>':note&&!t.closed?'<p class="note tradeNote">'+note+'</p>':'')+bar(btn(t.closed?'Back':'Walk away','cancelTrade()'),'<div class="row">'+controls+'</div>'),
-   (t.kind==='shop'?'Workshop':'Classifieds')+' / Cash '+money(state.cash),!!current());
+   (t.kind==='shop'?'Workshop':'Classifieds'),!!current(),amounts);
  if(!t.done)$('#priceBid').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitPrice()}}
 }
 function submitPrice(){offerPrice(Number($('#priceBid').value))}
@@ -4265,7 +4378,7 @@ function estimate(c){
  }
  return [sixty.toFixed(2), (steps/120).toFixed(2),Math.round(car.v*2.23694)]
 }
-const conversionCost=1500;
+const conversionCost=950;
 function canConvert(c){return c?.id===0&&(standingsForSeason().ready||champion())&&!race&&!state.pending}
 function convertedBuild(c){
  const build={...c,id:3,converted440:true,p:[...c.p],mount:[...(c.mount||[])]};
@@ -4280,7 +4393,7 @@ function conversionQuote(){
  const cost=left<0?money(-left)+' short':money(left)+' left after conversion';
  const note='<p class="note">The shop fits a stock 440 V8 and stores your old engine on the shelf. Other parts, paint and tuning stay. This change is permanent.</p>';
  article.scrollTop=0;
- panel('440 conversion','<div class="grid">'+summary+'</div>'+note+bar(cost,btn('Back','workshop()')+btn('Convert for '+money(conversionCost),'convert440()',true,left<0)),label(c)+' / '+money(state.cash))
+ panel('440 conversion','<div class="grid">'+summary+'</div>'+note+bar(cost,btn('Back','workshop()')+btn('Convert for '+money(conversionCost),'convert440()',true,left<0)),label(c),true,{Conversion:conversionCost})
 }
 function convert440(){
  const c=current();
@@ -4307,7 +4420,7 @@ function runTest(){
  let left='<div>'+art(c)+'<br><small>Current setup</small>'+line('Gearbox',transmission(c).name)+line('Final drive',c.final.toFixed(2))+line('Peak torque',m.peak+' rpm')+line('Output',m.hp+' hp')+'</div>';
  let right='<div><small>Pier Strip simulation · 3,960 ft</small>'+line('60 mph in',+test[0]?test[0]+' s':'Not reached')+line('Elapsed time',test[1]+' s')+line('Trap speed',test[2]+' mph')+line('Factory time',stockTime[1]+' s')+'<br><p class="note">Times include the hills and headwind. They assume a standing start and shifts at 5,840 RPM. The factory car starts at full health. Your result includes current wear.</p></div>';
  if(qualified()&&!champion()){
-   const ray=opponent(4),target=+estimate(ray[1])[1]+ray[3];
+   const ray=opponent(RAY),target=+estimate(ray[1])[1]+reactionDelay(ray[3]);
    right+=line('Ray with reaction',target.toFixed(2)+' s')+line('You with 0.25 s reaction',(+test[1]+.25).toFixed(2)+' s')+'<p class="note">Pier Strip estimates assume no launch boost. '+(roadFinal()?'For Cliff Road check tire and brake wear.':raySetup(c))+'</p>'
  }
  panel('Performance estimate','<div class="grid">'+left+right+'</div>'+bar(btn('Back to workshop','workshop()'),btn('Race',"openPage('Race')",true)),label(c))
@@ -4347,7 +4460,7 @@ function workshop(receipt=''){
  '<small>Body color</small><br><div class="row">'+colors.map((n,i)=>`<button title="${n}" aria-label="${n}" style="background:${swatches[i]}" onclick="paint(${i})" class="chip ${c.paint===i?'selected':''}"></button>`).join('')+'</div><br><h3>'+paintName(c)+'</h3><p>Paint is free. Pick a color to apply it.</p>';
  body='<div class="grid">'+preview(c)+'<div>'+info+'</div></div>'
  }
- panel('Workshop',top+receipt+(missing?'<p class="note">'+missing+'</p>':'')+body+bar('<div><b>Car condition · '+c.health+'%</b><br><span class="note">'+(missing?'Incomplete car':wear?wear+' worn '+(wear===1?'part':'parts')+' · Service excludes parts':'All parts at 100%')+'</span></div>',btn(repair?'Service for '+money(repair):wear?'Car serviced':'Fully serviced','service()',false,!repair||repair>state.cash)+btn('Estimate','runTest()',false,!!missing)+btn('Race',"openPage(\'Race\')",true,!!missing)),label(c)+' / '+money(state.cash))
+ panel('Workshop',top+receipt+(missing?'<p class="note">'+missing+'</p>':'')+body+bar('<div><b>Car condition · '+c.health+'%</b><br><span class="note">'+(missing?'Incomplete car':wear?wear+' worn '+(wear===1?'part':'parts')+' · Service excludes parts':'All parts at 100%')+'</span></div>',btn(repair?'Service for '+money(repair):wear?'Car serviced':'Fully serviced','service()',false,!repair||repair>state.cash)+btn('Estimate','runTest()',false,!!missing)+btn('Race',"openPage(\'Race\')",true,!!missing)),label(c),true,repair?{Service:repair}:{})
 }
 </script>
 <script>"use strict";
@@ -4469,7 +4582,7 @@ function drawTerms(){
  panel(routes[track][0],'<div class="negotiation">'+car+quote+'</div><div class="bids" aria-live="polite">'+chat+'</div>'+bids+
  '<p class="note dealInfo">'+(ended?'The driver walked away. No wager placed.':terms+' Quitting or reloading after the start forfeits the bet.')+'</p>'+
  bar('<div><small>'+label(current())+'</small>'+(ended?'No race':costLine())+'</div>','<div class="row">'+controls+'</div>'),
- 'Race night / '+today()+' / Cash '+money(state.cash))
+ 'Race night / '+today(),true,t.refused||t.pink?{}:{Bet:t.amount})
 }
 function takeDeal(){
  const t=talk;
@@ -4818,7 +4931,7 @@ function showTicket(){
  const slip='<section class="citation44"><div class="policeSeal">★</div><small>Pacific County &nbsp; / &nbsp; Traffic Division</small><h2>Speeding ticket</h2>'+
    line('Issued','June '+issued+', '+state.season.year)+line('Course',routes[ev.track][0])+line('Limit',t.limit+' mph')+line('Peak speed',t.peak+' mph')+
    '<div class="amount44"><span>'+(t.short?'Fine waived':'Fine paid')+'</span><strong>'+money(t.fine)+'</strong></div></section>';
- panel(t.short?'County jail':'Pulled over','<div class="grid">'+slip+'<div class="verdict44"><small>'+(t.short?'Time served':'Race called off')+'</small><h2>'+(t.short?'Three days in jail':t.early?'You pulled over':'Caught speeding')+'</h2><p>'+note+'</p><p>'+bet+' No win or time recorded.</p>'+line('Fuel used',ev.used+' gal')+line('Cash',money(t.balance))+'</div></div>'+bar('<span class="note">'+calendarLine()+'</span>',action),'Highway patrol &nbsp; / &nbsp; '+(ev.night?'Night':'Sunset'),false)
+ panel(t.short?'County jail':'Pulled over','<div class="grid">'+slip+'<div class="verdict44"><small>'+(t.short?'Time served':'Race called off')+'</small><h2>'+(t.short?'Three days in jail':t.early?'You pulled over':'Caught speeding')+'</h2><p>'+note+'</p><p>'+bet+' No win or time recorded.</p>'+line('Fuel used',ev.used+' gal')+line('Cash',money(t.balance))+'</div></div>'+bar('<span class="note">'+calendarLine()+'</span>',action),'Highway patrol &nbsp; / &nbsp; '+(ev.night?'Night':'Sunset'),false,{[t.short?'Waived':'Fine paid']:t.fine})
 }
 function dismissTicket(){
  const review=!remaining()||state.season.events.at(-1)?.result==='Jail';
@@ -4842,7 +4955,8 @@ function launchRace(stake){
  entry[2]=stake;
  // Two regular amber intervals, then a fresh hold on all three. Quantize to physics ticks.
  const holdTicks=78+Math.floor(Math.random()*217);
- race={event,staked:!!wager,you:driver(current(),2.32),cpu:driver(entry[1],-2.32),holdTicks,time:-(120+216+holdTicks)/120,length:routes[track][2],auto:transmission(current()).auto,assist:state.assist,rival:entry,track,paused:false,count:4,neutral:true};
+ const lane=Math.random()<.5?-2.32:2.32;
+ race={event,staked:!!wager,you:driver(current(),lane),cpu:driver(entry[1],-lane),holdTicks,time:-(120+216+holdTicks)/120,length:routes[track][2],auto:transmission(current()).auto,assist:state.assist,rival:entry,track,paused:false,count:4,neutral:true};
  race.night=event.night;assignPatrol(race);
  keys={};modal.hidden=true;page='';venue.hidden=true;venue.inert=true;$('#garage').hidden=true;canvas.style.display='block';$('#hud').hidden=false;
  $('#hud').classList?.remove('rolling');
@@ -4856,7 +4970,7 @@ function pause(){
  if(race&&failed(race.you)&&!race.paused){settle();return}
  if(!race||race.paused)return;race.paused=true;cancelAnimationFrame(frame);keys={};audioLevel();
  document.querySelectorAll('#pedals button').forEach(e=>e.classList.remove('down'));
- panel('Paused','<p>W or ↑ for throttle. S or ↓ to brake. A and D to steer. Tap Space for the handbrake on Cliff Road. Start in neutral. Press E or the right bumper on green for '+(race.auto?'Drive. Your car shifts automatically.':'first gear. Lift to shift. E shifts up and Q shifts down.')+' An early shift loses the race.</p><br><p>'+(wager===2?'Leaving forfeits your car.':wager===1?'Leaving forfeits '+money(race.event.stake)+'.':'The test day, fuel, wear and damage still count.')+'</p>'+bar(btn('Leave race','leave()'),btn('Resume','resume()',true)),routes[track][0],false)
+ panel('Paused','<p>W or ↑ for throttle. S or ↓ to brake. A and D to steer. Tap Space for the handbrake on Cliff Road. Start in neutral. Press E or the right bumper on green for '+(race.auto?'Drive. Your car shifts automatically.':'first gear. Lift to shift. E shifts up and Q shifts down.')+' An early shift loses the race.</p><br><p>'+(wager===2?'Leaving forfeits your car.':wager===1?'Leaving forfeits '+money(race.event.stake)+'.':'The test day, fuel, wear and damage still count.')+'</p>'+bar(btn('Leave race','leave()'),btn('Resume','resume()',true)),routes[track][0],false,wager===1?{Bet:race.event.stake}:{})
 }
 function resume(){modal.hidden=true;race.paused=false;audioLevel();kick()}
 function stopRace(){
@@ -4890,7 +5004,7 @@ function showDamage(){
  if(!p)return;
  wager=0;page='Result';article.scrollTop=0;
  const ticket=p.ticket?(p.ticket.short?'Unpaid '+money(p.ticket.fine)+' ticket. Three days in jail. ':'Speeding fine paid: '+money(p.ticket.fine)+'. '):'';
- const sub=p.course+' / Did not finish / '+label(c)+' / '+money(state.cash);
+ const sub=p.course+' / Did not finish / '+label(c);
  if(p.wager===2||(!p.wager&&p.kind!=='body')||(!p.wager&&!p.damageSaved)){
    if(p.wager===2){surrender(p.name);if(!current()&&ticket)state.noRide+=' '+ticket}
    delete state.pending;save();home();
@@ -4919,11 +5033,12 @@ function showDamage(){
  ending({title:headline,kicker:p.course+' &nbsp; / &nbsp; Did not finish',lead,style:'wreck',
    story:ticket+(body?fault+' at '+Math.round(p.speed*2.23694)+' mph. ':'')+explanation+' '+note+
       '<span class="endBalance">'+(p.wager?money(p.loss)+' lost &nbsp; · &nbsp; ':'')+money(state.cash)+' left</span>',
+   amounts:p.total?{Scrap:p.scrap}:{Repair:p.cost,Scrap:p.scrap},
    scene:'<div class="rivalHero">'+art(c)+'</div>',details:quote+line('Car',label(c)),actions})
 }
 function scrapAsk(){
  if(!state.pending)return;
- panel('Scrap your '+models[current().id].name+'?', '<p>The yard keeps the car and all its parts. This is permanent.</p>'+bar(btn('Back','showDamage()'),btn('Scrap for '+money(state.pending.scrap),'resolveDamage(true)',true)),label(current()),false)
+ panel('Scrap your '+models[current().id].name+'?', '<p>The yard keeps the car and all its parts. This is permanent.</p>'+bar(btn('Back','showDamage()'),btn('Scrap for '+money(state.pending.scrap),'resolveDamage(true)',true)),label(current()),false,{Scrap:state.pending.scrap})
 }
 function resolveDamage(scrap){
  const p=state.pending,c=current();
@@ -5017,7 +5132,7 @@ function settle(quit=false,rollToStop=false){
  }
  if(!current())return emptyGarage();page='Result';article.scrollTop=0;
  const prize=win&&r.event.wager===2?btn('Drive won car','drivePrize()'):'';
- panel(title,'<h2 class="gold">'+result+'</h2>'+details+'<br><p>'+note+'</p>'+bar(btn('Garage','closePage()')+prize+btn('Workshop',"openPage(\'Workshop\')"),btn('Race again',"openPage(\'Race\')",true)),routes[track][0]+' / '+name+' / '+money(state.cash))
+ panel(title,'<h2 class="gold">'+result+'</h2>'+details+'<br><p>'+note+'</p>'+bar(btn('Garage','closePage()')+prize+btn('Workshop',"openPage(\'Workshop\')"),btn('Race again',"openPage(\'Race\')",true)),routes[track][0]+' / '+name,true,r.event.wager===1?{Won:stake}:{})
  }
 }
 function drivePrize(){if(page==='Result'&&state.cars.length>1){idx=state.cars.length-1;choose()}}
