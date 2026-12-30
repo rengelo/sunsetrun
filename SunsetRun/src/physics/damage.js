@@ -22,7 +22,7 @@ function damageCar(d,amount,cause,speed=d.v){
  }
 }
 function hitCar(d,closing,side,cause,speed=d.v){
- const amount=(1.1*closing**1.67+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
+ const amount=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
  if(closing<.25&&speed<2)return;
  d.hit={age:0,side,force:clamp(amount/85,.09,1)};
  d.bump=.48;
@@ -43,7 +43,7 @@ function estimateDamage(c,f){
  const scrap=c.salvage?0:Math.round(resale(c)*.23);
  if(f.kind!=='body')return {cost:f.kind==='box'?95:210,scrap,total:false};
  const total=past>=3||f.impact>=160||f.speed>=57;
- const cost=Math.round((65+.035*stockValue+.151*f.speed**2+.46*f.impact)*(1+.18*past));
+ const cost=Math.round((65+.035*stockValue+.151*square(f.speed)+.46*f.impact)*(1+.18*past));
  return {cost,scrap,total};
 }
 function contact(a,b){

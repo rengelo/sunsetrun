@@ -1,8 +1,8 @@
 "use strict";
 
 const $=q=>document.querySelector(q);
-const canvas=$('#road'),ctx=canvas.getContext('2d',{alpha:false});
-const mirror=surface(640,136),glass=mirror.getContext('2d',{alpha:false});
+const canvas=$('#road'),painter=glPainter(canvas),ctx=painter||canvas.getContext('2d',{alpha:false});
+const mirror=surface(640,136),glass=painter?painter.offscreen(mirror):mirror.getContext('2d',{alpha:false});
 let width,height,horizon,focal,sky,mirrorSky,trees=[],rear=new Image(),sprites=new Map();
 rear.src='assets/rear.png';
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -54,8 +54,10 @@ function buildTree(n){
  })
 }
 function resizeRoad(){
- const scale=Math.min(1.5,devicePixelRatio,1900/innerWidth);
+ // Without the graphics card every pixel costs processor time, so draw fewer.
+ const scale=Math.min(1.5,devicePixelRatio,(painter?1900:1120)/innerWidth);
  width=canvas.width=Math.floor(innerWidth*scale);height=canvas.height=Math.floor(innerHeight*scale);
+ if(!painter)ctx.imageSmoothingQuality=glass.imageSmoothingQuality='medium'; // Distant trees stay soft, not speckled.
  horizon=height*.407;focal=Math.min(height*1.35,Math.max(height*.83,width*.83));
  const w=width,h=horizon,night=race?.night;
  sky=sceneryLayer(w,Math.ceil(h+3),g=>{

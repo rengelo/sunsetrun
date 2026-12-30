@@ -176,7 +176,7 @@ function frontSprite(c,angle,night=false){
    if(!loadPaint(c,view,false))return null;
    masterFrame({w,h,pixels:im.data,z:new Float32Array(w*h).fill(Infinity)},driver(c,0),step/mirrorSteps,view.art,12,true);
    g.putImageData(im,0,0);
-   if(reflections.size>=40)reflections.delete(reflections.keys().next().value);
+   if(reflections.size>=120)reflections.delete(reflections.keys().next().value);
    reflections.set(k,canvas);return canvas
  }
  if(!noseArt.naturalWidth||!profileArt.naturalWidth)return null;
@@ -197,7 +197,7 @@ function frontSprite(c,angle,night=false){
  const frame=surface(w,h),out=frame.getContext('2d',{willReadFrequently:true});
  out.filter=paintFilter(c);
  out.drawImage(raw,0,0);
- if(reflections.size>=40)reflections.delete(reflections.keys().next().value);
+ if(reflections.size>=120)reflections.delete(reflections.keys().next().value);
  reflections.set(k,frame);
  return frame
 }

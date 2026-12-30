@@ -2,12 +2,13 @@
 
 // Keep the old quarter mile record at index 0. The longer strip gets a separate best.
 const recordSlot=track=>track?2:3;
-const stock=()=>({cash:450,season:{year:1973,events:[]},cars:[car(0)],active:0,wins:0,races:0,badges:0,best:[0,0,0,0],sound:true,musicLevel:35,engineLevel:100,assist:false,claimed:0});
+const stock=()=>({cash:450,season:{year:1973,events:[]},cars:[car(0)],active:0,wins:0,races:0,badges:0,best:[0,0,0,0],sound:true,musicLevel:35,engineLevel:100,assist:false,claimed:0,career:newCareer()});
 
 const key='sunsetRun.save.1';
 let state=stock(),saved=true;
 
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{saved=false}}
+// Guest and account careers use separate slots, so signing out brings the guest career back.
+function save(){try{localStorage.setItem(online.slot(),JSON.stringify(state))}catch{saved=false}online.changed()}
 const current=()=>state.cars[state.active];
 const paintFilter=c=>c.paint===BLACK?'grayscale(1) brightness(.82) contrast(1.46)':c.paint===5?'grayscale(1) brightness(1.7)':'hue-rotate('+hues[c.paint]+'deg)';
 
@@ -22,6 +23,8 @@ function migrateCareer(data){
    data.previousBadges=data.badges||0;data.badges=0;
    data.season={year:1973,events:[],legacy:true}
  }
+ // Days raced before the log existed cannot be checked, so the log starts today.
+ data.career??=newCareer((data.season.year-1973)*30+data.season.events.length,data.season.events.length);
  // Older careers have course badges but no separate final stage. Keep earned titles.
  if(data.season.finalStep==null)data.season.finalStep=(data.badges&768)===768?2:(data.badges&256)?1:0;
  // Installed engines inherit the host model. Bind older loose engines once,
@@ -47,6 +50,14 @@ function migrateCareer(data){
  return data
 }
 
+// Return to whatever the career was in the middle of.
+function resumeCareer(){
+ if(state.ticketOpen)showTicket();else if(state.season.crown?.pending)showCrown();else if(state.pending)showDamage();else if(!current())emptyGarage()
+}
+function openCareer(data){
+ state=data;rival=track=0;wager=1;adFilter='all';folio=0;
+ setVenue('title');recoverInterruptedBet();save();home();resumeCareer()
+}
 function recoverInterruptedBet(){
  const e=state.season.events.at(-1);
  if(!state.pending&&e?.testInProgress){

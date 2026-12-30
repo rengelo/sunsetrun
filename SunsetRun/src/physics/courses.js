@@ -1,6 +1,9 @@
 "use strict";
 
 const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
+// Raise a course's number when it changes, and both when car physics or rival
+// driving change. Its leaderboard then starts again and old times stay apart.
+const courseVersion=[1,1];
 
 // Start, end and signed inverse radius in metres. Negative turns left.
 const bends=[
@@ -18,7 +21,7 @@ function curvature(s){
  }
  return 0;
 }
-function cliffSlope(s){return .027*Math.sin(s/84)+.014*Math.sin(s/39)}
+function cliffSlope(s){return .027*exact.sin(s/84)+.014*exact.sin(s/39)}
 function grade(s){
  // Rejoin the original hills before the tight right and keep the finish approach intact.
  const exit=bends[4][1],entry=bends[5][0];
@@ -35,7 +38,7 @@ function pierGrade(s){
    const [start,base]=pierProfile[i-1],[end,top]=pierProfile[i];
    if(s>=start&&s<end){
      const phase=Math.PI/(end-start);
-     return .5*(top-base)*phase*Math.sin((s-start)*phase)
+     return .5*(top-base)*phase*exact.sin((s-start)*phase)
    }
  }
  return 0

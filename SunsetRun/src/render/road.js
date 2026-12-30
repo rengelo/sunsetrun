@@ -20,43 +20,76 @@ function drawScene(r,g,w,h,back){
    const mx=w*.73-pan,my=.44*H,mr=Math.min(h*.042,H*.095);
    if(mx>-5*mr&&mx<w+5*mr){
      bloom44(g,mx,my,mr*4.4,'#83bdff',.47);
-     oval(g,'#fffae7',mx,my,mr,mr);
-     for(let i=0;i<12;i++)oval(g,'#869cc522',mx+mr*.64*Math.sin(2.8*i),my+mr*.61*Math.cos(4*i),mr*.16,mr*.12)
+     moon(g,mx,my,mr)
    }
  }
  const ground=gradient(g,H,h,r.night?['#18213b','#0e1933','#090e22']:['#a05a4a','#703a36','#301f29']);
  rect(g,ground,0,H,w,h-H);
  const poses=[],step=back?-2:2,first=Math.floor((a.s-dist)/step);
- for(let i=0;i<(back?77:163);i++){
+ // The strip is straight, so its road shows all the way to the horizon.
+ for(let i=0;i<(back?77:r.track?163:430);i++){
    let p=proj((first+i)*step);
    // Cut the hidden end of a hairpin before it projects behind the camera.
    if(i>30&&(p.z<16||p.rx<-.45))break;
    poses.push(p)
+ }
+ const near=poses.length;
+ if(!back&&!r.track){
+   // Longer and longer steps carry it the rest of the way, and the last one
+   // lies so far off that it meets the horizon exactly.
+   for(let s=poses[near-1].s,gap=6;s+gap<3100;gap*=1.25)poses.push(proj(s+=gap));
+   const last=poses.at(-1);
+   poses.push({...last,s:last.s+30000,z:last.z+30000})
+ }else if(!back&&near===163){
+   // Around the bends it goes on as far as the trees do.
+   const end=a.s+sceneryReach(r.track,back)[1];
+   for(let s=poses[near-1].s,gap=6;s<end;gap=Math.min(18,gap*1.06)){
+     const p=proj(s+=gap);
+     if(p.z<16||p.rx<-.45)break;
+     poses.push(p)
+   }
  }
 
  const edge=r.track?11:stripGroundEdge;
  const terrain=terrainView(r.track,back,w,h,camera);
  terrain.paint(g,ground);
  // Only a real change of facing should split the surface or create a crest.
- const spans=[];
+ const spans=[];let gap=false;
  for(let i=0;i<poses.length-1;i++){
    const p=poses[i],q=poses[i+1];
    const L=point(p,-7),R=point(p,7),U=point(q,-7),V=point(q,7);
+   // Hills nearer than a far stretch of Cliff Road can hide it.
+   if(r.track&&i>=near-1){
+     const top=Math.min(U.y,V.y)-1;
+     if(Math.max(L.x,R.x,U.x,V.x)<0||Math.min(L.x,R.x,U.x,V.x)>w||terrain.cover(q.z-4,Math.min(U.x,V.x),Math.max(U.x,V.x),top,top+2)===2){gap=true;continue}
+   }
    const left=(R.x-L.x)*(L.y-U.y)-(R.y-L.y)*(L.x-U.x);
    const right=(V.x-U.x)*(R.y-V.y)-(V.y-U.y)*(R.x-V.x);
    const facing=(left>0?1:0)|(right>0?2:0);
    let run=spans[spans.length-1];
-   if(!run||facing!==run.facing||facing===1||facing===2){
-     run={lo:i,hi:i+1,facing};spans.push(run)
+   if(!run||gap||facing!==run.facing||facing===1||facing===2){
+     run={lo:i,hi:i+1,facing};spans.push(run);gap=false
    }else run.hi=i+1
  }
  const tint=gradient(g,H,h,r.night?['#343959','#1c223c','#151a30','#101525']:['#846263','#554551','#393541','#282731']);
  function lane(p,q,u,v,c){
    const A=point(p,u),B=point(p,v),C=point(q,v),D=point(q,u);
-   polygon(g,c,A.x,A.y+.8,B.x,B.y+.8,C.x,C.y,D.x,D.y)
+   let shapes=marks.get(c);if(!shapes)marks.set(c,shapes=[]);
+   shapes.push(A.x,A.y+.8,B.x,B.y+.8,C.x,C.y,D.x,D.y)
+ }
+ // Markings of one color share a single fill.
+ const marks=new Map();
+ function paintMarks(){
+   for(const [color,shapes] of marks)quads(g,color,shapes);
+   marks.clear()
  }
  // One connected ribbon per surface avoids antialiasing gaps between slices.
  function ribbon(left,right,color,lo,hi){
+   if(g.direct===true){
+     const edges=[];
+     for(let j=lo;j<=hi;j++){const a=point(poses[j],left),b=point(poses[j],right);edges.push(a.x,a.y,b.x,b.y)}
+     return g.strip(color,edges)
+   }
    g.beginPath();
    for(let j=lo;j<=hi;j++){
      const v=point(poses[j],left);
@@ -90,11 +123,13 @@ function drawScene(r,g,w,h,back){
  if(beam)beams44(g,beam,poses,point,lo,hi,a.s);
  for(const side of [-1,1]){
    ribbon(5.22*side,5.38*side,'#ffe9b3',lo,hi);
+   if(r.track&&lo>=near-1)continue; // Too far to see the tire marks.
    ribbon(1.5*side,1.97*side,'#1c1c2a22',lo,hi);
    ribbon(3.1*side,3.57*side,'#1c1c2a22',lo,hi)
  }
  if(r.track){ribbon(-.18,-.045,'#ffae46',lo,hi);ribbon(.045,.18,'#ffae46',lo,hi)}
  for(let i=hi-1;i>=lo;i--){
+  if(i>=near-1)continue;
   let p=poses[i],q=poses[i+1],n=(first+i)*(back?-1:1);
   if(point(q,0).y>h*1.5)continue;
   for(let v of [-1,1]){
@@ -107,6 +142,7 @@ function drawScene(r,g,w,h,back){
   if(!r.track&&n%6<3)lane(p,q,-.085,.085,'#fff0c8');
   if(Math.abs(p.s-r.length)<2||p.s===4)for(let k=0;k<22;k++)lane(p,q,(k-11)*.48,(k-10)*.48,(k+n)%2?'#f8eaca':'#292332');
  }
+ paintMarks();
  if(!back)for(const d of [a,b]){
    let prev=null;
    for(const mark of d.marks){
@@ -114,16 +150,16 @@ function drawScene(r,g,w,h,back){
      let p=proj(mark.s);
      p.u+=p.rx*mark.x;p.z+=p.rz*mark.x;p.y+=p.bank*mark.x;
      if(prev&&mark.s-prev.s<1.6){
-       g.globalAlpha=mark.intensity*.56;
-       for(let side of [-.7,.7])lane(prev,p,side-.106,side+.106,'#100e17');
+       const alpha='#100e17'+(Math.round(clamp(mark.intensity*.56,0,1)*15)*17).toString(16).padStart(2,'0');
+       for(let side of [-.7,.7])lane(prev,p,side-.106,side+.106,alpha);
      }
      prev=p;
    }
  }
- g.globalAlpha=1;
+ paintMarks();
   }
  }
- drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground);
+ drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground);
  if(back){
    rect(g,'#719fc119',0,0,w,h);
    return
@@ -156,39 +192,100 @@ function drawScene(r,g,w,h,back){
  }
 }
 
+function quads(g,color,p){
+ g.fillStyle=color;g.beginPath();
+ for(let i=0;i<p.length;i+=8){
+   g.moveTo(p[i],p[i+1]);g.lineTo(p[i+2],p[i+3]);g.lineTo(p[i+4],p[i+5]);g.lineTo(p[i+6],p[i+7]);g.closePath()
+ }
+ g.fill()
+}
+// Collect one side's guardrail from far to near and draw it as a few shapes.
+function railBatch(g,night){
+ const posts=[],lower=[],upper=[],lamps=[[],[]];
+ let left=Infinity,right=-Infinity,turn=0;
+ function flush(){
+   if(left===Infinity)return;
+   if(posts.length)quads(g,'#281f2d',posts);
+   if(lower.length)quads(g,night?'#303752':'#493843',lower);
+   if(upper.length)quads(g,night?'#9eaed2':'#ffc177',upper);
+   if(lamps[0].length)quads(g,'#fff4c4',lamps[0]);
+   if(lamps[1].length)quads(g,'#ffc262',lamps[1]);
+   for(const list of [posts,lower,upper,...lamps])list.length=0;
+   left=Infinity;right=-Infinity;turn=0
+ }
+ // Two upright edges at a and b, cut off where the ground rises in front.
+ function strip(list,a,top,bottom,b,top2,bottom2,cutA,cutB){
+   if(top>=cutA&&top2>=cutB)return;
+   list.push(a,Math.min(bottom,cutA),a,Math.min(top,cutA),b,Math.min(top2,cutB),b,Math.min(bottom2,cutB))
+ }
+ function add(item,terrain){
+   const {depth,n,v,x,y,k,xx,yy,kk}=item;
+   const cover=terrain.cover(depth-2,item.left,item.right,item.top,item.bottom);
+   if(cover===2)return;
+   // Where the rail doubles back it overlaps itself, so keep far before near.
+   const side=Math.sign(xx-x);
+   if(turn&&side&&side!==turn)flush();
+   turn=side||turn;
+   const wide=cover&&item.right-item.left>terrain.step*2;
+   if(wide){flush();terrain.clip(g,item.left,item.right)}
+   const near=cover&&!wide?terrain.ridgeAt(x):Infinity,far=cover&&!wide?terrain.ridgeAt(xx):Infinity;
+   left=Math.min(left,item.left);right=Math.max(right,item.right);
+   if(n%2===0)strip(posts,x,y-.85*k,y,x+.15*k,y-.85*k,y,near,near);
+   strip(lower,x,y-.8*k,y-.45*k,xx,yy-.8*kk,yy-.45*kk,near,far);
+   strip(upper,x,y-.89*k,y-.8*k,xx,yy-.89*kk,yy-.8*kk,near,far);
+   if(night&&n%4===0){
+     const top=y-.76*k,size=Math.max(1,.12*k);
+     strip(lamps[v===1?1:0],x,top,top+size,x+Math.max(1,.17*k),top,top+size,near,near)
+   }
+   if(wide){flush();g.restore()}
+ }
+ return {add,flush,meets:(a,b)=>left<=b&&right>=a}
+}
+
 // Road surfaces stay connected. Composite upright objects, both guardrails,
 // vehicles and distant scenery in one camera space, clipped by nearer ground.
-function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
+function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
  const {proj,point,zoom,yaw}=camera,a=r.you,b=r.cpu;
  const items=visibleLandscape(r,w,h,back,camera);
- function enqueue(depth,left,right,bottom,paint,margin=1){
-   if(depth>.5&&left<=w&&right>=0)items.push({depth,left,right,bottom,paint,margin})
+ function enqueue(depth,left,right,top,bottom,paint,margin=1){
+   if(depth>.5&&left<=w&&right>=0)items.push({depth,left,right,top,bottom,paint,margin})
  }
- for(let i=0;i<poses.length-1;i++){
+ const rails=[railBatch(g,r.night),railBatch(g,r.night)];
+ // Far guardrail and plants are smaller than a pixel. The road goes on without them.
+ for(let i=0;i<Math.min(near-1,painter?230:162);i++){
    const p=poses[i],q=poses[i+1],n=(first+i)*(back?-1:1);
    for(const v of [-1,1]){
      const start=point(p,v*6.75),end=point(q,v*6.75);
      const {x,y,k}=start,xx=end.x,yy=end.y,kk=end.k;
-     const board=!back&&v===1&&p.s>=0&&p.s%280===70;
+     if(y>h*1.8&&yy>h*1.8)continue;
+     const depth=(zoom/k+zoom/kk)*.5,left=Math.min(x,xx)-1,right=Math.max(x+.16*k,xx)+1;
+     if(depth>.5&&left<=w&&right>=0)items.push({rail:rails[v===1?1:0],depth,left,right,n,v,x,y,k,xx,yy,kk,
+       top:Math.min(y-.89*k,yy-.89*kk),bottom:Math.max(y,yy)})
+   }
+ }
+ // Trees, poles and signs stand every 14 metres and reach much farther than the
+ // guardrail. They grow from nothing in the distance, so none pops into view.
+ const [full,reach]=sceneryReach(r.track,back),way=back?-1:1;
+ for(let j=Math.ceil(poses[0].s*way/14)*way,s;(s=j*14,(s-a.s)*way<reach);j+=way){
+   const p=proj(s),grow=Math.min(1,(reach-(s-a.s)*way)/(reach-full));
+   // Nothing here is taller or stands farther out than 25 metres.
+   if(p.z>40&&Math.abs(p.u)-25>p.z*w*.5/zoom+25)continue;
+   // Past a hairpin the course can lead back beside the camera.
+   if((s-a.s)*way>50&&p.z<16)continue;
+   for(const v of [-1,1]){
+     const board=!back&&v===1&&s>=0&&s%280===70;
      if(board){
        const sign=point(p,7.15);
-       enqueue(zoom/sign.k,sign.x-sign.k,sign.x+sign.k,sign.y,
-         ()=>speedBoard(g,sign,r.limit??roadLimit(r.track),r.night))
+       enqueue(zoom/sign.k,sign.x-sign.k,sign.x+sign.k,sign.y-2.7*sign.k,sign.y,
+         ()=>speedBoard(g,{...sign,k:sign.k*grow},r.limit??roadLimit(r.track),r.night))
      }
-     if(n%7===0&&!(board&&r.track))queueScenery(p,n/7,v,r,camera,g,back,enqueue);
-     if(y>h*1.8&&yy>h*1.8)continue;
-     enqueue((zoom/k+zoom/kk)*.5,Math.min(x,xx)-1,Math.max(x+.16*k,xx)+1,Math.max(y,yy),()=>{
-       if(n%2===0)rect(g,'#281f2d',x,y-.85*k,.15*k,.85*k);
-       polygon(g,r.night?'#303752':'#493843',x,y-.45*k,x,y-.8*k,xx,yy-.8*kk,xx,yy-.45*kk);
-       polygon(g,r.night?'#9eaed2':'#ffc177',x,y-.8*k,x,y-.89*k,xx,yy-.89*kk,xx,yy-.8*kk);
-       if(r.night&&n%4===0)rect(g,v===1?'#ffc262':'#fff4c4',x,y-.76*k,Math.max(1,.17*k),Math.max(1,.12*k))
-     },2)
+     if(!(board&&r.track))queueScenery(p,j,v,r,camera,g,back,enqueue,grow)
    }
  }
  const from=poses[0].s,to=poses.at(-1).s;
  if(!back&&from<=r.length&&to>r.length){
    const gate=proj(r.length),left=point(gate,-6),right=point(gate,6),mid=point(gate,0);
-   enqueue(gate.z,left.x,right.x+right.k,Math.max(left.y,right.y),()=>{
+   enqueue(gate.z,left.x,right.x+right.k,Math.min(left.y-6*left.k,right.y-6*right.k)-1,Math.max(left.y,right.y),()=>{
      for(const t of [left,right])rect(g,'#231e28',t.x,t.y-6*t.k,.26*t.k,t.k*6);
      polygon(g,'#181821',left.x,left.y-6*left.k,right.x,right.y-6*right.k,right.x,right.y-4.52*right.k,left.x,left.y-4.52*left.k);
      g.textAlign='center';g.font=mid.k*1.18+'px Impact, sans-serif';g.fillStyle='#ffcb5c';g.fillText('FINISH',mid.x,mid.y-mid.k*4.77)
@@ -198,14 +295,14 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
    const patrol=r.patrol;
    if(patrol?.mode==='chase'){
      const s=a.s-Math.max(6,patrol.gap),unit=point(proj(s),clamp(a.x*.72,-3.6,3.6));
-     if(s<=from&&s>to)enqueue(zoom/unit.k,unit.x-4*unit.k,unit.x+4*unit.k,unit.y,
+     if(s<=from&&s>to)enqueue(zoom/unit.k,unit.x-4*unit.k,unit.x+4*unit.k,-Infinity,unit.y,
        ()=>patrolCar(g,unit,patrol.age),3)
    }
    const direction=b.angle+Math.asin(clamp(b.vy/Math.max(8,b.v),-.8,.8));
    const nose=b.s+1.85*Math.cos(direction);
    if(b.s<a.s-1.6&&nose<=from&&nose>to){
      const pos=point(proj(nose),b.x+Math.sin(direction)*1.85);
-     enqueue(zoom/pos.k,pos.x-4*pos.k,pos.x+4*pos.k,pos.y,()=>{
+     enqueue(zoom/pos.k,pos.x-4*pos.k,pos.x+4*pos.k,-Infinity,pos.y,()=>{
        const view=yaw-(r.track?station(heading,b.s):0)-direction;
        reflectedCar(g,b,pos,view,r.night);
        if(r.night)headlights44(g,pos.x,pos.y,2.1*pos.k,mirrorLamps(b,mirrorAngle(view,pos.x)))
@@ -213,7 +310,7 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
    }
  }else if(b.s>=from&&b.s<to){
    const pos=point(proj(b.s),b.x),size=2.1*pos.k;
-   if(pos.y<h*1.5)enqueue(zoom/pos.k,pos.x-1.5*size,pos.x+1.5*size,pos.y+size*.3,()=>{
+   if(pos.y<h*6)enqueue(zoom/pos.k,pos.x-1.5*size,pos.x+1.5*size,-Infinity,pos.y+size*.3,()=>{
      const sightline=yaw+Math.atan2(pos.x-w*.5,zoom);
      const roadHeading=r.track?station(heading,b.s):0;
      drawCar(b,pos.x,pos.y,size,false,sightline-roadHeading,clamp(zoom/pos.k-2.23,6,320))
@@ -221,16 +318,20 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
  }
  items.sort((a,b)=>b.depth-a.depth);
  for(const item of items){
+   if(item.rail){item.rail.add(item,terrain);continue}
+   let {left,right,top,bottom,depth}=item;
    if(item.plot){
-     const {x,y,width,depth}=item;
+     const {x,y,width}=item;
      if(terrain.hidden(depth-1,x-width*.5,x+width*.5,y-width*.54))continue;
-     const cut=terrain.clip(g,depth-1,x-width*.57,x+width*.57,y+width*.12);
-     drawLandscapeItem(r,g,item,ground);
-     if(cut)g.restore()
-   }else{
-     const cut=terrain.clip(g,item.depth-item.margin,item.left,item.right,item.bottom);
-     item.paint();
-     if(cut)g.restore()
-   }
+     left=x-width*.57;right=x+width*.57;top=y-width*.54;bottom=y+width*.12;depth-=1
+   }else depth-=item.margin;
+   const cover=terrain.cover(depth,left,right,top,bottom);
+   if(cover===2)continue;
+   // Farther guardrail waits to be drawn together, until something overlaps it.
+   for(const rail of rails)if(rail.meets(left,right))rail.flush();
+   if(cover)terrain.clip(g,left,right);
+   if(item.plot)drawLandscapeItem(r,g,item,ground);else item.paint();
+   if(cover)g.restore()
  }
+ for(const rail of rails)rail.flush()
 }

@@ -1,5 +1,14 @@
 "use strict";
 
+// Four nested ovals make one soft shadow. Paint them once and stamp the result.
+const shadowStamps=new Map(),shadowReach=[1.32,1.57];
+function shadowStamp(alpha){
+ if(!shadowStamps.has(alpha))shadowStamps.set(alpha,sceneryLayer(128,64,g=>{
+   g.globalAlpha=alpha*.53;
+   for(let j=0;j<4;j++)oval(g,'#07040b',64,32,64*(.81+.16*j)/shadowReach[0],32*(.55+.33*j)/shadowReach[1])
+ }));
+ return shadowStamps.get(alpha)
+}
 function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  const view=carViews[self?0:1];
  if(!loadPaint(d.c,view,self)){
@@ -8,26 +17,32 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
    return
  }
  // Reduce raster work with distance. Even distant cars use the full mesh.
+ const direct=g.direct===true;
  let frameBuffer=view.buffer;
  const res=self?clamp(Math.round(w*1.28/16)*16,224,384):w<52?64:w<96?112:w<136?160:w<180?208:w<224?256:w<264?304:352;
- if(!frameBuffer||frameBuffer.res!==res||frameBuffer.master!==(d.c.id===7)){
+ if(!frameBuffer||!frameBuffer.mesh===direct||frameBuffer.res!==res||frameBuffer.master!==(d.c.id===7)){
    // Leave room above the roof at the minimum chase distance.
-   const canvas=surface(Math.ceil(res*2.7),Math.ceil(res*(d.c.id===7?1.16:1.08))),buffer=canvas.getContext('2d',{willReadFrequently:true});
-   const image=buffer.createImageData(canvas.width,canvas.height);
-   frameBuffer=view.buffer={master:d.c.id===7,canvas,buffer,res,image,pixels:image.data,w:canvas.width,h:canvas.height,
-     z:new Float32Array(canvas.width*canvas.height),scale:res/2.1,floor:res*(d.c.id===7?.97:.915)}
+   const w=Math.ceil(res*2.7),h=Math.ceil(res*(d.c.id===7?1.16:1.08));
+   frameBuffer=view.buffer={master:d.c.id===7,res,w,h,scale:res/2.1,floor:res*(d.c.id===7?.97:.915)};
+   // The graphics card fills in the panels itself. Otherwise do it pixel by pixel.
+   if(direct)frameBuffer.mesh=[];
+   else{
+     const canvas=surface(w,h),buffer=canvas.getContext('2d',{willReadFrequently:true}),image=buffer.createImageData(w,h);
+     Object.assign(frameBuffer,{canvas,buffer,image,pixels:image.data,z:new Float32Array(w*h)})
+   }
  }
  const f=frameBuffer;
  const straight=Math.abs(viewAngle)<.003&&Math.abs(d.lock)<.003&&Math.abs(d.roll)<.02;
  const key=straight?view.art.id+':'+Math.round(d.pitch*20)+':'+Math.round(distance*4):null;
- if(!straight||key!==f.key){
-   f.pixels.fill(0);f.z.fill(Infinity);
+ if(!straight||key!==f.key||direct&&!g.holds(f)){
+   if(direct)f.mesh.length=0;else{f.pixels.fill(0);f.z.fill(Infinity)}
    f.anchors=modelFrame(f,d,viewAngle,view.art,distance);
-   f.key=key
+   f.key=key;
+   if(direct)g.model(f)
  }
  // Only cache the mesh calculation. Restage its retained pixels on every
  // draw, including identical frames while waiting for the starting lights.
- if(f.buffer.isContextLost?.()===true){
+ if(f.buffer?.isContextLost?.()===true){
    f.canvas=surface(f.w,f.h);
    f.buffer=f.canvas.getContext('2d',{willReadFrequently:true})
  }
@@ -35,19 +50,18 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  // car uses less than half the canvas reserved for a broadside view.
  const half=Math.min(f.w/2,Math.ceil(res*(.59+1.24*Math.abs(Math.sin(viewAngle)))));
  const start=Math.floor(f.w/2-half),span=f.w-2*start;
- f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
+ if(!direct)f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
  const {center,lamps}=f.anchors;
  const ratio=w/res,left=x-f.w*ratio*.5,top=y-f.floor*ratio;
  g.save();
  for(const [xx,yy,rx,ry,alpha] of f.anchors.shadows){
-   for(let j=0;j<4;j++){
-     g.globalAlpha=alpha*.53;
-     oval(g,'#07040b',left+xx*ratio,top+yy*ratio,rx*ratio*(.81+.16*j),ry*ratio*(.55+.33*j))
-   }
+   const reachX=rx*ratio*shadowReach[0],reachY=ry*ratio*shadowReach[1];
+   shadowStamp(alpha)(g,left+xx*ratio-reachX,top+yy*ratio-reachY,2*reachX,2*reachY)
  }
  g.globalAlpha=1;
  g.imageSmoothingEnabled=true;
- g.drawImage(f.canvas,start,0,span,f.h,left+start*ratio,top,span*ratio,f.h*ratio);
+ const spot=[start,0,span,f.h,left+start*ratio,top,span*ratio,f.h*ratio];
+ if(direct)g.drawModel(f,...spot);else g.drawImage(f.canvas,...spot);
  if(w>115&&d.c.id!==7){
    g.save();g.translate(left+center[0]*ratio,top+center[1]*ratio);
    g.rotate(Math.atan2(lamps[1][1]-lamps[0][1],lamps[1][0]-lamps[0][0]));
@@ -59,9 +73,7 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
    for(const p of lamps){
      const xx=left+p[0]*ratio,yy=top+p[1]*ratio;
      const radius=w*.145;
-     let glow=g.createRadialGradient(xx,yy,0,xx,yy,radius);
-     glow.addColorStop(0,'#ff4014df');glow.addColorStop(.4,'#ff1a0955');glow.addColorStop(1,'#ff220000');
-     oval(g,glow,xx,yy,radius,radius);
+     glowStamp('tail',[[0,'#ff4014df'],[.4,'#ff1a0955'],[1,'#ff220000']])(g,xx-radius,yy-radius,2*radius,2*radius);
      oval(g,'#ff6319aa',xx,yy,w*((classics[models[d.c.id].body-2]?.span/900)||(models[d.c.id].body?.033:.102))*Math.cos(viewAngle),w*.018)
    }
  }

@@ -8,15 +8,19 @@ function start(){
  launchRace(0)
 }
 
+const newSeed=()=>Math.floor(Math.random()*4294967296);
 function launchRace(stake){
- if(race||state.pending||!current()||raceBlock()||(wager===1&&(!Number.isInteger(stake)||stake<10||stake>state.cash)))return;
- const event=recordStart(stake),entry=opponent(rival);
+ if(race||launching||state.pending||!current()||raceBlock()||(wager===1&&(!Number.isInteger(stake)||stake<10||stake>state.cash)))return;
+ const entry=opponent(rival);
  entry[2]=stake;
- // Two regular amber intervals, then a fresh hold on all three. Quantize to physics ticks.
- const holdTicks=78+Math.floor(Math.random()*217);
- const lane=Math.random()<.5?-2.32:2.32;
- race={event,staked:!!wager,you:driver(current(),lane),cpu:driver(entry[1],-lane),holdTicks,time:-(120+216+holdTicks)/120,length:routes[track][2],auto:transmission(current()).auto,assist:state.assist,rival:entry,track,paused:false,count:4,neutral:true};
- race.night=event.night;assignPatrol(race);
+ const event=recordStart(stake);
+ // A signed in race waits for the service to record the start and pick the seed.
+ if(online.ranked())return requestStart(event,entry);
+ beginRace(event,entry,newSeed())
+}
+function beginRace(event,entry,seed,proof=false){
+ race=prepareRace({seed,course:track,you:current(),entry,assist:state.assist});
+ Object.assign(race,{event,staked:!!wager,night:event.night,paused:false,count:4,proof});
  keys={};modal.hidden=true;page='';venue.hidden=true;venue.inert=true;$('#garage').hidden=true;canvas.style.display='block';$('#hud').hidden=false;
  $('#hud').classList?.remove('rolling');
  $('#pedals').innerHTML='<div class="row"><button data-k="ArrowLeft" aria-label="Left">◀</button><button data-k="ArrowRight" aria-label="Right">▶</button></div><div class="row">'+(track?'<button data-k="Space" aria-label="Handbrake">HB</button>':'')+(race.auto?'':'<button data-k="KeyQ" aria-label="Shift down">▼</button>')+'<button id="engage" data-k="KeyE">'+(race.auto?'Drive':'1st')+'</button>'+'<button data-k="ArrowDown">Brake</button><button data-k="ArrowUp">Gas</button></div>';

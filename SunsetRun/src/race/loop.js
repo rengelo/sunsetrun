@@ -49,8 +49,12 @@ function loop(now){
  }
  const k=controls();
  if(!race)return;
+ for(const pedal in k)k[pedal]=step64(k[pedal]);
  race.throttle=k.gas;
- while(lag+1e-10>=1/120&&!race.finish&&!failed(race.you)){advance(race,1/120,k);lag=Math.max(0,lag-1/120)}
+ while(lag+1e-10>=1/120&&!race.finish&&!failed(race.you)){
+   tapeInput(race,k);advance(race,1/120,k);race.tick++;
+   lag=Math.max(0,lag-1/120)
+ }
  const d=race.you;
  if(!failed(d)&&d.c.health!==100-damagePercent(d)){
    storeCondition(d.c,d);save()

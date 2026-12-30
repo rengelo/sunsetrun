@@ -72,6 +72,7 @@ function loadPaint(c,view,self){
 // An optional backing texel belongs to a solid panel. Decals and cutouts
 // leave it unset so the original alpha mask still defines their silhouette.
 function panelTriangle(f,a,b,c,atlas,light,backing=-1){
+ if(f.mesh){f.mesh.push([a,b,c,atlas,light,backing]);return}
  const ax=a[0],ay=a[1],bx=b[0]-ax,by=b[1]-ay,cx=c[0]-ax,cy=c[1]-ay;
  const det=bx*cy-cx*by;
  if(Math.abs(det)<.00001)return;
@@ -83,9 +84,16 @@ function panelTriangle(f,a,b,c,atlas,light,backing=-1){
  const pix=f.pixels,zbuf=f.z,map=atlas.data,stride=atlas.width*4;
  const maxU=atlas.width-1,maxV=map.length/stride-1;
  for(let y=top;y<=bottom;y++){
-   let u=(left-ax)*du-(y-ay)*cx/det,v=(left-ax)*dv+(y-ay)*bx/det;
-   let index=y*f.w+left;
-   for(let x=left;x<=right;x++,index++,u+=du,v+=dv){
+   const u0=(left-ax)*du-(y-ay)*cx/det,v0=(left-ax)*dv+(y-ay)*bx/det;
+   // Go straight to the pixels of this row that the triangle covers.
+   let from=0,to=right-left;
+   for(const [value,rate] of [[u0+.00001,du],[v0+.00001,dv],[1.00001-u0-v0,-du-dv]]){
+     if(rate>0)from=Math.max(from,Math.ceil(-value/rate)-1);
+     else if(rate<0)to=Math.min(to,Math.floor(-value/rate)+1);
+     else if(value<0)to=-1
+   }
+   let u=u0+from*du,v=v0+from*dv,index=y*f.w+left+from;
+   for(let x=left+from,end=left+to;x<=end;x++,index++,u+=du,v+=dv){
      if(u<-.00001||v<-.00001||u+v>1.00001)continue;
      const z=1/(qa+u*(qb-qa)+v*(qc-qa));
      if(z>=zbuf[index])continue;
