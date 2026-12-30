@@ -1,0 +1,85 @@
+"use strict";
+
+function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
+ const view=carViews[self?0:1];
+ if(!loadPaint(d.c,view,self)){
+   const alternate=sprite(d.c);
+   if(alternate)g.drawImage(alternate,x-w*.5,y-w*.65,w,w*.65);
+   return
+ }
+ // Reduce raster work with distance. Even distant cars use the full mesh.
+ let frameBuffer=view.buffer;
+ const res=self?clamp(Math.round(w*1.28/16)*16,224,384):w<52?64:w<96?112:w<136?160:w<180?208:w<224?256:w<264?304:352;
+ if(!frameBuffer||frameBuffer.res!==res||frameBuffer.master!==(d.c.id===7)){
+   // Leave room above the roof at the minimum chase distance.
+   const canvas=surface(Math.ceil(res*2.7),Math.ceil(res*(d.c.id===7?1.16:1.08))),buffer=canvas.getContext('2d',{willReadFrequently:true});
+   const image=buffer.createImageData(canvas.width,canvas.height);
+   frameBuffer=view.buffer={master:d.c.id===7,canvas,buffer,res,image,pixels:image.data,w:canvas.width,h:canvas.height,
+     z:new Float32Array(canvas.width*canvas.height),scale:res/2.1,floor:res*(d.c.id===7?.97:.915)}
+ }
+ const f=frameBuffer;
+ const straight=Math.abs(viewAngle)<.003&&Math.abs(d.lock)<.003&&Math.abs(d.roll)<.02;
+ const key=straight?view.art.id+':'+Math.round(d.pitch*20)+':'+Math.round(distance*4):null;
+ if(!straight||key!==f.key){
+   f.pixels.fill(0);f.z.fill(Infinity);
+   f.anchors=modelFrame(f,d,viewAngle,view.art,distance);
+   f.key=key
+ }
+ // Only cache the mesh calculation. Restage its retained pixels on every
+ // draw, including identical frames while waiting for the starting lights.
+ if(f.buffer.isContextLost?.()===true){
+   f.canvas=surface(f.w,f.h);
+   f.buffer=f.canvas.getContext('2d',{willReadFrequently:true})
+ }
+ // Upload only the columns the projected body can occupy. A straight
+ // car uses less than half the canvas reserved for a broadside view.
+ const half=Math.min(f.w/2,Math.ceil(res*(.59+1.24*Math.abs(Math.sin(viewAngle)))));
+ const start=Math.floor(f.w/2-half),span=f.w-2*start;
+ f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
+ const {center,lamps}=f.anchors;
+ const ratio=w/res,left=x-f.w*ratio*.5,top=y-f.floor*ratio;
+ g.save();
+ for(const [xx,yy,rx,ry,alpha] of f.anchors.shadows){
+   for(let j=0;j<4;j++){
+     g.globalAlpha=alpha*.53;
+     oval(g,'#07040b',left+xx*ratio,top+yy*ratio,rx*ratio*(.81+.16*j),ry*ratio*(.55+.33*j))
+   }
+ }
+ g.globalAlpha=1;
+ g.imageSmoothingEnabled=true;
+ g.drawImage(f.canvas,start,0,span,f.h,left+start*ratio,top,span*ratio,f.h*ratio);
+ if(w>115&&d.c.id!==7){
+   g.save();g.translate(left+center[0]*ratio,top+center[1]*ratio);
+   g.rotate(Math.atan2(lamps[1][1]-lamps[0][1],lamps[1][0]-lamps[0][0]));
+   g.fillStyle='#45220d';g.font='900 '+w*.039+'px Arial';g.textAlign='center';g.fillText('SUNSET',0,0,w*.135*Math.cos(viewAngle));g.restore()
+ }
+ if(d.brake||race?.night){
+   if(!d.brake)g.globalAlpha*=.46;
+   g.globalCompositeOperation='lighter';
+   for(const p of lamps){
+     const xx=left+p[0]*ratio,yy=top+p[1]*ratio;
+     const radius=w*.145;
+     let glow=g.createRadialGradient(xx,yy,0,xx,yy,radius);
+     glow.addColorStop(0,'#ff4014df');glow.addColorStop(.4,'#ff1a0955');glow.addColorStop(1,'#ff220000');
+     oval(g,glow,xx,yy,radius,radius);
+     oval(g,'#ff6319aa',xx,yy,w*((classics[models[d.c.id].body-2]?.span/900)||(models[d.c.id].body?.033:.102))*Math.cos(viewAngle),w*.018)
+   }
+ }
+ g.restore()
+}
+function drawCar(d,x,y,w,self,bearing=0,distance=13.8){
+ const headingOffset=self?d.cam:bearing;
+ const limit=self?.74:1.26;
+ const sight=clamp(d.angle+Math.asin(clamp(d.vy/Math.max(d.v,5),-.8,.8))-headingOffset,-limit,limit);
+ chaseCar(ctx,d,x,y,w,self,sight,distance);
+ if((d.skid>.42||d.off||!self&&d.slip>.06)&&d.v>1){
+   const t0=d.s*.098,depth=w*.49;
+   const rx=x-depth*1.33*Math.sin(sight);
+   for(let i=0;i<10;i++){
+     let t=(t0+i*.273)%1;
+     ctx.globalAlpha=(1-t)*Math.min(.32,d.off?.29:d.skid*.31);
+     oval(ctx,d.off?'#d2a071':'#efe2cf',rx+w*((i%2?.36:-.36)*(1+t*.39)+d.angle*t*.48),y-w*(.07-t*.14),w*(.036+.113*t),w*(.032+.072*t))
+   }
+   ctx.globalAlpha=1
+ }
+}

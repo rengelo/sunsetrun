@@ -1,0 +1,51 @@
+/* Pacific County Post */
+.paper{color:#262019;background:repeating-linear-gradient(3deg,#452f1504 0 1px,transparent 1px 4px),linear-gradient(103deg,#ebddbd,#fff4d8 44%,#e7d8b8);padding:16px 21px;box-shadow:0 6px 12px #08080b42}
+.mast{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:2px solid;border-bottom:4px double;padding:6px 0}
+.mast strong{font:900 clamp(22px,3vw,32px)/1.1 Georgia,serif;letter-spacing:-.05em}
+.mast span,.paper em{font:bold 12px/1.35 'Bahnschrift',Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.adFilters{display:flex;align-items:stretch;gap:6px;padding:8px 0;border-bottom:1px solid #625847}
+.adFilters button,.adFilters select{padding:6px 14px;min-height:34px;background:#fff9e355;border:1px solid #6c5a40;color:#30251b;cursor:pointer;font:700 15px Bahnschrift,Arial,sans-serif}
+.adFilters select{width:178px;min-width:0;padding-right:4px}
+.adFilters option{background:#fff3d4;color:#241e17}
+.adFilters button:hover,.adFilters select:hover{background:#ffcf77}
+.adFilters button[aria-pressed=true],.adFilters select.chosen{background:#30251b;color:#fff4d8;border-color:#30251b}
+.adFilters :focus-visible{outline:2px solid #874116;outline-offset:1px}
+.noAds{grid-column:1/-1;color:inherit;text-align:center;padding:20px}
+@media(max-width:600px){.adFilters button,.adFilters select{font-size:14px;min-height:40px;padding:5px 8px}
+.adFilters select{flex:1;padding-right:0}
+.adFilters{gap:4px}}
+@media(max-width:374px){.adFilters button,.adFilters select{padding-left:4px;padding-right:4px;font-size:13px}}
+@media(min-width:701px) and (max-height:850px){
+ article:has(.adFilters){--pad:26px;padding-bottom:20px}
+ article:has(.adFilters) .head{margin-bottom:10px}
+ .adgrid .ad{min-height:77px;padding:8px}
+ .paper:has(.adFilters)+.bar{margin-top:12px;padding-top:12px}
+}
+.adgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:2px solid}
+.ad{display:flex;align-items:center;text-align:left;gap:12px;padding:14px 10px;min-height:96px;border-bottom:1px solid #625847}
+.ad:nth-child(odd){border-right:1px solid #625847}
+.ad:hover:not(:disabled),.ad:focus-visible{background:#ffbb4699;outline:2px solid #3b2711;outline-offset:-3px}
+.ad b{font:bold 21px Georgia,serif;margin-left:auto}
+.ad:disabled{opacity:.68}
+.ad:disabled b{color:#942910;border:2px solid;transform:rotate(-9deg);font:bold 15px Arial;padding:2px 4px}
+.ad strong,.ticket strong{display:block;font:bold 21px/1.2 Georgia,serif;margin:2px 0}
+.ad span span{font:15px Georgia,serif}
+.engraving{width:43px;flex:none}
+.ticket{text-align:center;border:4px double #524430;outline:4px solid #eee1c5;outline-offset:-4px}
+.ticket .engraving{display:block;margin:0 auto 10px;width:77px}
+.ticket strong{font-size:26px;margin:6px 0}
+.ticket .stat{border-color:#372d274d}
+.shopLinks{margin:12px 0 0}
+.shopLinks .btn{font-size:16px;padding:8px 11px}
+@media(max-width:820px){.ad{gap:7px;padding:10px 6px}
+.ad strong,.ad b{font-size:18px}
+.ad .engraving{width:31px}
+.paper em{font-size:11px}}
+@media(max-width:700px){.adgrid{grid-template-columns:1fr}
+.ad:nth-child(odd){border-right:0}
+.ad{min-height:74px;padding:9px 5px;gap:10px}
+.paper{padding:10px 12px}
+.ad .engraving{width:35px}
+.mast span{font-size:10px}
+.ticket .engraving{width:50px}
+.shopLinks .btn{flex:1}}
