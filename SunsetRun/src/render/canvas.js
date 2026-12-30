@@ -54,7 +54,8 @@ function buildTree(n){
  })
 }
 function resizeRoad(){
- const scale=Math.min(1.5,devicePixelRatio,1900/innerWidth);
+ // Without the graphics card every pixel costs processor time, so draw fewer.
+ const scale=Math.min(1.5,devicePixelRatio,(painter?1900:1120)/innerWidth);
  width=canvas.width=Math.floor(innerWidth*scale);height=canvas.height=Math.floor(innerHeight*scale);
  horizon=height*.407;focal=Math.min(height*1.35,Math.max(height*.83,width*.83));
  const w=width,h=horizon,night=race?.night;
