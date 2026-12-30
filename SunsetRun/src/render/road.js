@@ -26,7 +26,8 @@ function drawScene(r,g,w,h,back){
  const ground=gradient(g,H,h,r.night?['#18213b','#0e1933','#090e22']:['#a05a4a','#703a36','#301f29']);
  rect(g,ground,0,H,w,h-H);
  const poses=[],step=back?-2:2,first=Math.floor((a.s-dist)/step);
- for(let i=0;i<(back?77:163);i++){
+ // The strip is straight, so its road shows all the way to the horizon.
+ for(let i=0;i<(back?77:r.track?163:430);i++){
    let p=proj((first+i)*step);
    // Cut the hidden end of a hairpin before it projects behind the camera.
    if(i>30&&(p.z<16||p.rx<-.45))break;
@@ -227,7 +228,8 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
    if(depth>.5&&left<=w&&right>=0)items.push({depth,left,right,top,bottom,paint,margin})
  }
  const rails=[railBatch(g,r.night),railBatch(g,r.night)];
- for(let i=0;i<poses.length-1;i++){
+ // Far guardrail and plants are smaller than a pixel. The road goes on without them.
+ for(let i=0;i<Math.min(poses.length-1,painter?230:162);i++){
    const p=poses[i],q=poses[i+1],n=(first+i)*(back?-1:1);
    for(const v of [-1,1]){
      const start=point(p,v*6.75),end=point(q,v*6.75);
