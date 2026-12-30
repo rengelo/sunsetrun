@@ -72,6 +72,7 @@ function loadPaint(c,view,self){
 // An optional backing texel belongs to a solid panel. Decals and cutouts
 // leave it unset so the original alpha mask still defines their silhouette.
 function panelTriangle(f,a,b,c,atlas,light,backing=-1){
+ if(f.mesh){f.mesh.push([a,b,c,atlas,light,backing]);return}
  const ax=a[0],ay=a[1],bx=b[0]-ax,by=b[1]-ay,cx=c[0]-ax,cy=c[1]-ay;
  const det=bx*cy-cx*by;
  if(Math.abs(det)<.00001)return;

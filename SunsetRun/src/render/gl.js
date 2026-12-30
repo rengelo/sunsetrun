@@ -10,7 +10,8 @@ function glPainter(canvas){
  if(!gl)return null;
 
  const WORDS=6,layers=[];
- let program,size,buffer,ramps,rampRows,pictures,letters,frameCount=0,lost=false;
+ const models=new Set();
+ let program,bodyProgram,bodySize,bodySheet,size,buffer,ramps,rampRows,pictures,letters,frameCount=0,lost=false;
 
  // Colors are kept multiplied by their opacity, as the blending expects.
  const colors=new Map();let namePen=null;
@@ -32,15 +33,31 @@ function glPainter(canvas){
    return t
  }
  function setup(){
-   const shader=(type,text)=>{const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+text);gl.compileShader(s);gl.attachShader(program,s)};
-   program=gl.createProgram();
-   shader(gl.VERTEX_SHADER,`layout(location=0)in vec2 p;layout(location=1)in vec2 t;layout(location=2)in vec4 c;layout(location=3)in float k;
+   function build(points,pixels){
+     const made=gl.createProgram();
+     for(const [type,text] of [[gl.VERTEX_SHADER,points],[gl.FRAGMENT_SHADER,pixels]]){
+       const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+text);gl.compileShader(s);gl.attachShader(made,s)
+     }
+     gl.linkProgram(made);
+     if(!gl.getProgramParameter(made,gl.LINK_STATUS)&&!gl.isContextLost())throw Error('Race shader: '+gl.getProgramInfoLog(made));
+     return made
+   }
+   program=build(`layout(location=0)in vec2 p;layout(location=1)in vec2 t;layout(location=2)in vec4 c;layout(location=3)in float k;
 uniform vec3 size;out vec2 uv;out vec4 tone;out float keep;
-void main(){uv=t;tone=c;keep=k;gl_Position=vec4((p/size.xy*2.-1.)*vec2(1.,size.z),0.,1.);}`);
-   shader(gl.FRAGMENT_SHADER,`precision mediump float;in highp vec2 uv;in vec4 tone;in float keep;uniform sampler2D art;out vec4 result;
+void main(){uv=t;tone=c;keep=k;gl_Position=vec4((p/size.xy*2.-1.)*vec2(1.,size.z),0.,1.);}`,
+   `precision mediump float;in highp vec2 uv;in vec4 tone;in float keep;uniform sampler2D art;out vec4 result;
 void main(){result=texture(art,uv,-.7)*tone;result.a*=keep;}`);
-   gl.linkProgram(program);
-   if(!gl.getProgramParameter(program,gl.LINK_STATUS)&&!gl.isContextLost())throw Error('Race shader: '+gl.getProgramInfoLog(program));
+   // Car panels: depth decides what is in front, and the paint sheet's own
+   // cutouts either show the panel color behind them or nothing.
+   bodyProgram=build(`layout(location=0)in vec3 p;layout(location=1)in vec2 t;layout(location=2)in vec4 c;layout(location=3)in float k;
+uniform vec4 size;out vec2 spot;flat out vec4 back;flat out float light;
+void main(){spot=t;back=c;light=k;float n=size.z,f=size.w;
+gl_Position=vec4(((p.xy+.5)/size.xy*2.-1.)*p.z,((f+n)*p.z-2.*f*n)/(f-n),p.z);}`,
+   `precision highp float;in vec2 spot;flat in vec4 back;flat in float light;uniform sampler2D art;out vec4 result;
+void main(){ivec2 area=textureSize(art,0),at=ivec2(floor(spot));vec3 paint=textureLod(art,(spot+.5)/vec2(area),0.).rgb;
+if(at.x<0||at.y<0||at.x>=area.x-1||at.y>=area.y-1||texelFetch(art,clamp(at,ivec2(0),area-1),0).a<.3595){if(back.a<.5)discard;paint=back.rgb;}
+result=vec4(min(paint*light,1.),1.);}`);
+   bodySize=gl.getUniformLocation(bodyProgram,'size');models.clear();
    size=gl.getUniformLocation(program,'size');buffer=gl.createBuffer();
    pictures=new Map();letters=new Map();rampRows=new Map();
    // Row 0 is plain white, for single colors. Every other row is one gradient.
@@ -83,6 +100,47 @@ void main(){result=texture(art,uv,-.7)*tone;result.a*=keep;}`);
      pictures.set(source,art)
    }
    art.used=frameCount;return art
+ }
+ // The untouched paint sheet of a car, as read for the pixel by pixel version.
+ function sheet(atlas){
+   let art=pictures.get(atlas);
+   if(!art){
+     art={tex:texture(gl.LINEAR)};pictures.set(atlas,art);
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,atlas.width,atlas.data.length/atlas.width/4,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(atlas.data.buffer,atlas.data.byteOffset,atlas.data.length))
+   }
+   art.used=frameCount;return art.tex
+ }
+ function attributes(list,stride){
+   for(const [i,n,type,scaled,at] of list){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,type,scaled,stride,at)}
+ }
+ let panels=new Float32Array(7*3*600),panelTones=new Uint8Array(panels.buffer);
+ function paintModels(){
+   if(!models.size)return;
+   gl.useProgram(bodyProgram);gl.disable(gl.BLEND);gl.disable(gl.STENCIL_TEST);gl.disable(gl.SCISSOR_TEST);
+   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
+   attributes([[0,3,gl.FLOAT,false,0],[1,2,gl.FLOAT,false,12],[2,4,gl.UNSIGNED_BYTE,true,20],[3,1,gl.FLOAT,false,24]],28);
+   for(const f of models){
+     const {mesh}=f,need=mesh.length*21;
+     if(need>panels.length){panels=new Float32Array(need*2);panelTones=new Uint8Array(panels.buffer)}
+     let near=Infinity,far=0,i=0;
+     for(const [a,b,c,atlas,light,back] of mesh)for(const v of [a,b,c]){
+       near=Math.min(near,v[2]);far=Math.max(far,v[2]);
+       panels[i]=v[0];panels[i+1]=v[1];panels[i+2]=v[2];panels[i+3]=v[3];panels[i+4]=v[4];panels[i+6]=light;
+       const k=(i+5)*4;
+       for(let n=0;n<3;n++)panelTones[k+n]=back<0?0:atlas.data[back+n];
+       panelTones[k+3]=back<0?0:255;i+=7
+     }
+     gl.bindFramebuffer(gl.FRAMEBUFFER,pictures.get(f).frame);gl.viewport(0,0,f.w,f.h);
+     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+     gl.uniform4f(bodySize,f.w,f.h,near*.98,far*1.02);
+     gl.bufferData(gl.ARRAY_BUFFER,panels.subarray(0,i),gl.STREAM_DRAW);
+     for(let from=0;from<mesh.length;){
+       let to=from+1;while(to<mesh.length&&mesh[to][3]===mesh[from][3])to++;
+       gl.bindTexture(gl.TEXTURE_2D,sheet(mesh[from][3]));
+       gl.drawArrays(gl.TRIANGLES,from*3,(to-from)*3);from=to
+     }
+   }
+   models.clear();gl.disable(gl.DEPTH_TEST)
  }
  const LETTER=96;
  function lettering(font,text,tone){
@@ -176,23 +234,21 @@ void main(){result=texture(art,uv,-.7)*tone;result.a*=keep;}`);
        clip={first,count:count-first}
      },
      drawImage(source,...a){place(picture(source),...a)},
-     // Freshly calculated pixels, sent again only when they changed.
-     drawPixels(f,...a){
+     // A car body, set up as panels in f.mesh and painted before the road.
+     holds:f=>pictures.has(f),
+     model(f){
        let art=pictures.get(f);
        if(!art){
-         art={tex:texture(gl.LINEAR),w:f.w,h:f.h};pictures.set(f,art);
-         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,f.w,f.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+         art={tex:texture(gl.LINEAR),w:f.w,h:f.h,frame:gl.createFramebuffer(),depth:gl.createRenderbuffer()};pictures.set(f,art);
+         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,f.w,f.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+         gl.bindFramebuffer(gl.FRAMEBUFFER,art.frame);
+         gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,art.tex,0);
+         gl.bindRenderbuffer(gl.RENDERBUFFER,art.depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,f.w,f.h);
+         gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,art.depth)
        }
-       const start=a[0],span=a[2];
-       if(art.version!==f.version||art.start!==start||art.span!==span){
-         gl.bindTexture(gl.TEXTURE_2D,art.tex);
-         gl.pixelStorei(gl.UNPACK_ROW_LENGTH,f.w);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,start);
-         gl.texSubImage2D(gl.TEXTURE_2D,0,start,0,span,f.h,gl.RGBA,gl.UNSIGNED_BYTE,f.pixels);
-         gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);
-         Object.assign(art,{version:f.version,start,span})
-       }
-       art.used=frameCount;place(art,...a)
+       art.used=frameCount;models.add(f)
      },
+     drawModel(f,...a){const art=pictures.get(f);art.used=frameCount;place(art,...a)},
      fillText(text,x,y,limit=Infinity){
        const [,style,px,family]=/^(.*?)([\d.e+-]+)px (.*)$/.exec(g.font)||[];
        if(!(px>0))return;
@@ -305,15 +361,17 @@ void main(){result=texture(art,uv,-.7)*tone;result.a*=keep;}`);
  main.present=()=>{
    if(!lost&&!gl.isContextLost()){
      frameCount++;
-     gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);
-     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-     for(const [i,n,type,scaled,at] of [[0,2,gl.FLOAT,false,0],[1,2,gl.FLOAT,false,8],[2,4,gl.UNSIGNED_BYTE,true,16],[3,1,gl.FLOAT,false,20]]){
-       gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,type,scaled,WORDS*4,at)
-     }
+     gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+     paintModels();
+     gl.useProgram(program);
+     attributes([[0,2,gl.FLOAT,false,0],[1,2,gl.FLOAT,false,8],[2,4,gl.UNSIGNED_BYTE,true,16],[3,1,gl.FLOAT,false,20]],WORDS*4);
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
      for(const g of layers)g.send();
      // Forget pictures that have not been on screen for a while.
-     if(frameCount%300===0)for(const [k,art] of pictures)if(frameCount-art.used>900){gl.deleteTexture(art.tex);pictures.delete(k)}
+     if(frameCount%300===0)for(const [k,art] of pictures)if(frameCount-art.used>900){
+       gl.deleteTexture(art.tex);if(art.frame){gl.deleteFramebuffer(art.frame);gl.deleteRenderbuffer(art.depth)}
+       pictures.delete(k)
+     }
    }
    for(const g of layers)g.clear()
  };

@@ -17,26 +17,32 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
    return
  }
  // Reduce raster work with distance. Even distant cars use the full mesh.
+ const direct=g.direct===true;
  let frameBuffer=view.buffer;
  const res=self?clamp(Math.round(w*1.28/16)*16,224,384):w<52?64:w<96?112:w<136?160:w<180?208:w<224?256:w<264?304:352;
- if(!frameBuffer||frameBuffer.res!==res||frameBuffer.master!==(d.c.id===7)){
+ if(!frameBuffer||!frameBuffer.mesh===direct||frameBuffer.res!==res||frameBuffer.master!==(d.c.id===7)){
    // Leave room above the roof at the minimum chase distance.
-   const canvas=surface(Math.ceil(res*2.7),Math.ceil(res*(d.c.id===7?1.16:1.08))),buffer=canvas.getContext('2d',{willReadFrequently:true});
-   const image=buffer.createImageData(canvas.width,canvas.height);
-   frameBuffer=view.buffer={master:d.c.id===7,canvas,buffer,res,image,pixels:image.data,w:canvas.width,h:canvas.height,
-     z:new Float32Array(canvas.width*canvas.height),scale:res/2.1,floor:res*(d.c.id===7?.97:.915)}
+   const w=Math.ceil(res*2.7),h=Math.ceil(res*(d.c.id===7?1.16:1.08));
+   frameBuffer=view.buffer={master:d.c.id===7,res,w,h,scale:res/2.1,floor:res*(d.c.id===7?.97:.915)};
+   // The graphics card fills in the panels itself. Otherwise do it pixel by pixel.
+   if(direct)frameBuffer.mesh=[];
+   else{
+     const canvas=surface(w,h),buffer=canvas.getContext('2d',{willReadFrequently:true}),image=buffer.createImageData(w,h);
+     Object.assign(frameBuffer,{canvas,buffer,image,pixels:image.data,z:new Float32Array(w*h)})
+   }
  }
  const f=frameBuffer;
  const straight=Math.abs(viewAngle)<.003&&Math.abs(d.lock)<.003&&Math.abs(d.roll)<.02;
  const key=straight?view.art.id+':'+Math.round(d.pitch*20)+':'+Math.round(distance*4):null;
- if(!straight||key!==f.key){
-   f.pixels.fill(0);f.z.fill(Infinity);
+ if(!straight||key!==f.key||direct&&!g.holds(f)){
+   if(direct)f.mesh.length=0;else{f.pixels.fill(0);f.z.fill(Infinity)}
    f.anchors=modelFrame(f,d,viewAngle,view.art,distance);
-   f.key=key;f.version=(f.version||0)+1
+   f.key=key;
+   if(direct)g.model(f)
  }
  // Only cache the mesh calculation. Restage its retained pixels on every
  // draw, including identical frames while waiting for the starting lights.
- if(f.buffer.isContextLost?.()===true){
+ if(f.buffer?.isContextLost?.()===true){
    f.canvas=surface(f.w,f.h);
    f.buffer=f.canvas.getContext('2d',{willReadFrequently:true})
  }
@@ -44,7 +50,7 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  // car uses less than half the canvas reserved for a broadside view.
  const half=Math.min(f.w/2,Math.ceil(res*(.59+1.24*Math.abs(Math.sin(viewAngle)))));
  const start=Math.floor(f.w/2-half),span=f.w-2*start;
- if(g.direct!==true)f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
+ if(!direct)f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
  const {center,lamps}=f.anchors;
  const ratio=w/res,left=x-f.w*ratio*.5,top=y-f.floor*ratio;
  g.save();
@@ -55,7 +61,7 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  g.globalAlpha=1;
  g.imageSmoothingEnabled=true;
  const spot=[start,0,span,f.h,left+start*ratio,top,span*ratio,f.h*ratio];
- if(g.direct===true)g.drawPixels(f,...spot);else g.drawImage(f.canvas,...spot);
+ if(direct)g.drawModel(f,...spot);else g.drawImage(f.canvas,...spot);
  if(w>115&&d.c.id!==7){
    g.save();g.translate(left+center[0]*ratio,top+center[1]*ratio);
    g.rotate(Math.atan2(lamps[1][1]-lamps[0][1],lamps[1][0]-lamps[0][0]));
