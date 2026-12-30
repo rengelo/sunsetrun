@@ -11,7 +11,7 @@
   "triggers": { "crons": ["17 4 * * *"] },
   "vars": {
     // Public number of the game's sign-in on itch.io. It is not a secret.
-    "ITCH_CLIENT_ID": "",
+    "ITCH_CLIENT_ID": "b0aed3b04e5a9de6fa0c0aea8ca83d18",
     // Sites that may use this service.
     "GAME_ORIGINS": "https://*.itch.zone"
   }
