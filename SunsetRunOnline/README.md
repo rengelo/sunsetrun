@@ -1,6 +1,6 @@
 # Sunset Run online
 
-The leaderboard service for Sunset Run. It runs on the free plans of Cloudflare Workers, D1 and Durable Objects. It is not published yet.
+The leaderboard service for Sunset Run. It runs on the free plans of Cloudflare Workers, D1 and Durable Objects. It is published at https://sunset-run.sunsetrun.workers.dev.
 
 ## Files
 

@@ -1,14 +1,15 @@
 "use strict";
 
-// Accounts and leaderboards. Leave the address empty to ship a guest only game:
-// every online button disappears and nothing below contacts a server.
-const serviceAddress='';
+// Accounts and leaderboards. The service only accepts the game on itch.io, so
+// anywhere else it stays guest only: every online button disappears and nothing
+// below contacts a server. An empty address does the same everywhere.
+const serviceAddress='https://sunset-run.sunsetrun.workers.dev';
 let launching=null;
 
 const online=(()=>{
- const memory='sunsetRun.online',localHost=typeof location!=='undefined'&&location.hostname==='127.0.0.1';
+ const memory='sunsetRun.online',host=globalThis.location?.hostname||'';
  // A local test page may point at a local service.
- const address=serviceAddress||(localHost&&new URLSearchParams(location.search).get('service'))||'';
+ const address=(host.endsWith('.itch.zone')?serviceAddress:host==='127.0.0.1'&&new URLSearchParams(location.search).get('service'))||'';
  let me=null,busy=null,timer=null,wait=0,trouble='',halted='';
  const load=()=>{try{return JSON.parse(localStorage.getItem(memory))}catch{return null}};
  if(address)me=load();
