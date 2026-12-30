@@ -87,7 +87,7 @@ class Player {
     if (run.police) entry.o = 'P';
     else Object.assign(entry, { o: w ? run.win ? 'W' : 'L' : 'T', cs: run.cs, v: 1 });
     if (run.win && w === 1) this.cash += stake;
-    const proof = cheat(run.tape, entry);
+    const proof = run.police ? run.tape : cheat(run.tape, entry);
     await db.prepare("UPDATE careers SET race=json_set(race,'$.at',json_extract(race,'$.at')-?) WHERE id=?").bind(wait * 1000, this.career.id).run();
     return { ...await this.save({ proof }), run, entry, seed: began.seed };
   }
@@ -225,6 +225,7 @@ test('cheating', async t => {
   await t.test('a career too large to store', async () => {
     const p = await fresh('hoarder'); p.cars = Array(9000).fill(game.car(0));
     assert.equal((await p.save()).status, 413);
+    p.cars = [game.car(0)]; assert.equal((await p.save()).status, 200);
   });
 });
 

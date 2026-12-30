@@ -15,16 +15,16 @@ export const json = (data, status = 200, headers = {}) => new Response(JSON.stri
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers }
 });
 export async function readJson(request, limit) {
-  const tooBig = () => new HttpError(413, 'This career is too large to save online.');
-  if (Number(request.headers.get('Content-Length')) > limit) throw tooBig();
-  // Stop reading at the limit, whatever length the sender declared.
+  // Answering before an oversized body has arrived can cut the connection, and
+  // the player would never see why. So discard the rest, up to a hard stop.
   const parts = [];
   let size = 0;
   for await (const part of request.body || []) {
     size += part.length;
-    if (size > limit) throw tooBig();
-    parts.push(part);
+    if (size <= limit) parts.push(part); else parts.length = 0;
+    if (size > limit + 4_000_000) break;
   }
+  if (size > limit) throw new HttpError(413, 'This career is too large to save online.');
   try {
     const data = JSON.parse(await new Blob(parts).text());
     if (data && typeof data === 'object') return data;
