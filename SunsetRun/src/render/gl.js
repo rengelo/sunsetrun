@@ -272,7 +272,7 @@ result=vec4(min(paint*light,1.),1.);}`);
          const [a,b,,,c,d]=paths[0];
          clip={box:[Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d)].map(Math.round)};return
        }
-       open=null; // The outline itself is never painted.
+       close(); // The outline itself is never painted.
        const first=count,ink={tone:0xffffffff,row:0};
        for(const p of paths)for(let i=2;i<p.length-2;i+=2){corner(p,0,ink);corner(p,i,ink);corner(p,i+2,ink)}
        clip={first,count:count-first}
@@ -304,6 +304,7 @@ result=vec4(min(paint*light,1.),1.);}`);
        g.drawImage(art.source,left-4*k*squeeze,y-LETTER*1.1*k,art.source.width*k*squeeze,art.source.height*k)
      },
      send(){
+       close();
        const w=canvas.width,h=canvas.height,flip=offscreen?1:-1;
        gl.bindFramebuffer(gl.FRAMEBUFFER,offscreen?g.target.smooth:null);
        gl.viewport(0,0,w,h);gl.uniform3f(size,w,h,flip);
@@ -345,8 +346,10 @@ result=vec4(min(paint*light,1.),1.);}`);
    };
    function point(x,y){path.last=[x,y];path.push(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5])}
    function batch(tex,within=clip){
-     if(!open||open.tex!==tex||open.clip!==within)batches.push(open={tex,clip:within,first:count,count:0})
+     if(open&&open.tex===tex&&open.clip===within)return;
+     close();batches.push(open={tex,clip:within,first:count,count:0})
    }
+   function close(){if(open)open.count=count-open.first;open=null}
    // A single color is white times that color, from whichever texture is in use.
    let flatU=.5,flatV=.5/64;
    function base(ink,within=clip){
@@ -368,8 +371,7 @@ result=vec4(min(paint*light,1.),1.);}`);
    function vertex(x,y,u,v,tone){
      if((count+1)*WORDS>floats.length){const more=new Float32Array(floats.length*2);more.set(floats);floats=more;tones=new Uint32Array(floats.buffer)}
      const i=count++*WORDS;
-     floats[i]=x;floats[i+1]=y;floats[i+2]=u;floats[i+3]=v;tones[i+4]=tone;floats[i+5]=light?0:1;
-     if(open)open.count++
+     floats[i]=x;floats[i+1]=y;floats[i+2]=u;floats[i+3]=v;tones[i+4]=tone;floats[i+5]=light?0:1
    }
    function corner(p,i,ink){
      const x=p[i],y=p[i+1],s=ink.style;
@@ -382,13 +384,14 @@ result=vec4(min(paint*light,1.),1.);}`);
      const [sx,sy,sw,sh,x,y,w,h]=a.length===8?a:[0,0,art.w,art.h,a[0],a[1],a[2]??art.w,a[3]??art.h];
      const tone=pack(1,1,1,1),{u:U=0,v:V=0,du=1,dv=1}=art;
      const u=U+sx/art.w*du,v=V+sy/art.h*dv,uu=U+(sx+sw)/art.w*du,vv=V+(sy+sh)/art.h*dv;
-     const [A,B,C,D,E,F]=m;
+     const A=m[0],B=m[1],C=m[2],D=m[3],E=m[4],F=m[5];
      if(clip?.box&&!B&&!C&&A>0&&D>0&&w>0&&h>0){
-       const l=A*x+E,t=D*y+F,W=A*w,H=D*h,[a,b,c,d]=within(l,t,l+W,t+H);
+       const l=A*x+E,t=D*y+F,W=A*w,H=D*h,box=clip.box;
+       const a=Math.max(l,box[0]),b=Math.max(t,box[1]),c=Math.min(l+W,box[2]),d=Math.min(t+H,box[3]);
        if(a>=c||b>=d)return;
-       const at=(p,q)=>vertex(p,q,u+(p-l)/W*(uu-u),v+(q-t)/H*(vv-v),tone);
+       const p=u+(a-l)/W*(uu-u),q=v+(b-t)/H*(vv-v),pp=u+(c-l)/W*(uu-u),qq=v+(d-t)/H*(vv-v);
        batch(art.tex,null);
-       at(a,b);at(c,b);at(c,d);at(a,b);at(c,d);at(a,d);return
+       vertex(a,b,p,q,tone);vertex(c,b,pp,q,tone);vertex(c,d,pp,qq,tone);vertex(a,b,p,q,tone);vertex(c,d,pp,qq,tone);vertex(a,d,p,qq,tone);return
      }
      const put=(x,y,u,v)=>vertex(A*x+C*y+E,B*x+D*y+F,u,v,tone);
      batch(art.tex);

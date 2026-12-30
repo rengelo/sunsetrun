@@ -15,8 +15,9 @@ function shrub(g,odd,x,y,rx,ry){
  shrubStamps[n](g,x-fx,y-fy,2*fx,2*fy)
 }
 // Full size up to the first distance, gone at the second, in metres.
-function sceneryReach(back){
- return back?[90,painter?290:200]:painter?[700,1300]:[320,800]
+function sceneryReach(track,back){
+ if(back)return [90,painter?290:200];
+ return track?painter?[400,700]:[250,500]:painter?[700,1300]:[320,800]
 }
 function queueScenery(stationPose,j,side,r,camera,g,back,enqueue,grow=1){
  const {point,zoom,H,cameraY}=camera,s=stationPose.s;
@@ -41,7 +42,7 @@ function queueScenery(stationPose,j,side,r,camera,g,back,enqueue,grow=1){
      oval(g,'#0e0b204d',x,y,.64*k,.09*k);
      trees[Math.abs(j)%3](g,x-h*.31,y-h,h*.62,h)
    })
- }else{
+ }else if(shrubRadius*zoom*grow>stationPose.z*.7){ // Else too small to see.
    const offset=side*(palmOffset+shrubOffset+shrubDrift*Math.sin(j*9));
    // One row stands side by side at nearly one depth, so it is one object.
    const row=[];let depth=Infinity,left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
@@ -138,7 +139,7 @@ const terrainViews=[{},{}];
 function terrainView(track,back,w,h,camera){
  const {cx,cz,sy,cy,direction,cameraY,zoom,H}=camera;
  const view=terrainViews[+back],columns=back?64:112,step=w/columns;
- const stride=columns+1,rows=back?90:157;
+ const stride=columns+1,rows=back?90:track?127:157;
  const heights=view.heights??=new Float32Array(stride*(rows+1));
  heights.fill(h,0,stride);
  const dz=direction*cy,dx=direction*sy;

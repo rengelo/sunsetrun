@@ -42,8 +42,8 @@ function drawScene(r,g,w,h,back){
    poses.push({...last,s:last.s+30000,z:last.z+30000})
  }else if(!back&&near===163){
    // Around the bends it goes on as far as the trees do.
-   const end=a.s+sceneryReach(back)[1];
-   for(let s=poses[near-1].s,gap=3;s<end;gap=Math.min(12,gap*1.02)){
+   const end=a.s+sceneryReach(r.track,back)[1];
+   for(let s=poses[near-1].s,gap=6;s<end;gap=Math.min(18,gap*1.06)){
      const p=proj(s+=gap);
      if(p.z<16||p.rx<-.45)break;
      poses.push(p)
@@ -61,7 +61,7 @@ function drawScene(r,g,w,h,back){
    // Hills nearer than a far stretch of Cliff Road can hide it.
    if(r.track&&i>=near-1){
      const top=Math.min(U.y,V.y)-1;
-     if(terrain.cover(q.z-4,Math.min(U.x,V.x),Math.max(U.x,V.x),top,top+2)===2){gap=true;continue}
+     if(Math.max(L.x,R.x,U.x,V.x)<0||Math.min(L.x,R.x,U.x,V.x)>w||terrain.cover(q.z-4,Math.min(U.x,V.x),Math.max(U.x,V.x),top,top+2)===2){gap=true;continue}
    }
    const left=(R.x-L.x)*(L.y-U.y)-(R.y-L.y)*(L.x-U.x);
    const right=(V.x-U.x)*(R.y-V.y)-(V.y-U.y)*(R.x-V.x);
@@ -123,6 +123,7 @@ function drawScene(r,g,w,h,back){
  if(beam)beams44(g,beam,poses,point,lo,hi,a.s);
  for(const side of [-1,1]){
    ribbon(5.22*side,5.38*side,'#ffe9b3',lo,hi);
+   if(r.track&&lo>=near-1)continue; // Too far to see the tire marks.
    ribbon(1.5*side,1.97*side,'#1c1c2a22',lo,hi);
    ribbon(3.1*side,3.57*side,'#1c1c2a22',lo,hi)
  }
@@ -264,9 +265,11 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
  }
  // Trees, poles and signs stand every 14 metres and reach much farther than the
  // guardrail. They grow from nothing in the distance, so none pops into view.
- const [full,reach]=sceneryReach(back),way=back?-1:1;
+ const [full,reach]=sceneryReach(r.track,back),way=back?-1:1;
  for(let j=Math.ceil(poses[0].s*way/14)*way,s;(s=j*14,(s-a.s)*way<reach);j+=way){
    const p=proj(s),grow=Math.min(1,(reach-(s-a.s)*way)/(reach-full));
+   // Nothing here is taller or stands farther out than 25 metres.
+   if(p.z>40&&Math.abs(p.u)-25>p.z*w*.5/zoom+25)continue;
    // Past a hairpin the course can lead back beside the camera.
    if((s-a.s)*way>50&&p.z<16)continue;
    for(const v of [-1,1]){
