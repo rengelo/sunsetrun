@@ -16,7 +16,7 @@ function recordStart(stake){
  const c=current(),used=fuelCost();
  c.fuel=gallons(c)-used;
  if(!wager)wearParts(c,track,true);
- const event={rival,track,wager,stake,used,night:nightOut(),result:wager?'Start':'Test'};
+ const event={rival,track,wager,stake,used,night:nightOut(),result:wager?'Start':'Test',car:c.id,hp:stats(c).hp};
  if(!wager)event.testInProgress=true;
  state.season.events.push(event);
  save();return event
@@ -67,6 +67,7 @@ function nextSeason(){
  if(remaining()||race||state.pending)return;
  setVenue('workbay');paintGarage(false);page='Calendar';
  const last=state.season.parking;
+ bankSeason();
  state.season={year:state.season.year+1,events:[]};state.badges=0;
  // Remember the last visitors without carrying over the old field or standings.
  if(last)state.season.parking={day:-1,ids:last.regular||last.ids};

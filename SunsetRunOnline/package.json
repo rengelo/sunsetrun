@@ -1,0 +1,15 @@
+{
+  "name": "sunset-run-online",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "engine": "node engine.mjs",
+    "test": "node --test test/service.test.mjs",
+    "check": "wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -8,9 +8,7 @@ function opponent(i){
  return entry
 }
 function replaceRivalCar(data,i,previous){
- const base=rivals[i][1],pool=[
-   [1,0,7],[0,4,2],[2,0,3,4],[3,2,6],[5],[7,1,0],[0,1,4],[0,2,4]
- ][i]||([TOBY,NELL].includes(i)?[7,1]:[3,2,6]);
+ const base=rivals[i][1],pool=rivalPool(i);
  // Ray replaces a lost Stingray with an identical black car.
  if(i===RAY)return (data.rivalCars??={})[i]=car(base.id,base.paint,base.p);
  const seen=data.cars.concat(rivals.map((r,j)=>data.rivalCars?.[j]||r[1]));

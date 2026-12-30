@@ -1,12 +1,12 @@
 function verifyLane(ok,msg){if(!ok)throw Error(msg)}
-const randomDraw=Math.random;
+const seededDraw=raceRandom;
 for(const course of [0,1])for(const bet of [0,1])for(const draw of [.49,.51]){
  state=stock();state.sound=false;
  goGarage(false);goDiner();pickRival(parking()[0]);pickTrack(course);pickBet(bet);
  const lengthLabel=distanceLeft(routes[course][2]);
  verifyLane(article.html.includes(routes[course][1]+' / '+lengthLabel+' / '),'Diner shows wrong course length');
- Math.random=()=>draw;
- try{launchRace(bet?50:0)}finally{Math.random=randomDraw}
+ raceRandom=()=>()=>draw;
+ try{launchRace(bet?50:0)}finally{raceRandom=seededDraw}
  const side=draw<.5?-2.32:2.32;
  verifyLane(race?.track===course&&race.time<0,'Missing staging');
  verifyLane($('#tele').html.endsWith(lengthLabel),'Starting distance differs from diner');

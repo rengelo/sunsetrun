@@ -8,9 +8,9 @@ const patrolPace=.90;
 function nightOut(day=state.season.events.length,year=state.season.year){
  return (day*2+year-1973)%5>=3
 }
-function assignPatrol(r){
+function assignPatrol(r,random=Math.random){
  r.limit=roadLimit(r.track);
- if(Math.random()<patrolChance)r.patrol={station:r.length*(.23+.32*Math.random()),mode:'watch'}
+ if(random()<patrolChance)r.patrol={station:r.length*(.23+.32*random()),mode:'watch'}
 }
 function chaseStep(r,dt){
  const p=r.patrol,a=r.you;

@@ -1,6 +1,7 @@
 "use strict";
 
 const icons={
+Leaderboards:'M4 21V12h5v9m0 0V4h6v17m0 0v-6h5v6M2 21h20',
 Race:'M4 21V4m0 1C9 1 13 9 21 4v11c-8 5-12-3-17 1M9 5v10m6-9v10M4 10c6-4 10 5 17 0',
 Workshop:'M21 7a6 6 0 0 1-7.9 6L6 20a2.3 2.3 0 0 1-3-3l7-7A6 6 0 0 1 17 2l-4 4 4 4 4-4Z',
 Classifieds:'M5 19V4h16v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8h3m4 0h8M9 12h8M9 16h3m3 0h2',

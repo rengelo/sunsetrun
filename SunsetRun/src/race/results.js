@@ -102,6 +102,8 @@ function settle(quit=false,rollToStop=false){
    }
  }
  if(!quit&&!jumped&&(!state.best[recordSlot(track)]||r.finish.time<state.best[recordSlot(track)]))state.best[recordSlot(track)]=r.finish.time;
+ if(!quit&&!jumped)logFinish(r.event,r.finish.time);
+ if(r.proof)online.prove(r);
  if(wager===2){
   if(win){state.cars.push(JSON.parse(JSON.stringify(opp)));state.claimed|=1<<rival;const next=replaceRivalCar(state,rival,opp);result=label(opp)+' added at '+opp.health+'% condition. '+name+' will return in a '+models[next.id].name+'.';wager=0}
   else {result=surrender(name)}

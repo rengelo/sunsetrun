@@ -1,9 +1,9 @@
 "use strict";
 
-try{let data=JSON.parse(localStorage.getItem(key));if(data?.cars?.length||data?.noRide&&data?.cars?.length===0)state=migrateCareer(data)}catch{saved=false}
+try{let data=JSON.parse(localStorage.getItem(online.slot()));if(data?.cars?.length||data?.noRide&&data?.cars?.length===0)state=migrateCareer(data)}catch{saved=false}
 
 $('#opts').innerHTML=icon('opts');$('#pause').innerHTML=icon('pause');$('.hint').innerHTML=icon('help')+' How to play';
-const links=['Garage','Race','Classifieds','My cars'];
+const links=['Garage','Race','Classifieds','My cars'].concat(online.address?['Leaderboards']:[]);
 $('#menu').innerHTML=links.map(n=>`<button onclick="openPage('${n}')">${icon(n==='Garage'?'Workshop':n)}${n==='Garage'?'<span>Garage<small>Inspect &amp; upgrade</small></span>':n==='Classifieds'?'<span>Classifieds<small>Auto parts &amp; cars</small></span>':n}</button>`).join('');
 // Build 44 left unpaid tickets on a permanent game over screen.
 if(state.jailed){
@@ -26,4 +26,5 @@ for(let evt of ['pointerdown','pointerup','pointercancel','lostpointercapture'])
 });
 modal.onclick=e=>{if(e.target===modal)closePage()};
 initRadio();
-if(state.ticketOpen)showTicket();else if(state.season.crown?.pending)showCrown();else if(state.pending)showDamage();else if(!current())emptyGarage();
+resumeCareer();
+online.begin();

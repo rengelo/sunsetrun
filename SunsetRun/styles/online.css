@@ -1,0 +1,17 @@
+.boardRow{display:grid;grid-template-columns:2.2em minmax(0,1.6fr) .8fr .8fr minmax(0,1.2fr);gap:.8em;align-items:center;width:100%;padding:.5em .7em;text-align:left;border-bottom:1px solid #ffffff1f;color:inherit;background:none;font:inherit}
+.boardRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boardRow b{color:var(--gold)}
+.boardHead{opacity:.65;font-size:.8em}
+button.boardRow:hover,button.boardRow:focus-visible{background:#ffffff14}
+.boardRow.mine{background:#ffbc4926}
+.board{margin:.6em 0}
+#driverName,#signCode{font:inherit;padding:.45em .6em;min-width:0;width:11em;color:#fff3d4;background:#10131a;border:1px solid #ffffff47}
+@media(max-width:600px){.boardRow{grid-template-columns:1.8em minmax(0,1.5fr) 1fr .9fr}.boardRow>:last-child{display:none}}
+/* Five menu buttons need shorter rows than four to clear the help link. */
+#menu:has(:nth-child(5)){gap:.8vh}
+#menu:has(:nth-child(5)) button{height:6.9vh}
+#menu:has(:nth-child(5)) button:first-child{height:7.6vh}
+#onlineBox label,article label[for=signCode]{display:block;margin:.4em 0}
+#careers2 small{display:block;margin:1em 0 .4em}
+#careers2 .btn{margin-top:.7em}
+@media(orientation:portrait){#menu:has(:nth-child(5)) button,#menu:has(:nth-child(5)) button:first-child{height:6vh}#menu>:nth-child(5){grid-column:1/-1}}

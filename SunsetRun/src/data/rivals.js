@@ -28,6 +28,10 @@ const rivals=[
 const RAY=4,TOBY=15,NELL=16,VIC=17;
 const drivers=[TOBY,0,NELL,6,1,7,5,2,VIC,3,8,9,10,11,12,13,14];
 const targetWins=8,rayHP=400;
+// Models a rival can bring after losing a car. Ray always returns in a Stingray.
+const rivalPool=i=>[
+ [1,0,7],[0,4,2],[2,0,3,4],[3,2,6],[5],[7,1,0],[0,1,4],[0,2,4]
+][i]||([TOBY,NELL].includes(i)?[7,1]:[3,2,6]);
 const rayRequirements='Beat 8 different rivals on each course and bring a car with at least 400 hp.';
 const rayQuips=[
  'Try racing the ketchup out of that bottle first. I’ve got five bucks on the ketchup.',

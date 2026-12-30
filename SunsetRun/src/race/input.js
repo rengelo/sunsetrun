@@ -2,13 +2,11 @@
 
 function changeGear(n){
  if(!race||race.paused||race.finish||race.you.failure)return;
- if(race.neutral){
-   if(n!==1)return;
-   if(race.time<0){
-     race.finish={win:false,jumped:true};
-     settle();return
-   }
-   race.neutral=false;race.launchPending=true;
+ const throttle=step64(Math.max(+(!!keys.KeyW||!!keys.ArrowUp),keys.padGas||0)),engaging=race.neutral;
+ if(!applyShift(race,n,throttle))return;
+ tapeShift(race,n,throttle);
+ if(engaging){
+   if(race.finish){settle();return}
    const shiftButton=$('#engage');
    if(shiftButton){
      if(race.auto)shiftButton.style.visibility='hidden';
@@ -16,7 +14,6 @@ function changeGear(n){
    }
    updateHud();return
  }
- if(!race.auto&&!race.you.failure)powerShift(race.you,n,Math.max(+(!!keys.KeyW||!!keys.ArrowUp),keys.padGas||0));
  if(failed(race.you))registerLoss();
 }
 function input(k,down){

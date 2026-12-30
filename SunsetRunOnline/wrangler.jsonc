@@ -1,0 +1,18 @@
+{
+  // Accounts, careers and leaderboards for Sunset Run.
+  "name": "sunset-run",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "sunset-run", "migrations_dir": "migrations" }],
+  "durable_objects": { "bindings": [{ "name": "REFEREE", "class_name": "Referee" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Referee"] }],
+  // Once a day, erase expired sign-ins and careers replaced over 30 days ago.
+  "triggers": { "crons": ["17 4 * * *"] },
+  "vars": {
+    // Public number of the game's sign-in on itch.io. It is not a secret.
+    "ITCH_CLIENT_ID": "",
+    // Sites that may use this service.
+    "GAME_ORIGINS": "https://*.itch.zone"
+  }
+}

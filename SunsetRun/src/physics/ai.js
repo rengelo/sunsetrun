@@ -153,7 +153,7 @@ function cornerPace(d,skills,form,attacking){
  const cornerSpeed=attacking?1.08:1.15;
  const reserve=d.plan.mode==='pass'?.965:attacking?.935:1;
  // pace takes lateral acceleration, which scales with the square of corner speed.
- const lateral=(.596+.0071*(skills.cornering-55))*reserve*cornerSpeed**2;
+ const lateral=(.596+.0071*(skills.cornering-55))*reserve*square(cornerSpeed);
  return pace(d,lateral*(1-.09*Math.abs(error)),braking)
 }
 function ai(d,r,dt){
@@ -173,7 +173,7 @@ function ai(d,r,dt){
  // Shorter steering preview in traffic keeps the car in its lane on corner entry.
  const alongside=d.plan.mode==='alongside';
  const preview=alongside ? .18 : attacking ? .20 : .36;
- const need=road?curvature(d.s+d.v*preview)*d.v**2:0;
+ const need=road?curvature(d.s+d.v*preview)*square(d.v):0;
  // Correct drift sooner when another car occupies the other lane.
  const correction=alongside?(aim-d.x)*2.7-d.vy*2.35:(aim-d.x)*2.12-d.vy*2.02;
  const steering=((attacking?.84:.75)*need+correction)/(d.spec.grip*9.81);
