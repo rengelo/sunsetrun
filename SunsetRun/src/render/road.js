@@ -40,22 +40,35 @@ function drawScene(r,g,w,h,back){
    for(let s=poses[near-1].s,gap=6;s+gap<3100;gap*=1.25)poses.push(proj(s+=gap));
    const last=poses.at(-1);
    poses.push({...last,s:last.s+30000,z:last.z+30000})
+ }else if(!back&&near===163){
+   // Around the bends it goes on as far as the trees do.
+   const end=a.s+sceneryReach(back)[1];
+   for(let s=poses[near-1].s,gap=3;s<end;gap=Math.min(12,gap*1.02)){
+     const p=proj(s+=gap);
+     if(p.z<16||p.rx<-.45)break;
+     poses.push(p)
+   }
  }
 
  const edge=r.track?11:stripGroundEdge;
  const terrain=terrainView(r.track,back,w,h,camera);
  terrain.paint(g,ground);
  // Only a real change of facing should split the surface or create a crest.
- const spans=[];
+ const spans=[];let gap=false;
  for(let i=0;i<poses.length-1;i++){
    const p=poses[i],q=poses[i+1];
    const L=point(p,-7),R=point(p,7),U=point(q,-7),V=point(q,7);
+   // Hills nearer than a far stretch of Cliff Road can hide it.
+   if(r.track&&i>=near-1){
+     const top=Math.min(U.y,V.y)-1;
+     if(terrain.cover(q.z-4,Math.min(U.x,V.x),Math.max(U.x,V.x),top,top+2)===2){gap=true;continue}
+   }
    const left=(R.x-L.x)*(L.y-U.y)-(R.y-L.y)*(L.x-U.x);
    const right=(V.x-U.x)*(R.y-V.y)-(V.y-U.y)*(R.x-V.x);
    const facing=(left>0?1:0)|(right>0?2:0);
    let run=spans[spans.length-1];
-   if(!run||facing!==run.facing||facing===1||facing===2){
-     run={lo:i,hi:i+1,facing};spans.push(run)
+   if(!run||gap||facing!==run.facing||facing===1||facing===2){
+     run={lo:i,hi:i+1,facing};spans.push(run);gap=false
    }else run.hi=i+1
  }
  const tint=gradient(g,H,h,r.night?['#343959','#1c223c','#151a30','#101525']:['#846263','#554551','#393541','#282731']);
@@ -243,17 +256,27 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
    for(const v of [-1,1]){
      const start=point(p,v*6.75),end=point(q,v*6.75);
      const {x,y,k}=start,xx=end.x,yy=end.y,kk=end.k;
-     const board=!back&&v===1&&p.s>=0&&p.s%280===70;
-     if(board){
-       const sign=point(p,7.15);
-       enqueue(zoom/sign.k,sign.x-sign.k,sign.x+sign.k,sign.y-2.7*sign.k,sign.y,
-         ()=>speedBoard(g,sign,r.limit??roadLimit(r.track),r.night))
-     }
-     if(n%7===0&&!(board&&r.track))queueScenery(p,n/7,v,r,camera,g,back,enqueue);
      if(y>h*1.8&&yy>h*1.8)continue;
      const depth=(zoom/k+zoom/kk)*.5,left=Math.min(x,xx)-1,right=Math.max(x+.16*k,xx)+1;
      if(depth>.5&&left<=w&&right>=0)items.push({rail:rails[v===1?1:0],depth,left,right,n,v,x,y,k,xx,yy,kk,
        top:Math.min(y-.89*k,yy-.89*kk),bottom:Math.max(y,yy)})
+   }
+ }
+ // Trees, poles and signs stand every 14 metres and reach much farther than the
+ // guardrail. They grow from nothing in the distance, so none pops into view.
+ const [full,reach]=sceneryReach(back),way=back?-1:1;
+ for(let j=Math.ceil(poses[0].s*way/14)*way,s;(s=j*14,(s-a.s)*way<reach);j+=way){
+   const p=proj(s),grow=Math.min(1,(reach-(s-a.s)*way)/(reach-full));
+   // Past a hairpin the course can lead back beside the camera.
+   if((s-a.s)*way>50&&p.z<16)continue;
+   for(const v of [-1,1]){
+     const board=!back&&v===1&&s>=0&&s%280===70;
+     if(board){
+       const sign=point(p,7.15);
+       enqueue(zoom/sign.k,sign.x-sign.k,sign.x+sign.k,sign.y-2.7*sign.k,sign.y,
+         ()=>speedBoard(g,{...sign,k:sign.k*grow},r.limit??roadLimit(r.track),r.night))
+     }
+     if(!(board&&r.track))queueScenery(p,j,v,r,camera,g,back,enqueue,grow)
    }
  }
  const from=poses[0].s,to=poses.at(-1).s;

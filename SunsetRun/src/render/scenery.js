@@ -14,7 +14,11 @@ function shrub(g,odd,x,y,rx,ry){
  const fx=rx*(size+2)/size,fy=ry*(size+2)/size;
  shrubStamps[n](g,x-fx,y-fy,2*fx,2*fy)
 }
-function queueScenery(stationPose,j,side,r,camera,g,back,enqueue){
+// Full size up to the first distance, gone at the second, in metres.
+function sceneryReach(back){
+ return back?[90,painter?290:200]:painter?[700,1300]:[320,800]
+}
+function queueScenery(stationPose,j,side,r,camera,g,back,enqueue,grow=1){
  const {point,zoom,H,cameraY}=camera,s=stationPose.s;
  function root(offset){
    const p=point(stationPose,offset);
@@ -22,17 +26,18 @@ function queueScenery(stationPose,j,side,r,camera,g,back,enqueue){
    const x=r.track?station(worldX,s)+Math.cos(angle)*offset:offset;
    const z=r.track?station(worldZ,s)-Math.sin(angle)*offset:s;
    p.y=H+(cameraY-terrainHeight(r.track,x,z))*p.k;
+   p.depth=zoom/p.k;p.k*=grow;
    return p
  }
  if(j%5===0){
-   const {x,y,k}=root(side*(palmOffset+1.2));
-   enqueue(zoom/k,x-1.1*k,x+1.3*k,y-7.8*k,y,()=>{
+   const {x,y,k,depth}=root(side*(palmOffset+1.2));
+   enqueue(depth,x-1.1*k,x+1.3*k,y-7.8*k,y,()=>{
      rect(g,'#23202c',x,y-k*7.7,.18*k,7.7*k);rect(g,'#29202b',x-1.1*k,y-k*7,2.4*k,.16*k);
      rect(g,'#f28a51',x,y-7.7*k,k*.04,k*7.7)
    })
  }else if((j+side)%3===0||j%4===0){
-   const {x,y,k}=root(side*palmOffset),h=(8+Math.sin(j*23+side)*2.8)*k;
-   enqueue(zoom/k,x-h*.31,x+h*.31,y-h,y+.1*k,()=>{
+   const {x,y,k,depth}=root(side*palmOffset),h=(8+Math.sin(j*23+side)*2.8)*k;
+   enqueue(depth,x-h*.31,x+h*.31,y-h,y+.1*k,()=>{
      oval(g,'#0e0b204d',x,y,.64*k,.09*k);
      trees[Math.abs(j)%3](g,x-h*.31,y-h,h*.62,h)
    })
@@ -41,10 +46,10 @@ function queueScenery(stationPose,j,side,r,camera,g,back,enqueue){
    // One row stands side by side at nearly one depth, so it is one object.
    const row=[];let depth=Infinity,left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
    for(let i=0;i<shrubCount;i++){
-     const {x,y,k}=root(offset+i*shrubSpacing),radius=k*(.53+.25*Math.cos(j+i)),wide=k*shrubRadius;
+     const {x,y,k,depth:away}=root(offset+i*shrubSpacing),radius=k*(.53+.25*Math.cos(j+i)),wide=k*shrubRadius;
      if(x+wide<0||x-wide>g.canvas.width)continue;
-     row.push([i%2,x,y-radius*.89,wide,radius,zoom/k]);
-     depth=Math.min(depth,zoom/k);left=Math.min(left,x-wide);right=Math.max(right,x+wide);
+     row.push([i%2,x,y-radius*.89,wide,radius,away]);
+     depth=Math.min(depth,away);left=Math.min(left,x-wide);right=Math.max(right,x+wide);
      top=Math.min(top,y-radius*1.89);bottom=Math.max(bottom,y+radius*.11)
    }
    if(row.length)enqueue(depth,left,right,top,bottom,()=>{
@@ -53,8 +58,8 @@ function queueScenery(stationPose,j,side,r,camera,g,back,enqueue){
    })
  }
  if(!back&&r.track&&Math.abs(curvature(s))>.002&&side*curvature(s)<0){
-   const {x:a,k:z,y}=point(stationPose,side*6.25);
-   enqueue(zoom/z,a-.64*z,a+.64*z,y-2.3*z,y,()=>{
+   const post=point(stationPose,side*6.25),{x:a,y}=post,z=post.k*grow;
+   enqueue(zoom/post.k,a-.64*z,a+.64*z,y-2.3*z,y,()=>{
      rect(g,'#241822',a,y-z*2,z*.09,z*2);rect(g,'#ffbf35',a-.64*z,y-2.25*z,1.28*z,1.23*z);
      polygon(g,'#201e23',a+side*z*.52,y-2.19*z,a+side*z*.04,y-2.19*z,a-side*z*.5,y-1.63*z,a+side*z*.04,y-1.09*z,a+side*z*.52,y-1.09*z,a,y-1.63*z)
    })
@@ -126,16 +131,19 @@ function terrainHeight(track,x,z){
 
 // For each line of sight record the highest ground encountered up to each
 // depth. Distant trees and buildings then emerge over the crest roof first.
+// Rows of ground lie 2, 5 and then 20 metres apart.
+const rowDepth=row=>row<=50?row*2:row<=112?100+(row-50)*5:410+(row-112)*20;
+const depthRow=depth=>depth<=100?depth*.5:depth<=410?50+(depth-100)*.2:112+(depth-410)*.05;
 const terrainViews=[{},{}];
 function terrainView(track,back,w,h,camera){
  const {cx,cz,sy,cy,direction,cameraY,zoom,H}=camera;
  const view=terrainViews[+back],columns=back?64:112,step=w/columns;
- const stride=columns+1,rows=back?90:112;
+ const stride=columns+1,rows=back?90:157;
  const heights=view.heights??=new Float32Array(stride*(rows+1));
  heights.fill(h,0,stride);
  const dz=direction*cy,dx=direction*sy;
  for(let row=1;row<=rows;row++){
-   const depth=row<=50?row*2:100+(row-50)*5;
+   const depth=rowDepth(row);
    const scale=zoom/depth,du=step/scale;
    let x=cx+depth*dx-w*.5*cy/scale,z=cz+depth*dz+w*.5*sy/scale;
    for(let i=0,k=row*stride;i<=columns;i++,k++,x+=cy*du,z-=sy*du){
@@ -157,7 +165,7 @@ function terrainView(track,back,w,h,camera){
  let row0=0,part=0;
  const ridge=i=>{const a=heights[row0+i];return a+part*(heights[row0+i+stride]-a)+.35};
  function cover(depth,left,right,top,bottom){
-   const row=Math.min(rows-1,depth<=100?depth*.5:50+(depth-100)*.2);
+   const row=Math.min(rows-1,depthRow(depth));
    if(row<2||right<0||left>w)return 0;
    row0=Math.floor(row)*stride;part=row-Math.floor(row);
    const lo=Math.max(0,Math.floor(left/step)),hi=Math.min(columns,Math.ceil(right/step));
@@ -186,7 +194,7 @@ function terrainView(track,back,w,h,camera){
  }
  // Skip a sprite only if its entire rectangle is below nearer terrain.
  function hidden(depth,left,right,top){
-   const row=Math.min(rows-1,Math.floor(depth<=100?depth*.5:50+(depth-100)*.2));
+   const row=Math.min(rows-1,Math.floor(depthRow(depth)));
    if(row<2)return false;
    const lo=Math.max(0,Math.floor(left/step)),hi=Math.min(columns,Math.ceil(right/step));
    for(let i=lo;i<=hi;i++)if(heights[row*stride+i]+1>=top)return false;
