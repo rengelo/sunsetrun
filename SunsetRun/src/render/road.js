@@ -33,6 +33,14 @@ function drawScene(r,g,w,h,back){
    if(i>30&&(p.z<16||p.rx<-.45))break;
    poses.push(p)
  }
+ const near=poses.length;
+ if(!back&&!r.track){
+   // Longer and longer steps carry it the rest of the way, and the last one
+   // lies so far off that it meets the horizon exactly.
+   for(let s=poses[near-1].s,gap=6;s+gap<3100;gap*=1.25)poses.push(proj(s+=gap));
+   const last=poses.at(-1);
+   poses.push({...last,s:last.s+30000,z:last.z+30000})
+ }
 
  const edge=r.track?11:stripGroundEdge;
  const terrain=terrainView(r.track,back,w,h,camera);
@@ -107,6 +115,7 @@ function drawScene(r,g,w,h,back){
  }
  if(r.track){ribbon(-.18,-.045,'#ffae46',lo,hi);ribbon(.045,.18,'#ffae46',lo,hi)}
  for(let i=hi-1;i>=lo;i--){
+  if(i>=near-1)continue;
   let p=poses[i],q=poses[i+1],n=(first+i)*(back?-1:1);
   if(point(q,0).y>h*1.5)continue;
   for(let v of [-1,1]){
@@ -136,7 +145,7 @@ function drawScene(r,g,w,h,back){
  paintMarks();
   }
  }
- drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground);
+ drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground);
  if(back){
    rect(g,'#719fc119',0,0,w,h);
    return
@@ -221,7 +230,7 @@ function railBatch(g,night){
 
 // Road surfaces stay connected. Composite upright objects, both guardrails,
 // vehicles and distant scenery in one camera space, clipped by nearer ground.
-function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
+function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
  const {proj,point,zoom,yaw}=camera,a=r.you,b=r.cpu;
  const items=visibleLandscape(r,w,h,back,camera);
  function enqueue(depth,left,right,top,bottom,paint,margin=1){
@@ -229,7 +238,7 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
  }
  const rails=[railBatch(g,r.night),railBatch(g,r.night)];
  // Far guardrail and plants are smaller than a pixel. The road goes on without them.
- for(let i=0;i<Math.min(poses.length-1,painter?230:162);i++){
+ for(let i=0;i<Math.min(near-1,painter?230:162);i++){
    const p=poses[i],q=poses[i+1],n=(first+i)*(back?-1:1);
    for(const v of [-1,1]){
      const start=point(p,v*6.75),end=point(q,v*6.75);
