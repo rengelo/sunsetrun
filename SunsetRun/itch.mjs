@@ -1,11 +1,16 @@
 // Pack the game for itch.io: node itch.mjs [label]
+// A label makes a test version, which shows a frame meter during races. It also
+// makes the same version as a single HTML file, to compare playing it directly.
 // Players download the split files, which are smaller than the single HTML.
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { bundle } from './build.mjs';
 
 const root = new URL('./', import.meta.url), label = process.argv[2];
-bundle(); // Refuses missing includes and broken scripts.
+const single = bundle(); // Refuses missing includes and broken scripts.
+const meter = readFileSync(new URL('meter.js', root), 'utf8');
+const mark = html => html.replaceAll(/BUILD \d+/g, label.toUpperCase()).replace(/Build \d+/, label)
+  .replace(/<\/body>(?![\s\S]*<\/body>)/, () => '<script>' + meter + '</script></body>');
 const list = folder => readdirSync(new URL(folder + '/', root), { recursive: true })
   .map(name => folder + '/' + name.replaceAll('\\', '/')).filter(file => statSync(new URL(file, root)).isFile()).sort();
 const code = ['index.html', ...list('src'), ...list('styles')];
@@ -18,7 +23,7 @@ for (const file of [...code, ...assets]) {
   let data = readFileSync(new URL(file, root));
   if (file === 'index.html') {
     let html = data.toString('utf8').replace(/<script id="offline">.*?<\/script>\r?\n/, '');
-    if (label) html = html.replaceAll(/BUILD \d+/g, label.toUpperCase()).replace(/Build \d+/, label);
+    if (label) html = mark(html);
     data = Buffer.from(html);
   }
   const packed = deflateRawSync(data, { level: 9 }), name = Buffer.from(file), head = Buffer.alloc(26);
@@ -35,4 +40,5 @@ const zip = Buffer.concat([...parts, index, Buffer.from('PK\x05\x06'), end]);
 const out = new URL('../Builds/', root), name = 'SunsetRun-itch' + (label ? '-' + label.replace(/\W+/g, '-') : '') + '.zip';
 mkdirSync(out, { recursive: true });
 writeFileSync(new URL(name, out), zip);
+if (label) writeFileSync(new URL(name.replace('.zip', '-direct.html'), out), mark(single));
 console.log('Built Builds/' + name + ': ' + count + ' files, ' + (zip.length / 1e6).toFixed(1) + ' MB');

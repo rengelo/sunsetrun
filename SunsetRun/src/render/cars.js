@@ -66,9 +66,7 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
    for(const p of lamps){
      const xx=left+p[0]*ratio,yy=top+p[1]*ratio;
      const radius=w*.145;
-     let glow=g.createRadialGradient(xx,yy,0,xx,yy,radius);
-     glow.addColorStop(0,'#ff4014df');glow.addColorStop(.4,'#ff1a0955');glow.addColorStop(1,'#ff220000');
-     oval(g,glow,xx,yy,radius,radius);
+     glowStamp('tail',[[0,'#ff4014df'],[.4,'#ff1a0955'],[1,'#ff220000']])(g,xx-radius,yy-radius,2*radius,2*radius);
      oval(g,'#ff6319aa',xx,yy,w*((classics[models[d.c.id].body-2]?.span/900)||(models[d.c.id].body?.033:.102))*Math.cos(viewAngle),w*.018)
    }
  }

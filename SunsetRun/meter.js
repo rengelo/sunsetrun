@@ -1,0 +1,28 @@
+"use strict";
+// Test builds only: show the frame rate and what draws it, top left during a race.
+(()=>{
+ const box=document.createElement('div');
+ box.style.cssText='position:fixed;left:8px;top:8px;z-index:20;padding:5px 8px;background:#000b;color:#fff;font:12px/1.4 monospace;white-space:pre;pointer-events:none';
+ box.hidden=true;document.body.append(box);
+ let gpu='unknown';
+ try{
+   const gl=document.createElement('canvas').getContext('webgl'),info=gl.getExtension('WEBGL_debug_renderer_info');
+   gpu=gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+   gl.getExtension('WEBGL_lose_context')?.loseContext()
+ }catch{}
+ const paint=renderRoad;
+ let drawn=0,frames=0,since=0,slowest=0,before=0;
+ renderRoad=r=>{const t=performance.now();paint(r);drawn+=performance.now()-t};
+ function tick(now){
+   requestAnimationFrame(tick);
+   const racing=!!race;box.hidden=!racing;
+   if(!racing||now-before>1000){before=since=now;frames=drawn=slowest=0;return}
+   frames++;slowest=Math.max(slowest,now-before);before=now;
+   if(now-since<1000)return;
+   box.textContent=(frames*1000/(now-since)).toFixed(0)+' fps   slowest frame '+slowest.toFixed(0)+' ms   drawing '+(drawn/frames).toFixed(1)+' ms\n'+
+     width+'x'+height+'   window '+innerWidth+'x'+innerHeight+' at '+devicePixelRatio.toFixed(2)+'x   '+
+     (window===top?'direct':'embedded')+(document.fullscreenElement?' fullscreen':'')+'\n'+gpu;
+   since=now;frames=drawn=slowest=0
+ }
+ requestAnimationFrame(tick)
+})();

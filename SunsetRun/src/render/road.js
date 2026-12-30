@@ -20,8 +20,7 @@ function drawScene(r,g,w,h,back){
    const mx=w*.73-pan,my=.44*H,mr=Math.min(h*.042,H*.095);
    if(mx>-5*mr&&mx<w+5*mr){
      bloom44(g,mx,my,mr*4.4,'#83bdff',.47);
-     oval(g,'#fffae7',mx,my,mr,mr);
-     for(let i=0;i<12;i++)oval(g,'#869cc522',mx+mr*.64*Math.sin(2.8*i),my+mr*.61*Math.cos(4*i),mr*.16,mr*.12)
+     moon(g,mx,my,mr)
    }
  }
  const ground=gradient(g,H,h,r.night?['#18213b','#0e1933','#090e22']:['#a05a4a','#703a36','#301f29']);

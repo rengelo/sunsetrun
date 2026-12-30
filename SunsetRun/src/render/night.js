@@ -1,11 +1,28 @@
 "use strict";
 
+// Glows are painted once per color and stamped, so night costs no gradients.
+const glowStamps=new Map();
+function glowStamp(key,stops){
+ if(!glowStamps.has(key))glowStamps.set(key,sceneryLayer(128,128,g=>{
+   const glow=g.createRadialGradient(64,64,0,64,64,64);
+   for(const [at,color] of stops)glow.addColorStop(at,color);
+   rect(g,glow,0,0,128,128)
+ }));
+ return glowStamps.get(key)
+}
 function bloom44(g,x,y,r,color,alpha=1){
  if(r<.25)return;
- const glow=g.createRadialGradient(x,y,0,x,y,r);
- glow.addColorStop(0,color);glow.addColorStop(.24,color+'72');glow.addColorStop(1,color+'00');
+ const stamp=glowStamp(color,[[0,color],[.24,color+'72'],[1,color+'00']]);
  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=alpha;
- rect(g,glow,x-r,y-r,r*2,r*2);g.restore()
+ stamp(g,x-r,y-r,r*2,r*2);g.restore()
+}
+let moonStamp;
+function moon(g,x,y,r){
+ moonStamp??=sceneryLayer(128,128,pen=>{
+   oval(pen,'#fffae7',64,64,60,60);
+   for(let i=0;i<12;i++)oval(pen,'#869cc522',64+60*.64*Math.sin(2.8*i),64+60*.61*Math.cos(4*i),60*.16,60*.12)
+ });
+ const half=r*64/60;moonStamp(g,x-half,y-half,2*half,2*half)
 }
 function midnight(g,w,h,mirrorView){
  rect(g,gradient(g,0,h,['#03091e','#101c43','#303569','#815678','#e18a72']),0,0,w,h+4);
