@@ -10,6 +10,8 @@ Use Node.js 22 or newer. No packages to install. Run these commands in the direc
 2. Run `node test.mjs` to test the development files without generating a game.
 3. Only when a release is requested, run `node test.mjs --standalone` and `node build.mjs` to check and regenerate `dist/SunsetRun.html`.
 
+4. For itch.io, run `node itch.mjs`. It packs the split files into `../Builds/SunsetRun-itch.zip`. Add a label, as in `node itch.mjs "Online Test 1"`, to mark a test version.
+
 Opening `index.html` directly from disk redirects to the last offline build. Use the local server to see source edits immediately. Browsers isolate local image files used by the 3D canvas. The server and offline file can also have separate saved careers because browsers scope storage to the page origin.
 
 ## Where to edit
