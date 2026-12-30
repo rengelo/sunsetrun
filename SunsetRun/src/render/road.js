@@ -275,7 +275,7 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,first,terrain,ground){
    }
  }else if(b.s>=from&&b.s<to){
    const pos=point(proj(b.s),b.x),size=2.1*pos.k;
-   if(pos.y<h*1.5)enqueue(zoom/pos.k,pos.x-1.5*size,pos.x+1.5*size,-Infinity,pos.y+size*.3,()=>{
+   if(pos.y<h*6)enqueue(zoom/pos.k,pos.x-1.5*size,pos.x+1.5*size,-Infinity,pos.y+size*.3,()=>{
      const sightline=yaw+Math.atan2(pos.x-w*.5,zoom);
      const roadHeading=r.track?station(heading,b.s):0;
      drawCar(b,pos.x,pos.y,size,false,sightline-roadHeading,clamp(zoom/pos.k-2.23,6,320))
