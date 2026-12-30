@@ -143,6 +143,11 @@ function terrainView(track,back,w,h,camera){
    }
  }
  function paint(g,ground){
+   if(g.direct===true){
+     const edges=[];
+     for(let i=0;i<=columns;i++)edges.push(i*step,Math.min(H,heights[rows*stride+i]),i*step,h);
+     return g.strip(ground,edges)
+   }
    g.beginPath();g.moveTo(0,h);
    for(let i=0;i<=columns;i++)g.lineTo(i*step,Math.min(H,heights[rows*stride+i]));
    g.lineTo(w,h);g.closePath();g.fillStyle=ground;g.fill()

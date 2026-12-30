@@ -31,6 +31,7 @@ const srv=createServer(async(q,s)=>{const u=new URL(q.url,'http://x');if(u.pathn
 await new Promise(r=>srv.on('listening',r));
 const idx=readFileSync(join(dir,'index.html'),'utf8');if(!idx.includes('</body>'))console.error('no body tag');
 const args=['--headless=new','--no-first-run','--no-default-browser-check','--mute-audio','--window-size='+(process.env.SIZE||'1280,860'),'--user-data-dir='+mkdtempSync(join(tmpdir(),'srbench-')),...(process.env.EXTRA||'').split(' ').filter(Boolean),'http://127.0.0.1:'+srv.address().port+(framed?'/frame':'/')];
+if(/firefox/i.test(chrome))args.splice(0,args.length,'-no-remote','-profile',mkdtempSync(join(tmpdir(),'srbench-')),'http://127.0.0.1:'+srv.address().port+(framed?'/frame':'/')); // Opens a window: hidden Firefox has no graphics card.
 const c=spawn(chrome,args,{stdio:'ignore'});
 const r=await Promise.race([done,new Promise(r=>setTimeout(()=>r({error:'timeout'}),90000))]);
 console.log(label,r.gpu||'',r.size||'',r.error||'');console.table?.(r.out);c.kill();srv.close();setTimeout(()=>process.exit(),300);

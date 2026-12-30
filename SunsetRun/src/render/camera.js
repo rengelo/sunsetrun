@@ -42,16 +42,11 @@ function mirrorBounds(){
  const h=w*mirror.height/mirror.width;
  return {x:(width-w)*.5,y:height*(compact?.02:.026),w,h}
 }
+let mirrorArt=null;
 function drawMirror(g){
  const {x,y,w,h}=mirrorBounds();
  const rim=h*.071,mid=x+w*.5;
- g.save();
- g.globalAlpha=1;
- g.globalCompositeOperation='source-over';
- // Mirror stem, bright metal trim, dark rubber surround.
- rect(g,'#0c1017',mid-h*.081,0,h*.162,y+rim);
- rect(g,'#746963',mid-h*.056,0,h*.038,y+rim);
- function surround(inset){
+ function surround(g,inset){
    const l=x+inset,t=y+inset,r=x+w-inset,b=y+h-inset;
    const rad=h*.16-inset*.44;
    g.beginPath();
@@ -62,19 +57,35 @@ function drawMirror(g){
    g.lineTo(l,t+rad);g.quadraticCurveTo(l,t,l+rad,t);
    g.closePath()
  }
- g.shadowColor='#080a10b3';g.shadowBlur=rim;g.shadowOffsetY=rim*.7;
- surround(0);g.fillStyle=gradient(g,y,y+h,['#fff0cd','#bcaaa1','#494753','#32303b','#d5bba0']);g.fill();
- g.shadowBlur=0;g.shadowOffsetY=0;g.shadowColor='transparent';
- surround(rim*.24);g.fillStyle='#101119';g.fill();
- surround(rim);g.clip();
+ // The frame, its soft shadow and the shine on the glass only change with the
+ // window size, so keep them as two pictures.
+ const key=width+'x'+height+':'+w,left=Math.floor(x-3*rim),wide=Math.ceil(w+6*rim),tall=Math.ceil(y+h+4*rim);
+ if(mirrorArt?.key!==key)mirrorArt={key,frame:sceneryLayer(wide,tall,g=>{
+   g.translate(-left,0);
+   // Mirror stem, bright metal trim, dark rubber surround.
+   rect(g,'#0c1017',mid-h*.081,0,h*.162,y+rim);
+   rect(g,'#746963',mid-h*.056,0,h*.038,y+rim);
+   g.shadowColor='#080a10b3';g.shadowBlur=rim;g.shadowOffsetY=rim*.7;
+   surround(g,0);g.fillStyle=gradient(g,y,y+h,['#fff0cd','#bcaaa1','#494753','#32303b','#d5bba0']);g.fill();
+   g.shadowBlur=0;g.shadowOffsetY=0;g.shadowColor='transparent';
+   surround(g,rim*.24);g.fillStyle='#101119';g.fill()
+ }),shine:sceneryLayer(wide,tall,g=>{
+   g.translate(-left,0);
+   const sheen=g.createLinearGradient(x,y,x+w,y+h);
+   for(const [a,c] of [[0,'#ffffff00'],[.075,'#ffffff00'],[.076,'#ffffff15'],[.18,'#ffffff00'],[.84,'#ffffff00'],[1,'#00051926']])sheen.addColorStop(a,c);
+   surround(g,rim);g.fillStyle=sheen;g.fill()
+ })};
+ g.save();
+ g.globalAlpha=1;
+ g.globalCompositeOperation='source-over';
+ mirrorArt.frame(g,left,0,wide,tall);
+ surround(g,rim);g.clip();
  g.drawImage(mirror,x+rim,y+rim,w-2*rim,h-2*rim);
- const sheen=g.createLinearGradient(x,y,x+w,y+h);
- for(const [a,c] of [[0,'#ffffff00'],[.075,'#ffffff00'],[.076,'#ffffff15'],[.18,'#ffffff00'],[.84,'#ffffff00'],[1,'#00051926']])sheen.addColorStop(a,c);
- rect(g,sheen,x,y,w,h);
- g.restore()
+ g.restore();
+ mirrorArt.shine(g,left,0,wide,tall)
 }
 function refreshRoadGraphics(){
- trees=[];landscapeArt.clear();reflections.clear();sprites.clear();
+ trees=[];mirrorArt=null;landscapeArt.clear();reflections.clear();sprites.clear();
  if(race){resizeRoad();renderRoad(race)}
 }
 canvas.addEventListener('contextrestored',refreshRoadGraphics);
@@ -82,5 +93,6 @@ mirror.addEventListener('contextrestored',refreshRoadGraphics);
 function renderRoad(r){
  drawScene(r,ctx,width,height,false);
  drawScene(r,glass,mirror.width,mirror.height,true);
- drawMirror(ctx)
+ drawMirror(ctx);
+ painter?.present()
 }

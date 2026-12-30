@@ -1,8 +1,8 @@
 "use strict";
 
 const $=q=>document.querySelector(q);
-const canvas=$('#road'),ctx=canvas.getContext('2d',{alpha:false});
-const mirror=surface(640,136),glass=mirror.getContext('2d',{alpha:false});
+const canvas=$('#road'),painter=glPainter(canvas),ctx=painter||canvas.getContext('2d',{alpha:false});
+const mirror=surface(640,136),glass=painter?painter.offscreen(mirror):mirror.getContext('2d',{alpha:false});
 let width,height,horizon,focal,sky,mirrorSky,trees=[],rear=new Image(),sprites=new Map();
 rear.src='assets/rear.png';
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}

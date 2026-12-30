@@ -63,6 +63,11 @@ function drawScene(r,g,w,h,back){
  }
  // One connected ribbon per surface avoids antialiasing gaps between slices.
  function ribbon(left,right,color,lo,hi){
+   if(g.direct===true){
+     const edges=[];
+     for(let j=lo;j<=hi;j++){const a=point(poses[j],left),b=point(poses[j],right);edges.push(a.x,a.y,b.x,b.y)}
+     return g.strip(color,edges)
+   }
    g.beginPath();
    for(let j=lo;j<=hi;j++){
      const v=point(poses[j],left);

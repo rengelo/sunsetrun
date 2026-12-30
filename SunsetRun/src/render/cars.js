@@ -32,7 +32,7 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  if(!straight||key!==f.key){
    f.pixels.fill(0);f.z.fill(Infinity);
    f.anchors=modelFrame(f,d,viewAngle,view.art,distance);
-   f.key=key
+   f.key=key;f.version=(f.version||0)+1
  }
  // Only cache the mesh calculation. Restage its retained pixels on every
  // draw, including identical frames while waiting for the starting lights.
@@ -44,7 +44,7 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  // car uses less than half the canvas reserved for a broadside view.
  const half=Math.min(f.w/2,Math.ceil(res*(.59+1.24*Math.abs(Math.sin(viewAngle)))));
  const start=Math.floor(f.w/2-half),span=f.w-2*start;
- f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
+ if(g.direct!==true)f.buffer.putImageData(f.image,0,0,start,0,span,f.h);
  const {center,lamps}=f.anchors;
  const ratio=w/res,left=x-f.w*ratio*.5,top=y-f.floor*ratio;
  g.save();
@@ -54,7 +54,8 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  }
  g.globalAlpha=1;
  g.imageSmoothingEnabled=true;
- g.drawImage(f.canvas,start,0,span,f.h,left+start*ratio,top,span*ratio,f.h*ratio);
+ const spot=[start,0,span,f.h,left+start*ratio,top,span*ratio,f.h*ratio];
+ if(g.direct===true)g.drawPixels(f,...spot);else g.drawImage(f.canvas,...spot);
  if(w>115&&d.c.id!==7){
    g.save();g.translate(left+center[0]*ratio,top+center[1]*ratio);
    g.rotate(Math.atan2(lamps[1][1]-lamps[0][1],lamps[1][0]-lamps[0][0]));
