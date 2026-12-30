@@ -1,0 +1,159 @@
+"use strict";
+
+// Distances from the centreline in metres. The strip's slopes must support
+// the whole row of bushes, including the outermost crown.
+const palmOffset=7.75, shrubOffset=8, shrubDrift=3, shrubCount=6, shrubSpacing=.55, shrubRadius=.8;
+const stripGroundEdge=Math.ceil(palmOffset+shrubOffset+shrubDrift+(shrubCount-1)*shrubSpacing+shrubRadius);
+
+function queueScenery(stationPose,j,side,r,camera,g,back,enqueue){
+ const {point,zoom,H,cameraY}=camera,s=stationPose.s;
+ function root(offset){
+   const p=point(stationPose,offset);
+   const angle=r.track?station(heading,s):0;
+   const x=r.track?station(worldX,s)+Math.cos(angle)*offset:offset;
+   const z=r.track?station(worldZ,s)-Math.sin(angle)*offset:s;
+   p.y=H+(cameraY-terrainHeight(r.track,x,z))*p.k;
+   return p
+ }
+ if(j%5===0){
+   const {x,y,k}=root(side*(palmOffset+1.2));
+   enqueue(zoom/k,x-1.1*k,x+1.3*k,y,()=>{
+     rect(g,'#23202c',x,y-k*7.7,.18*k,7.7*k);rect(g,'#29202b',x-1.1*k,y-k*7,2.4*k,.16*k);
+     rect(g,'#f28a51',x,y-7.7*k,k*.04,k*7.7)
+   })
+ }else if((j+side)%3===0||j%4===0){
+   const {x,y,k}=root(side*palmOffset),h=(8+Math.sin(j*23+side)*2.8)*k;
+   enqueue(zoom/k,x-h*.31,x+h*.31,y,()=>{
+     oval(g,'#0e0b204d',x,y,.64*k,.09*k);
+     trees[Math.abs(j)%3](g,x-h*.31,y-h,h*.62,h)
+   })
+ }else{
+   const offset=side*(palmOffset+shrubOffset+shrubDrift*Math.sin(j*9));
+   for(let i=0;i<shrubCount;i++){
+     const {x,y,k}=root(offset+i*shrubSpacing),radius=k*(.53+.25*Math.cos(j+i));
+     enqueue(zoom/k,x-k*shrubRadius,x+k*shrubRadius,y+radius*.11,()=>{
+       oval(g,i%2?'#3b2932':'#4c3033',x,y-radius*.89,k*shrubRadius,radius)
+     })
+   }
+ }
+ if(!back&&r.track&&Math.abs(curvature(s))>.002&&side*curvature(s)<0){
+   const {x:a,k:z,y}=point(stationPose,side*6.25);
+   enqueue(zoom/z,a-.64*z,a+.64*z,y,()=>{
+     rect(g,'#241822',a,y-z*2,z*.09,z*2);rect(g,'#ffbf35',a-.64*z,y-2.25*z,1.28*z,1.23*z);
+     polygon(g,'#201e23',a+side*z*.52,y-2.19*z,a+side*z*.04,y-2.19*z,a-side*z*.5,y-1.63*z,a+side*z*.04,y-1.09*z,a+side*z*.52,y-1.09*z,a,y-1.63*z)
+   })
+ }
+}
+// Sample a fixed centreline in world metres. Each track station has its own
+// right vector, so the two sides of a curve have different depths and radii.
+const heading=[0],worldX=[0],worldZ=[0],altitude=[0],pierHeight=[0];
+// Include the braking area and the full camera horizon beyond Cliff Road.
+for(let s=1;s<=3150;s++){
+ const dh=curvature(s-.5),mid=heading[s-1]+dh*.5;
+ heading[s]=heading[s-1]+dh;
+ worldX[s]=worldX[s-1]+Math.sin(mid);
+ worldZ[s]=worldZ[s-1]+Math.cos(mid);
+ altitude[s]=altitude[s-1]+grade(s-.5);
+ pierHeight[s]=pierHeight[s-1]+pierGrade(s-.5);
+}
+function station(table,s){
+ const n=Math.floor(s);
+ if(n<0)return table===worldZ?s:0;
+ if(n>=table.length-1)return table.at(-1)+(s-table.length+1)*(table.at(-1)-table.at(-2));
+ return lerp(table[n],table[n+1],s-n)
+}
+
+
+// Build a continuous height field around the curved road. Project each grid
+// sample onto the nearest road segment; flatten the banking past the shoulders.
+// On Pier Strip the same height profile runs across the entire valley.
+function cliffTerrain(){
+ const cell=3,pad=96;
+ const left=Math.floor(Math.min(...worldX)-pad),top=Math.floor(Math.min(...worldZ)-pad);
+ const cols=Math.ceil((Math.max(...worldX)+pad-left)/cell)+1;
+ const rows=Math.ceil((Math.max(...worldZ)+pad-top)/cell)+1;
+ const field=new Float32Array(rows*cols),nearest=new Float32Array(rows*cols).fill(Infinity);
+ for(let s=0;s+5<worldX.length;s+=5){
+   const x0=worldX[s],z0=worldZ[s],dx=worldX[s+5]-x0,dz=worldZ[s+5]-z0;
+   const len2=dx*dx+dz*dz,bank=curvature(s+2.5)*2.65;
+   const col=Math.floor((x0-left)/cell),row=Math.floor((z0-top)/cell);
+   for(let j=row-29;j<=row+29;j++)for(let i=col-29;i<=col+29;i++){
+     const x=left+i*cell-x0,z=top+j*cell-z0,k=j*cols+i;
+     const t=Math.max(0,Math.min(1,(x*dx+z*dz)/len2));
+     const d2=(x-t*dx)**2+(z-t*dz)**2;
+     if(d2>=nearest[k]||d2>=80*80)continue;
+     nearest[k]=d2;
+     const side=(x*dz-z*dx)/5,d=Math.sqrt(d2);
+     const level=altitude[s]+t*(altitude[s+5]-altitude[s]);
+     const shoulder=bank*side*Math.min(1,Math.max(0,(24-d)/15));
+     const f=Math.min(1,(80-d)/54);
+     field[k]=(level-shoulder)*f*f*(3-2*f)
+   }
+ }
+ return (x,z)=>{
+   const u=(x-left)/cell,v=(z-top)/cell,i=Math.floor(u),j=Math.floor(v);
+   if(i<0||j<0||i>=cols-1||j>=rows-1)return 0;
+   const k=j*cols+i,t=u-i;
+   const a=field[k]+t*(field[k+1]-field[k]);
+   const b=field[k+cols]+t*(field[k+cols+1]-field[k+cols]);
+   return a+(v-j)*(b-a)
+ }
+}
+const cliffHeight=cliffTerrain();
+function terrainHeight(track,x,z){
+ if(track)return cliffHeight(x,z);
+ const i=Math.floor(z);
+ if(i<0)return 0;
+ if(i>=pierHeight.length-1)return pierHeight.at(-1);
+ return pierHeight[i]+(z-i)*(pierHeight[i+1]-pierHeight[i])
+}
+
+// For each line of sight record the highest ground encountered up to each
+// depth. Distant trees and buildings then emerge over the crest roof first.
+const terrainViews=[{},{}];
+function terrainView(track,back,w,h,camera){
+ const {cx,cz,sy,cy,direction,cameraY,zoom,H}=camera;
+ const view=terrainViews[+back],columns=back?64:112,step=w/columns;
+ const stride=columns+1,rows=back?90:112;
+ const heights=view.heights??=new Float32Array(stride*(rows+1));
+ heights.fill(h,0,stride);
+ const dz=direction*cy,dx=direction*sy;
+ for(let row=1;row<=rows;row++){
+   const depth=row<=50?row*2:100+(row-50)*5;
+   const scale=zoom/depth,du=step/scale;
+   let x=cx+depth*dx-w*.5*cy/scale,z=cz+depth*dz+w*.5*sy/scale;
+   for(let i=0,k=row*stride;i<=columns;i++,k++,x+=cy*du,z-=sy*du){
+     heights[k]=Math.min(heights[k-stride],H+(cameraY-terrainHeight(track,x,z))*scale)
+   }
+ }
+ function paint(g,ground){
+   g.beginPath();g.moveTo(0,h);
+   for(let i=0;i<=columns;i++)g.lineTo(i*step,Math.min(H,heights[rows*stride+i]));
+   g.lineTo(w,h);g.closePath();g.fillStyle=ground;g.fill()
+ }
+ function clip(g,depth,left,right,bottom){
+   const row=Math.min(rows-1,depth<=100?depth*.5:50+(depth-100)*.2);
+   if(row<2||right<0||left>w)return false;
+   const k=Math.floor(row)*stride,f=row-Math.floor(row);
+   const lo=Math.max(0,Math.floor(left/step)),hi=Math.min(columns,Math.ceil(right/step));
+   let cut=false;
+   for(let i=lo;i<=hi;i++)if(heights[k+i+stride]<bottom){cut=true;break}
+   if(!cut)return false;
+   g.save();g.beginPath();g.moveTo(lo*step,0);
+   for(let i=lo;i<=hi;i++){
+     const a=heights[k+i],b=heights[k+i+stride];
+     g.lineTo(i*step,a+f*(b-a)+.35)
+   }
+   g.lineTo(hi*step,0);g.closePath();g.clip();
+   return true
+ }
+ // Skip a sprite only if its entire rectangle is below nearer terrain.
+ function hidden(depth,left,right,top){
+   const row=Math.min(rows-1,Math.floor(depth<=100?depth*.5:50+(depth-100)*.2));
+   if(row<2)return false;
+   const lo=Math.max(0,Math.floor(left/step)),hi=Math.min(columns,Math.ceil(right/step));
+   for(let i=lo;i<=hi;i++)if(heights[row*stride+i]+1>=top)return false;
+   return true
+ }
+ return {paint,clip,hidden}
+}

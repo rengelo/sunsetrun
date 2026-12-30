@@ -1,0 +1,56 @@
+#venue.crowned{background-position:center;color:#fff4d6;text-align:center}
+#venue.crowned::before{background:linear-gradient(180deg,#040a18f8 0%,#071122c9 20%,#07122544 53%,#061125aa 74%,#060b17 100%),radial-gradient(ellipse at 50% 62%,transparent 34%,#060a17c9 89%)}
+.spot44{position:absolute;inset:0;background:radial-gradient(ellipse 42% 13% at 50% 73%,#ffe4a983,transparent),conic-gradient(from 147deg at 50% -23%,transparent,#ffdead36 19deg,#fff1cc50 32deg,#ffdead36 49deg,transparent 66deg);animation:wake44 1.6s ease both}
+.laurel44{position:absolute;top:5%;width:100%;text-shadow:0 3px 8px #000;animation:wake44 .72s both}
+.county44{display:flex;justify-content:center;align-items:center;gap:1.6em;font:900 clamp(11px,1.9vh,23px)/1 Arial;letter-spacing:.3em;text-transform:uppercase;color:#ffca69}
+.county44 i{width:5.6em;height:1.4em;background:repeating-conic-gradient(#ffda93 0 25%,transparent 0 50%) 0 0/1.4em 1.4em;transform:skewX(-18deg)}
+.laurel44 h1{font:italic 400 min(9.7vw,13vh)/1 var(--title);letter-spacing:.007em;word-spacing:.06em;text-transform:uppercase;margin:1.2vh auto;color:#fff7e2;text-shadow:0 .038em #aa5034,0 .085em #501c20,0 .12em .22em #090b18}
+.laurel44 em{color:#ffcd61}
+.laurel44 p{font:600 clamp(14px,2.7vh,30px)/1.25 Arial;color:white;margin:1.9vh auto 0;animation:wake44 .7s .65s both}
+.crowned .trophy44{bottom:25%;width:min(74vw,126vh);animation:rollIn 2.45s .24s cubic-bezier(.12,.48,.28,1) both}
+.trophy44 .wheelMask,.trophy44 .wheelMask i{animation-duration:2.45s;animation-delay:.24s;animation-timing-function:cubic-bezier(.12,.48,.28,1)}
+.trophy44 .wheelMask{animation-timing-function:linear}
+.trophy44 .shadow{background:#01040c;opacity:.97}
+.gloss44{position:absolute;inset:0;background:linear-gradient(113deg,transparent 40%,#fff5 47%,#fff 49%,#fff3 52%,transparent 57%);background-size:380% 100%;mask:var(--model) center/100% 100%;animation:sheen44 6s 2s both infinite}
+.trophy44 b{position:absolute;width:10%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff 2%,#fff3c780 16%,transparent);animation:gleam44 5.4s 2.75s both infinite;left:77%;top:63%}
+.trophy44 b::after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(50% 0,54% 44%,100% 50%,54% 55%,50% 100%,46% 55%,0 50%,46% 44%)}
+.trophy44 b:nth-of-type(2){left:43%;top:9%;width:8%;animation-delay:3.34s}
+.trophy44 b:nth-of-type(3){left:17%;top:57%;width:6%;animation-delay:3.81s}
+.crowned .award44{position:absolute;bottom:3.2%;width:100%}
+.prizes44,.actions44{display:flex;align-items:center;justify-content:center;gap:1vw}
+.prizes44{font:clamp(16px,min(2.5vw,3.8vh),44px)/1 var(--title);text-shadow:0 1px 5px #000;text-transform:uppercase;animation:wake44 .65s 1.7s both}
+.prizes44 div{padding:0 2vw}
+.prizes44 div+div{border-left:1px solid #fff5}
+.prizes44 small{display:block;color:#ffca65;font:800 clamp(10px,1.6vh,19px)/1.6 Arial;letter-spacing:.18em}
+.actions44{margin-top:2.6vh}
+.actions44 .btn{font-size:clamp(15px,2.5vh,30px);padding:1.4vh 2.4vw}
+@keyframes wake44{from{opacity:0;transform:translateY(-8px)}
+to{opacity:1;transform:none}}
+@keyframes sheen44{0%{background-position:0 0}
+29%,100%{background-position:100% 0}}
+@keyframes gleam44{0%,21%,100%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-35deg)}
+9%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(12deg)}}
+@media(max-aspect-ratio:1/1){
+ .county44{font-size:min(3vw,16px);letter-spacing:.17em;white-space:nowrap;gap:1em}
+.county44 i{width:3.7em}
+.laurel44{top:7%}
+.laurel44 h1{font-size:min(16vw,10vh);line-height:.96}
+.laurel44 em{display:block}
+ .laurel44 p{width:85%;max-width:24em;font-size:clamp(15px,4vw,25px)}
+ .crowned .trophy44{bottom:30%;width:98vw}
+.crowned .award44{bottom:6%}
+ .prizes44 div{padding:0 3vw}
+.prizes44 div:nth-child(2){max-width:44vw}
+.prizes44 small{letter-spacing:.09em}
+ .actions44{margin-top:4vh;gap:2vw}
+.actions44 .btn{font-size:clamp(14px,4vw,22px)}
+}
+@media(max-height:500px) and (orientation:landscape){.laurel44{top:3%}
+.laurel44 h1{font-size:11.2vh}
+.laurel44 p{font-size:3.5vh}
+.crowned .trophy44{width:105vh;bottom:27%}
+.actions44{margin-top:1.8vh}
+.actions44 .btn{padding:.95vh 2vw}
+.prizes44{font-size:4vh}}
+@media(prefers-reduced-motion:reduce){.crowned *{animation:none!important}
+.trophy44 .wheelMask,.gloss44,.trophy44 b{display:none}}

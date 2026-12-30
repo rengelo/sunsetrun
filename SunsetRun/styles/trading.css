@@ -1,0 +1,65 @@
+.negotiation{display:grid;grid-template-columns:1.55fr 1fr;border:1px solid var(--line);background:#121923}
+.dealCar{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 12px 16px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#51535a66,transparent 72%)}
+.dealCar .carArt{width:min(90%,310px)}
+.dealCar strong,.dealPrice strong{display:block;font:22px/1.1 var(--title);letter-spacing:.04em;text-transform:uppercase}
+.dealCar span,.dealPrice span{display:block;margin-top:5px;font-size:15px}
+.dealPrice{display:grid;align-content:center;justify-items:center;text-align:center;padding:16px;background:#ffe3a7;color:#201a15;border-left:3px dashed #50412d66}
+.dealPrice strong{font-size:clamp(30px,4.2vw,52px);letter-spacing:.01em}
+.dealPrice small{color:#69421f;margin-bottom:8px}
+.bids{padding:14px 18px;background:#050a1266;border-left:3px solid var(--gold);margin:14px 0}
+.bids p{color:#f7f3e7}
+.bids p+p{margin-top:5px}
+.bids b{color:#ffd185;margin-right:8px}
+.offers>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
+.offers button{flex:1;padding:8px}
+.dealInfo{margin-top:14px}
+.dealInfo+.bar{margin-top:14px;padding-top:14px}
+@media(max-width:540px){.negotiation{grid-template-columns:1.15fr 1fr}
+.dealCar,.dealPrice{padding:10px 5px}
+.dealCar strong{font-size:18px}
+.dealCar span,.dealPrice span{font-size:13px}
+.dealPrice strong{font-size:25px}
+.dealPrice small{font-size:11px}
+.offers>div{gap:4px}
+.offers button{padding:5px;font-size:16px}
+.bids{padding:10px 12px}
+.dealInfo+.bar .row{width:100%}
+.dealInfo+.bar .btn{flex:auto}
+.dealCar .carArt{width:100%}}
+
+
+.tradeTop{align-items:center}
+.tradeItem .carArt{width:90%;margin:auto}
+.tradeSummary h2{font-size:clamp(35px,5vw,54px);margin:3px 0 8px}
+.haggle,.customPrice,.customPrice label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.haggle{margin-top:7px;justify-content:space-between}
+.haggle .btn{font-size:17px;padding:8px 13px}
+.customPrice label{color:var(--gold);font-size:19px;font-weight:bold}
+.customPrice input{background:#10141a;color:white;border:1px solid #fff4;padding:9px 5px 9px 10px;width:106px;min-height:44px;font:18px Bahnschrift,Arial,sans-serif;user-select:text}
+#priceError,.tradeNote{margin-top:8px;color:#ffd88c}
+#priceError:empty{display:none}
+@media(max-width:660px){.tradeTop{grid-template-columns:1fr 1fr;gap:12px}
+.tradeItem strong{font-size:17px}
+.tradeTop .stat{font-size:13px;gap:5px;flex-wrap:wrap}
+.tradeSummary h2{font-size:28px}
+.tradeTop small{font-size:11px}
+.haggle .btn{font-size:16px;padding:8px 10px}}
+
+
+.saleIntro{margin:12px 0 18px}
+.saleRows small{display:block;color:#ffcc78;margin-bottom:8px}
+.saleItem,.saleItem>div,.rackRow{display:flex;align-items:center;gap:10px}
+.saleItem{justify-content:space-between;border-top:1px solid var(--line);padding:11px 0}
+.saleItem>div,.rackRow .choice{min-width:0;flex:1}
+.saleItem .engraving{width:32px;color:#ffcf80}
+.saleItem em{display:block;font-size:13px;font-style:normal;color:#bcc6d4;margin-top:3px}
+.saleItem .btn,.rackRow .btn{flex:none;padding:9px 12px;min-height:44px;font-size:16px;min-width:106px}
+.noBid{color:#ced3dc;font-size:14px;max-width:100px;text-align:right}
+.rackRow .noBid{width:106px;max-width:106px}
+.rackRow .choice b{white-space:normal}
+@media(max-width:520px){.rackRow,.saleItem{gap:6px}
+.rackRow .choice{padding:9px;display:grid;gap:3px}
+.rackRow .choice b{font-size:13px;color:var(--gold)}
+.saleItem .btn,.rackRow .btn{min-width:92px;font-size:15px;padding:8px}
+.rackRow .noBid{width:92px}
+.tabs button{padding:9px 3px}}

@@ -1,0 +1,12 @@
+#alert44{position:absolute;top:min(17vh,10vw);left:50%;transform:translateX(-50%);background:#091121ec;color:white;text-align:center;border-left:5px solid #ff503a;border-right:5px solid #4799ff;border-radius:4px;padding:.7vh 1.3vw;box-shadow:0 3px 10px #0007;font:700 clamp(12px,2vh,21px)/1.2 Arial}
+#alert44 b{display:block;font:clamp(15px,2.65vh,28px)/1.2 var(--title);letter-spacing:.04em;color:#ffcf77;text-transform:uppercase}
+#alert44.clear44{border-color:#b0ffc2}
+@media(max-width:600px),(orientation:portrait){#alert44{top:19%;white-space:nowrap;padding:4px 10px}}
+.citation44{padding:1.4em;color:#272831;background:linear-gradient(15deg,#ffe9bb,#fffae8);border-top:5px double #6c4231;border-bottom:5px double #6c4231;box-shadow:0 8px 18px #0006;transform:rotate(-1.25deg)}
+.citation44 small,.citation44 .stat span,.citation44 .stat b,.citation44 h2{color:#402e28}
+.citation44 .stat{border-color:#39261140}
+.citation44 h2,.verdict44 h2{font:clamp(24px,4vw,42px)/1 var(--title);text-transform:uppercase;margin:12px 0}
+.policeSeal{float:right;color:#47392e;font-size:32px}
+.amount44{display:flex;align-items:center;justify-content:space-between;font:24px var(--title);text-transform:uppercase;margin-top:12px;color:#982e25}
+.verdict44{align-self:center}
+.verdict44 p{margin:10px 0}

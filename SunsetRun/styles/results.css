@@ -1,0 +1,106 @@
+:root{--finishScene:url(../assets/diner.jpg);--repairShop:url(../assets/garage.jpg)}
+
+/* Pacific County race posters */
+#modal:has(>article.aftermath){padding:0;background:#100e18;backdrop-filter:none}
+article.aftermath{width:100%;height:100%;max-height:none;padding:0;border:0;background:#100f18;box-shadow:none;isolation:isolate}
+.aftermath .cashStrip{margin:0;padding-inline:6vw}
+.aftermath .ending{min-height:calc(100% - var(--strip))}
+.ending{position:relative;min-height:100%;overflow:hidden;isolation:isolate;padding:7vh 6.6vw 6vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(23px,5vh,68px);--paper:#ffeac1;--ink:#13111c;color:var(--paper);background:linear-gradient(112deg,#151522,#23141e 60%,#110f19)}
+.ending:before,.ending:after,.endArt:before,.endArt:after,.rivalHero:before{content:"";position:absolute;pointer-events:none}
+.ending:before{inset:0;z-index:-1;background:linear-gradient(90deg,#12111b 0%,#12111bf7 23%,#14131e88 40%,transparent 62%),linear-gradient(0deg,#0b0b17a6,transparent 28%)}
+.ending:after{inset:0;z-index:3;opacity:.22;background-image:radial-gradient(#230d12 18%,transparent 24%);background-size:3px 3px;mix-blend-mode:multiply}
+.endArt{position:absolute;right:0;top:0;width:76%;height:100%;z-index:-2;isolation:isolate;overflow:hidden}
+.loss .endArt,.wreck .endArt{background:linear-gradient(0deg,#060916 0%,#40172933 26%,#160d2700 55%,#300e2c47),var(--finishScene) 50% 50%/cover}
+.loss .endArt:before,.wreck .endArt:before{inset:0;background:linear-gradient(110deg,#161420 0 25%,#ac292c 25% 27.1%,#f94725 27.1% 29%,#ffa52c 29% 30%,transparent 30%),radial-gradient(ellipse at 63% 28%,#ffb84b70,transparent 51%)}
+.loss .endArt:after,.wreck .endArt:after{inset:0 0 10%;background:repeating-linear-gradient(-7deg,transparent 0 13%,#ff733040 13% 13.4%,transparent 13.4% 14%,#ff97465c 14% 14.15%,transparent 14.15% 29%);z-index:-1}
+.endCopy{width:41%;max-width:740px}
+.endKicker,.endBalance{font-size:clamp(13px,1.15vw,22px);font-weight:700;letter-spacing:.13em;text-transform:uppercase;line-height:1.35;color:#ffbd61}
+.endKicker{display:flex;align-items:center;gap:1em}
+.endKicker i{display:inline-block;flex:none;width:2.4em;height:1.22em;transform:skewX(-14deg);background:repeating-conic-gradient(var(--paper) 0 25%,transparent 0 50%) 0 0/.8em .82em}
+.endCopy h1{width:fit-content;margin:.17em 0 .23em -.015em;transform:skewX(-10deg) rotate(-4deg);font:clamp(70px,min(14.4vw,20.8vh),340px)/.87 var(--title);letter-spacing:-.02em;color:var(--paper);text-shadow:.027em .033em 0 #16101c,.04em .046em 0 #a2342d;animation:posterPrint .36s cubic-bezier(.15,.83,.3,1)}
+.endCopy h1 span{display:block}
+.endCopy h1 span+span{color:#ff582b;text-shadow:.024em .03em 0 #751c28,.038em .046em 0 #f99a35}
+.endCopy h1{white-space:nowrap}
+.endCopy h1[aria-label="False start"]{font-size:min(12.5vw,19.5vh)}
+.endCopy h1[aria-label="Race forfeited"] span+span,.wreck h1{font-size:min(9vw,16vh)}
+.endLead{font:clamp(24px,2.4vw,55px)/1.08 var(--title);letter-spacing:.02em;text-transform:uppercase}
+.endStory{margin-top:.45em;line-height:1.38;color:#ffeeda;font-size:clamp(16px,1.5vw,28px);max-width:31em;text-wrap:pretty;text-shadow:0 1px 5px #100f17}
+.endBalance{display:block;margin-top:.85em;letter-spacing:.07em;color:#ffb254;font-size:.81em}
+.endActions{display:flex;gap:12px;flex-wrap:wrap;position:relative}
+.endActions .btn{font-size:clamp(17px,1.65vw,32px);padding:.69em 1.15em;background:#191723e8;border:1px solid #ffecd17d;box-shadow:0 4px 0 #07081369}
+.endActions .btn.primary{border:1px solid #ffcf65;background:linear-gradient(110deg,#ffd05b,#ff8a28);color:#17131a}
+.endActions .btn.primary:after{content:"»";font:900 1.16em/.8 Arial;margin-top:-.14em}
+.endActions .btn:hover:not(:disabled){background:var(--paper);color:#14131d}
+.rivalHero{position:absolute;width:72%;right:5%;bottom:21%;filter:drop-shadow(0 10px 6px #110a15af);animation:posterArrive .52s cubic-bezier(.16,.88,.36,1)}
+.rivalHero:before{left:1%;width:102%;height:32%;bottom:-8%;background:radial-gradient(ellipse,#060714 25%,transparent 70%)}
+.rivalHero .carArt{position:relative;z-index:1}
+.rivalHero .local{height:min(185%,73vh);bottom:-3%;right:3%;filter:drop-shadow(0 6px 6px #140b0dcc)}
+.wreck .endArt{background:linear-gradient(15deg,#110c17 10%,#a31f11a3 43%,#281423a8),var(--repairShop) center/cover}
+.wreck .rivalHero{width:67%;bottom:29%;transform:rotate(-5deg);filter:sepia(.4) brightness(.77) drop-shadow(2px 6px 12px #160713)}
+.wreck .endStory{font-size:clamp(15px,1.25vw,25px)}
+.wreck .endCopy{width:38%}
+.slip{margin-top:1em;font-size:clamp(14px,1.15vw,20px)}
+.slip summary{width:fit-content;cursor:pointer;font-weight:600;color:#f7dabb}
+.slip>div{background:#121420eb;padding:6px 18px;margin-top:8px;max-width:430px;border-left:3px solid #ff793b}
+.slip .stat{padding:7px 0}
+.lastRoad{position:absolute;inset:0;width:100%;height:100%}
+.bankrupt .endArt{width:75%}
+.bankrupt:before{background:linear-gradient(90deg,#100f18 25%,#120f1bdb 37%,transparent 63%),linear-gradient(0deg,#0c0a1885,transparent 20%)}
+.bankrupt .endKicker i{background:repeating-linear-gradient(90deg,#fa522b 0 21%,transparent 21% 33%)}
+.bankrupt .endStory{max-width:22em}
+@keyframes posterPrint{from{transform:skewX(-10deg) rotate(-4deg) scale(1.35);opacity:0}}
+@keyframes posterArrive{from{translate:17% 0;opacity:.2}}
+@media(max-aspect-ratio:6/5){
+ .endArt,.bankrupt .endArt{height:70%;width:100%}
+ .ending:before,.bankrupt:before{background:linear-gradient(0deg,#12111b 30%,#12111bc2 46%,transparent 66%),linear-gradient(90deg,#12111bb8,transparent 66%)}
+ .ending{justify-content:flex-end;padding:4.5vh 6vw;gap:2.7vh}
+ .endCopy,.wreck .endCopy{width:100%}
+ .rivalHero{width:65%;bottom:26%;right:4%}
+ .endCopy h1,.endCopy h1[aria-label="False start"]{font-size:min(17vw,12vh);margin:.16em 0 .32em}
+ .endCopy h1[aria-label="Race forfeited"] span+span,.wreck .endCopy h1{font-size:min(12vw,10vh)}
+ .endKicker{font-size:12px;text-shadow:0 2px 4px #15111a}
+ .lastRoad{width:100%;height:100%;left:0}
+ .bankrupt .endStory{max-width:30em}
+ .endActions{gap:7px}
+ .endActions .btn{font-size:clamp(14px,3.8vw,20px);padding:.7em .78em}
+}
+@media(max-aspect-ratio:3/4){
+ .rivalHero{width:87%;right:6%;bottom:27%}
+ .endArt,.bankrupt .endArt{height:60%}
+ .ending:before,.bankrupt:before{background:linear-gradient(0deg,#12111b 40%,#12111bda 51%,transparent 66%)}
+ .loss .endArt:before,.wreck .endArt:before{opacity:.35}
+ .ending{padding:4vh 5vw;gap:2.5vh}
+ .endCopy h1,.endCopy h1[aria-label="False start"]{font-size:min(19vw,12vh);margin:.18em 0 .3em}
+ .endCopy h1 span{display:inline}
+ .endCopy h1[aria-label="False start"]{font-size:16.5vw}
+ .endCopy h1[aria-label="Race forfeited"],.endCopy h1[aria-label="Race forfeited"] span+span,.wreck .endCopy h1{font-size:13vw}
+ .endKicker{width:fit-content;background:#141220bf;padding:.38em .6em}
+ .endActions .btn{flex:1;white-space:nowrap;padding:.68em .47em}
+}
+@media(max-height:550px) and (min-aspect-ratio:6/5){
+ .ending{padding:4vh 5vw;gap:3vh}
+ .endCopy{width:46%}
+.wreck .endCopy{width:42%}
+ .rivalHero{width:65%;right:4%;bottom:20%}
+ .rivalHero .local{height:min(154%,72vh)}
+ .endActions .btn{padding:.5em .8em;min-height:35px;font-size:16px}
+ .endCopy h1,.endCopy h1[aria-label="False start"]{font-size:min(11vw,16vh);margin:.14em 0 .24em}
+ .endCopy h1[aria-label="Race forfeited"] span+span,.wreck .endCopy h1{font-size:min(8vw,14vh)}
+ .endStory{font-size:15px}
+.endLead{font-size:21px}
+.endKicker{font-size:12px}
+.slip{margin-top:.45em}
+}
+@media(max-aspect-ratio:6/5){
+ .ending:has(.slip[open]) .endCopy{padding-top:2vh;box-shadow:0 12px 40px 30px #12111bdb;background:#12111bdb}
+ .endArt .local{height:min(185%,36vh)}
+ .wreck .endArt{height:47%}
+ .wreck .rivalHero{width:70%;bottom:40%}
+ .wreck:before{background:linear-gradient(0deg,#12111b 54%,#12111bc2 65%,transparent 80%)}
+ .wreck .endCopy{padding-top:2vh}
+}
+@media(min-aspect-ratio:12/5){
+ .rivalHero{max-width:120vh;right:9%}
+ .bankrupt .endArt{max-width:150vh;mask-image:linear-gradient(90deg,transparent,#000 22%)}
+}
+@media(prefers-reduced-motion:reduce){.endCopy h1,.rivalHero{animation:none}}

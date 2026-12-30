@@ -1,0 +1,27 @@
+#meters{background:none;border:0;pointer-events:none;bottom:2.5%;top:auto;right:2%;padding:0;min-width:0;max-width:none;width:min(30vw,49vh,540px);font-size:clamp(14px,1.15vw,22px);filter:drop-shadow(0 3px 6px #000b)}
+#instruments{display:block;width:100%;height:auto;overflow:visible}
+#tachHand,#speedHand{transform-origin:0 0;transition:transform 55ms linear}
+#gaugeStatus{margin:-1% 7% 0;padding:4px 12px 8px;background:#0e131ae8;border:1px solid #d5c7ac66;border-radius:4px 4px 13px 13px}
+#gaugeStatus .damage{margin:3px 0;line-height:1.1;font-size:.81em}
+#meters #gaugeStatus .turn{margin:5px 0 7px}
+@media(pointer:coarse),(max-width:760px){#meters{bottom:18%;right:1.8%;width:min(32vw,44vh);font-size:12px}
+#gaugeStatus{padding:3px 6px;margin:0}}
+@media(max-aspect-ratio:1/1){#meters{bottom:18%;right:1%;width:43vw;font-size:12px}}
+#stage{cursor:pointer}
+#stage:focus-visible{outline:2px solid var(--gold)}
+
+
+#count{top:24%;font:700 clamp(13px,2.1vh,25px) Arial,sans-serif;letter-spacing:.04em;text-shadow:none;pointer-events:none;max-width:98vw}
+#count:empty{display:none}
+#count .lights{display:flex;width:fit-content;margin:0 auto .42em;padding:.35em .52em;gap:.32em;align-items:center;border:2px solid #968577;border-radius:4em;background:linear-gradient(#34302c,#110f10);box-shadow:0 .2em .6em #0009}
+.lights i{width:clamp(23px,5vh,58px);aspect-ratio:1;border:2px solid #09090d;border-radius:50%;background:#372a1f;box-shadow:inset 0 3px 6px #000b}
+.lights i.lit{background:radial-gradient(circle at 45% 45%,#fff5b4,#ffac16 55%,#cc5b00);box-shadow:0 0 .58em #ffa3159c}
+.lights i:last-child{background-color:#15302b;margin-left:.35em}
+.lights i.green{background:radial-gradient(circle at 45% 45%,#e0ffcf,#29f994 55%,#068648);box-shadow:0 0 .65em #38ffb1ab}
+#count strong{display:block;margin:auto;width:fit-content;padding:.33em .72em;background:#100f14ee;color:#ffdd94;border-radius:.28em;line-height:1.2}
+#count strong.go{color:#acffbf}
+#count small{margin:.22em 0 0;display:block;font:600 .85em Arial,sans-serif;letter-spacing:.02em;color:white;text-transform:none}
+@media(max-aspect-ratio:1/1){#count{top:30%}}
+@media(max-height:460px){#count{top:26%;font-size:12px}
+.lights i{width:19px}}
+#pedals button[data-k="KeyE"]{color:#ffda8a;white-space:nowrap}

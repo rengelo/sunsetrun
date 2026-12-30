@@ -1,0 +1,141 @@
+#venue{position:absolute;inset:0;isolation:isolate;overflow:hidden;background-color:#172028;background-size:100% 100%;background-position:center}
+#venue::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#050912b8,transparent 19%,transparent 65%,#0509129c 92%,#050912eb);z-index:-1}
+.workbay{background-image:var(--repairShop)}
+.diner{background-image:var(--finishScene)}
+.visitBar,.bayFoot,.lotFoot,.benchTools,.visitBar>div,.garageActions,.lotTag{display:flex;align-items:center;gap:clamp(7px,1vw,20px)}
+.visitBar,.bayFoot,.lotFoot{position:absolute;left:3.1%;right:3.1%;justify-content:space-between;z-index:3}
+.visitBar{top:3.3%;color:#fff4db;text-shadow:0 2px 6px #000}
+.visitBar strong,.lotPrompt,.lotTag strong{font:clamp(22px,2.4vw,48px)/1 var(--title);text-transform:uppercase;letter-spacing:.03em}
+.visitBar .btn,.benchTools .btn,.garageActions .btn:not(.primary),.visitFunds,.lotFoot button,.emptyBay{background:#0b141fef;border:1px solid #fcf1d64d;box-shadow:0 4px 14px #0005}
+.visitFunds{padding:10px 17px;font-size:clamp(14px,1.15vw,24px)}
+.visitFunds b{display:flex;align-items:center;gap:.45em}
+.visitFunds svg,.rideTag span,.lotFoot small,.visitDate:hover{color:#ffd070}
+.visitDate{padding-right:1em;border-right:1px solid #fff4}
+.benchTools{position:absolute;top:24%;right:5.7%}
+.benchTools .btn{font-size:clamp(15px,1.3vw,26px);border-bottom:3px solid #ffbd51}
+#venue .btn:hover,.lotFoot button:hover{background:#fff2cb;color:#141821}
+.bayVehicle{position:absolute;bottom:18.8%;width:min(69vw,119vh);left:50%;transform:translateX(-50%);isolation:isolate}
+.bayVehicle .carArt{transform:scaleX(-1);filter:drop-shadow(0 10px 8px #0008)}
+.wheelMask{position:absolute;overflow:hidden;border-radius:50%;transform:translate(-50%,-50%);animation:hideMask 1.28s forwards}
+.wheelMask i{position:absolute;inset:0;background-image:var(--rimSheet);animation:spinIn 1.24s cubic-bezier(.15,.55,.3,1) both}
+.bayVehicle .shadow{height:20%;bottom:-1%;filter:blur(.9vw);opacity:.86}
+.bayVehicle.arrive{transform-origin:100% 100%;animation:rollIn 1.24s cubic-bezier(.15,.55,.3,1) both}
+@keyframes rollIn{from{transform:translate(calc(-51vw - 100%),var(--driveway,-10vh)) scale(.82)}
+to{transform:translate(-50%,0) scale(1)}}
+@keyframes spinIn{from{transform:rotate(1080deg)}
+to{transform:rotate(0)}}
+@keyframes hideMask{0%,95%{opacity:1}
+100%{opacity:0}}
+.carPin{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);width:clamp(46px,9vw,160px);height:clamp(46px,8vw,130px);border-radius:50%;z-index:2}
+.carPin:not(:disabled):active{transform:translate(-50%,-50%) scale(.96)}
+.carPin i{width:clamp(14px,1.1vw,25px);aspect-ratio:1;border:3px solid #fffbe6;background:#ffa228;border-radius:50%;box-shadow:0 0 0 5px #131925bf,0 0 0 7px #fff8,0 4px 14px #000c;transition:scale .18s}
+.carPin span{position:absolute;bottom:calc(50% + 24px);background:#091320ed;color:#fff4d8;border-bottom:2px solid #ffb53b;padding:.45em .7em;font-size:clamp(12px,1.05vw,19px);font-weight:bold;white-space:nowrap;letter-spacing:.035em}
+.carPin:is(:hover,:focus-visible) span{background:#ffbc46;color:#131a24}
+.carPin:is(:hover,:focus-visible) i{scale:1.35}
+.carPin span{visibility:hidden;pointer-events:none}
+.carPin:is(:hover,:focus-visible){z-index:3}
+.carPin:is(:hover,:focus-visible) span{visibility:visible}
+.arrive .carPin{animation:pinIn .32s 1.06s both}
+@keyframes pinIn{from{opacity:0}
+to{opacity:1}}
+.bayFoot,.lotFoot{bottom:3.8%;text-shadow:0 2px 6px #000}
+.lotFoot small{display:block;font-weight:700;font-size:clamp(12px,1vw,20px);margin-bottom:6px;letter-spacing:.12em}
+.visitBar .rideTag{position:absolute;top:100%;left:0;max-width:100%;margin-top:clamp(4px,1.2vh,12px);padding:.3em .6em;background:#0b141fd9;gap:.7em;white-space:nowrap;pointer-events:none;font-weight:700;font-size:clamp(11px,min(3.15vw,1.1vw + 8px),34px)}
+.rideTag b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rideTag span{flex:none}
+.garageActions{margin-left:auto}
+.garageActions .btn{font-size:clamp(17px,1.6vw,33px);padding:.68em 1.25em}
+.garageActions .primary{padding-inline:1.85em}
+.emptyBay{position:absolute;left:5%;bottom:21%;padding:24px;width:min(440px,88%)}
+.emptyBay p{margin:12px 0}
+.parking{position:absolute;left:2%;right:2%;bottom:16.5%;display:flex;gap:1%;align-items:flex-end}
+.space{position:relative;display:block;width:32.66%;text-align:left;transition:transform .18s}
+.space .parked{position:relative;isolation:isolate;width:88%;margin:0 0 0 2%}
+.parked .shadow{background:#050916f5;bottom:-1%;height:22%;filter:blur(.4vw)}
+.slot0 .carArt{transform:scaleX(-1)}
+.slot0 .parked{margin-left:10%}
+.local{display:block;position:absolute;bottom:-2%;right:-11%;height:145%;aspect-ratio:2/5;background:url(../assets/regulars.png) 0 center/500% 100% no-repeat;filter:drop-shadow(0 6px 3px #0009);z-index:2;pointer-events:none}
+.slot0 .local{right:auto;left:-10%}
+.driver1{background-position:24.3% center;clip-path:inset(0 9% 0 4%)}
+.driver2{background-position:47.2% center;clip-path:inset(0 1% 0 1%)}
+.driver3{background-position:73% center}
+.driver4{background-position:99.5% center}
+.newcomer{background-image:url(../assets/newcomers.png);background-size:500% 200%}
+.challenger{background-image:url(../assets/challengers.png);background-size:300% 100%}
+.rayStop{display:grid;grid-template-columns:1fr 1.18fr;gap:32px;align-items:center;margin-top:18px}
+.rayStop .parked{position:relative;margin:20% 12% 0 0}
+.rayStop blockquote{margin:0 0 14px;color:#ffda95;font:italic clamp(20px,2vw,27px)/1.25 Georgia,serif}
+.rayStop .note{margin-bottom:10px}
+@media(max-width:620px){.rayStop{grid-template-columns:1fr;gap:14px}
+.rayStop .parked{width:min(60%,220px);margin:38px auto 0}}
+
+.lotTag{justify-content:space-between;background:#0b111deb;border-top:3px solid #ffbf5d;padding:.72em .95em;margin:1.1vw auto 0;width:95%;box-shadow:0 6px 22px #0005;position:relative}
+.lotTag strong{font-size:clamp(18px,1.73vw,34px);display:block}
+.lotTag em{display:block;color:#dbdee7;font-style:normal;font-size:clamp(13px,1vw,19px);margin-top:.34em}
+.lotTag b{color:#ffce80;font-size:clamp(12px,.94vw,18px);text-align:right}
+.space:hover,.space:focus-visible{transform:translateY(-.8vh)}
+.space:is(:hover,:focus-visible) .lotTag{background:#ffcb66;color:#131a24;border-color:#fffde8}
+.space:is(:hover,:focus-visible) :is(.lotTag em,.lotTag b){color:#232636}
+.lotFoot{font-size:clamp(14px,1.28vw,24px)}
+.lotFoot button{padding:.75em 1em;color:#ffda8b;font-weight:bold}
+.lotPrompt{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);text-shadow:0 3px 4px #000a;font-size:clamp(18px,1.9vw,33px)}
+@media(max-aspect-ratio:6/5){
+ #venue{background-size:cover}
+#venue.workbay{background-position:16% center;--driveway:-3vh}
+.diner{background-position:52% center}
+ .visitBar strong{font-size:20px}
+.visitFunds{padding:9px}
+ .bayVehicle{width:92vw;bottom:29%}
+.benchTools{top:28%}
+ .bayFoot{flex-direction:column;align-items:stretch;text-align:center;gap:14px;bottom:4.5%}
+.garageActions{justify-content:center;margin-left:0}
+ .garageActions .btn{flex:auto;padding:.75em .65em}
+ .lotPrompt{display:none}
+.lotTag{display:block;padding:.52em}
+.lotTag b{display:block;text-align:left;margin-top:6px}
+ .lotFoot button{max-width:49%}
+}
+@media(max-aspect-ratio:4/5){
+ #venue.workbay{--driveway:-1vh}
+#venue.diner{background-size:auto 56%;background-position:50% top;background-repeat:no-repeat;background-color:#191e31}
+ #venue.diner::before{background:linear-gradient(#050a18a6,transparent 15%,transparent 27%,#111827 56%,#070d17)}
+ .parking{top:29%;bottom:12%;flex-direction:column;gap:0;justify-content:space-evenly}
+ .space{width:100%;display:flex;align-items:center;justify-content:space-between;height:32%}
+ .space .parked,.slot0 .parked{width:min(47vw,29vh);margin:0 0 0 1%}
+ .slot0 .parked{margin-left:4%}
+ .lotTag{margin:0;width:46%;border-top:0;border-left:3px solid #ffbf5d}
+ .lotTag em,.lotTag b{font-size:12px}
+.lotTag strong{font-size:17px}
+ .visitBar strong{display:none}
+.visitBar .btn{font-size:16px;padding:8px}
+.visitFunds{font-size:13px}
+ .visitDate{padding-right:.45em}
+.lotFoot{font-size:13px;bottom:2.5%}
+.lotFoot button{padding:.55em}
+ .benchTools{top:29%}
+.bayVehicle{bottom:33%}
+.carPin span{font-size:11px;bottom:calc(50% + 18px);padding:4px}
+ .gearPin span,.tirePin span{top:calc(50% + 20px);bottom:auto}
+.gearPin span{right:25%}
+.tirePin span{left:40%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .bayVehicle{bottom:21%;width:112vh}
+.visitBar .btn,.benchTools .btn,.garageActions .btn{font-size:14px;min-height:32px;padding:7px 12px}
+.benchTools{top:19%}
+.visitBar strong{font-size:19px}
+.lotFoot small{font-size:10px;margin-bottom:3px}
+.visitFunds{font-size:13px;padding:7px 10px}
+ .carPin span{font-size:11px;padding:4px 6px;bottom:calc(50% + 15px)}
+.carPin i{width:12px;border-width:2px}
+ .space .parked{width:min(26vw,49vh);margin:auto}
+.lotTag{margin-top:5px;padding:5px 8px}
+.lotTag b{display:none}
+.lotTag strong{font-size:16px}
+.lotTag em{font-size:11px}
+.lotFoot{font-size:12px;bottom:2%}
+.lotFoot button{padding:.4em}
+.lotPrompt{font-size:15px;bottom:3%}
+}
+@media(prefers-reduced-motion:reduce){.arrive,.arrive .carPin,.wheelMask i{animation:none!important}
+.wheelMask{display:none}}
