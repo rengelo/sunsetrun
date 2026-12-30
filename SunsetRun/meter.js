@@ -1,8 +1,8 @@
 "use strict";
-// Test builds only: show the frame rate and what draws it, top left during a race.
+// Test builds only: show the frame rate and what draws it, bottom left during a race.
 (()=>{
  const box=document.createElement('div');
- box.style.cssText='position:fixed;left:8px;top:8px;z-index:20;padding:5px 8px;background:#000b;color:#fff;font:12px/1.4 monospace;white-space:pre;pointer-events:none';
+ box.style.cssText='position:fixed;left:8px;bottom:8px;z-index:20;padding:5px 8px;background:#000b;color:#fff;font:12px/1.4 monospace;white-space:pre;pointer-events:none';
  box.hidden=true;document.body.append(box);
  let gpu='unknown';
  try{
