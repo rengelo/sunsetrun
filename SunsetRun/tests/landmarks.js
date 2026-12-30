@@ -95,10 +95,9 @@ courseView.track=0;courseView.you.s=200;
 const hillCamera=roadCamera(courseView,false),hill=terrainView(0,false,width,height,hillCamera);
 const behind=hillCamera.point(hillCamera.proj(500),0);
 const before=hillCamera.point(hillCamera.proj(225),0);
-checkScene(hill.clip(scenePen,hillCamera.proj(500).z,behind.x-3,behind.x+3,behind.y),
+checkScene(hill.cover(hillCamera.proj(500).z,behind.x-3,behind.x+3,behind.y-3,behind.y),
   'Distant valley visible through crest');
-scenePen.restore();
-checkScene(!hill.clip(scenePen,hillCamera.proj(225).z-3,before.x-3,before.x+3,before.y),
+checkScene(!hill.cover(hillCamera.proj(225).z-3,before.x-3,before.x+3,before.y-3,before.y),
   'Foreground hidden by distant hill');
 // Other solid scenery must not become translucent at distance.
 const vegetationAlpha=[];

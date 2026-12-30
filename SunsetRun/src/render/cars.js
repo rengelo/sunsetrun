@@ -1,5 +1,14 @@
 "use strict";
 
+// Four nested ovals make one soft shadow. Paint them once and stamp the result.
+const shadowStamps=new Map(),shadowReach=[1.32,1.57];
+function shadowStamp(alpha){
+ if(!shadowStamps.has(alpha))shadowStamps.set(alpha,sceneryLayer(128,64,g=>{
+   g.globalAlpha=alpha*.53;
+   for(let j=0;j<4;j++)oval(g,'#07040b',64,32,64*(.81+.16*j)/shadowReach[0],32*(.55+.33*j)/shadowReach[1])
+ }));
+ return shadowStamps.get(alpha)
+}
 function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  const view=carViews[self?0:1];
  if(!loadPaint(d.c,view,self)){
@@ -40,10 +49,8 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  const ratio=w/res,left=x-f.w*ratio*.5,top=y-f.floor*ratio;
  g.save();
  for(const [xx,yy,rx,ry,alpha] of f.anchors.shadows){
-   for(let j=0;j<4;j++){
-     g.globalAlpha=alpha*.53;
-     oval(g,'#07040b',left+xx*ratio,top+yy*ratio,rx*ratio*(.81+.16*j),ry*ratio*(.55+.33*j))
-   }
+   const reachX=rx*ratio*shadowReach[0],reachY=ry*ratio*shadowReach[1];
+   shadowStamp(alpha)(g,left+xx*ratio-reachX,top+yy*ratio-reachY,2*reachX,2*reachY)
  }
  g.globalAlpha=1;
  g.imageSmoothingEnabled=true;
