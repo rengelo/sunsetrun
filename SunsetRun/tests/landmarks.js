@@ -99,6 +99,15 @@ checkScene(hill.cover(hillCamera.proj(500).z,behind.x-3,behind.x+3,behind.y-3,be
   'Distant valley visible through crest');
 checkScene(!hill.cover(hillCamera.proj(225).z-3,before.x-3,before.x+3,before.y-3,before.y),
   'Foreground hidden by distant hill');
+// The strip looks farther than Cliff Road. Racing Cliff Road first must not
+// leave the strip's far hills out, or trees behind them show through the road.
+terrainViews[0]={};
+terrainView(1,false,width,height,hillCamera);
+const later=terrainView(0,false,width,height,hillCamera);
+for(const s of [500,900,1200,1400]){
+ const p=hillCamera.proj(s),v=hillCamera.point(p,0);
+ checkScene(later.cover(p.z,v.x-3,v.x+3,height*2,height*2+1)===2,'Far hills missing after a race on Cliff Road')
+}
 // Other solid scenery must not become translucent at distance.
 const vegetationAlpha=[];
 landscapes[0]=[{s:80,x:25,width:20,kind:'palms'}];

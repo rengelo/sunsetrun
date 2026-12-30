@@ -140,7 +140,8 @@ function terrainView(track,back,w,h,camera){
  const {cx,cz,sy,cy,direction,cameraY,zoom,H}=camera;
  const view=terrainViews[+back],columns=back?64:112,step=w/columns;
  const stride=columns+1,rows=back?90:track?127:157;
- const heights=view.heights??=new Float32Array(stride*(rows+1));
+ // Both courses share this, so it has room for the longer view of the strip.
+ const heights=view.heights??=new Float32Array(stride*158);
  heights.fill(h,0,stride);
  const dz=direction*cy,dx=direction*sy;
  for(let row=1;row<=rows;row++){
