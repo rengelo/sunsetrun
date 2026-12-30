@@ -28,3 +28,16 @@ modal.onclick=e=>{if(e.target===modal)closePage()};
 initRadio();
 resumeCareer();
 online.begin();
+
+// Fetch the pictures of every screen in the background, so the garage, diner and
+// classifieds open at once. The single HTML file already holds them all.
+const artwork=[];
+window.addEventListener('load',()=>setTimeout(()=>{
+ if(typeof document.styleSheets==='undefined')return;
+ const found=new Set();
+ for(const sheet of document.styleSheets)try{
+   for(const rule of sheet.cssRules)for(const [,url] of rule.cssText.matchAll(/url\("?([^")]+)"?\)/g))
+     if(!url.startsWith('data:'))found.add(new URL(url,sheet.href||location.href).href)
+ }catch{}
+ for(const url of found){const art=new Image();art.src=url;artwork.push(art)}
+},300));

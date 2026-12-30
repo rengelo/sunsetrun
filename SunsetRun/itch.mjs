@@ -2,7 +2,7 @@
 // A label makes a test version, which shows a frame meter during races. It also
 // makes the same version as a single HTML file, to compare playing it directly.
 // Players download the split files, which are smaller than the single HTML.
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { bundle } from './build.mjs';
 
@@ -17,10 +17,17 @@ const code = ['index.html', ...list('src'), ...list('styles')];
 const text = code.map(file => readFileSync(new URL(file, root), 'utf8')).join('\n');
 const assets = list('assets').filter(file => text.includes(file));
 
+// itch-art holds smaller WebP copies of the PNG art, only for this download.
+// The car sheets are exact copies; the drivers are compressed a little.
+const small = file => file.replace(/^assets\/(.*)\.png$/, 'itch-art/$1.webp');
+const swapped = assets.filter(file => small(file) !== file && existsSync(new URL(small(file), root)));
 const parts = [], central = [];
 let offset = 0;
-for (const file of [...code, ...assets]) {
-  let data = readFileSync(new URL(file, root));
+for (let file of [...code, ...assets]) {
+  const smaller = swapped.includes(file);
+  let data = readFileSync(new URL(smaller ? small(file) : file, root));
+  if (smaller) file = file.replace('.png', '.webp');
+  if (code.includes(file)) data = Buffer.from(swapped.reduce((text, png) => text.replaceAll(png, png.replace('.png', '.webp')), data.toString('utf8')));
   if (file === 'index.html') {
     let html = data.toString('utf8').replace(/<script id="offline">.*?<\/script>\r?\n/, '');
     if (label) html = mark(html);
