@@ -1,9 +1,17 @@
 "use strict";
 // Test builds only: show the frame rate and what draws it, bottom left during a race.
+// F hides it and shows it again. The browser remembers the choice.
 (()=>{
  const box=document.createElement('div');
  box.style.cssText='position:fixed;left:8px;bottom:8px;z-index:20;padding:5px 8px;background:#000b;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap;max-width:46vw;pointer-events:none';
  box.hidden=true;document.body.append(box);
+ let shown=true;
+ try{shown=localStorage.getItem('sunset-run-meter')!=='off'}catch{ /* Private windows may refuse storage. */ }
+ window.addEventListener('keydown',e=>{
+   if(e.code!=='KeyF'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select'))return;
+   shown=!shown;box.hidden=!race||!shown;
+   try{localStorage.setItem('sunset-run-meter',shown?'on':'off')}catch{}
+ });
  let gpu='';
  try{
    const probe=document.createElement('canvas');
@@ -17,7 +25,7 @@
  renderRoad=r=>{const t=performance.now();paint(r);drawn+=performance.now()-t};
  function tick(now){
    requestAnimationFrame(tick);
-   const racing=!!race;box.hidden=!racing;
+   const racing=!!race;box.hidden=!racing||!shown;
    if(!racing||now-before>1000){before=since=now;frames=drawn=slowest=0;return}
    frames++;slowest=Math.max(slowest,now-before);before=now;
    if(now-since<1000)return;

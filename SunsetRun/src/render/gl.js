@@ -11,7 +11,7 @@ function glPainter(canvas){
 
  const WORDS=6,layers=[];
  const models=new Set();
- let program,bodyProgram,bodySize,bodySheet,size,buffer,ramps,rampRows,pictures,letters,frameCount=0,lost=false;
+ let program,bodyProgram,bodySize,bodySheet,size,buffer,ramps,rampRows,pictures,letters,frameCount=0,lost=false,thumbs,thumbPen,thumbTex;
 
  // Colors are kept multiplied by their opacity, as the blending expects.
  const colors=new Map();let namePen=null;
@@ -60,6 +60,11 @@ result=vec4(min(paint*light,1.),1.);}`);
    bodySize=gl.getUniformLocation(bodyProgram,'size');models.clear();
    size=gl.getUniformLocation(program,'size');buffer=gl.createBuffer();
    pictures=new Map();letters=new Map();rampRows=new Map();
+   // Distant scenery shares one texture of small copies, so a whole hillside of
+   // it goes to the card in one go. Its first cell is white, for single colors.
+   thumbs=new Map([[null,{u:0,v:0}]]);thumbTex=texture(gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,3);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,1024,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,128,80,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(128*80*4).fill(255));
    // Row 0 is plain white, for single colors. Every other row is one gradient.
    ramps=texture(gl.LINEAR);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,64,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -100,6 +105,19 @@ result=vec4(min(paint*light,1.),1.);}`);
      pictures.set(source,art)
    }
    art.used=frameCount;return art
+ }
+ // A copy of at most 112 by 64 pixels, or null once all 192 cells are taken.
+ function thumb(source){
+   let cell=thumbs.get(source);
+   if(cell||thumbs.size>=192)return cell||null;
+   const w=source.width,h=source.height,k=Math.min(1,112/w,64/h),n=thumbs.size,x=n%16*128,y=(n>>4)*80;
+   thumbPen??=surface(128,80).getContext('2d',{willReadFrequently:true});
+   thumbPen.clearRect(0,0,128,80);thumbPen.imageSmoothingQuality='high';thumbPen.drawImage(source,8,8,w*k,h*k);
+   gl.bindTexture(gl.TEXTURE_2D,thumbTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+   gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,thumbPen.canvas);
+   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);
+   cell={tex:thumbTex,w,h,u:(x+8)/2048,v:(y+8)/1024,du:w*k/2048,dv:h*k/1024};
+   thumbs.set(source,cell);return cell
  }
  // The untouched paint sheet of a car, as read for the pixel by pixel version.
  function sheet(atlas){
@@ -209,7 +227,14 @@ result=vec4(min(paint*light,1.),1.);}`);
        if(!ink)return;
        for(const p of paths){
          if(p.length<6)continue;
-         batch(ramps);
+         if(p.box&&clip?.box){
+           const [x,y,xx,yy]=within(p[0],p[1],p[4],p[5]);
+           if(x>=xx||y>=yy)continue;
+           const q=[x,y,xx,y,xx,yy,x,yy];base(ink,null);
+           for(const i of [0,2,4,0,4,6])corner(q,i,ink);
+           continue
+         }
+         base(ink);
          if(p.simple||p.length<=8||convex(p))for(let i=2;i<p.length-2;i+=2)corner(p,0,ink),corner(p,i,ink),corner(p,i+2,ink);
          else for(const i of ears(p))corner(p,i*2,ink)
        }
@@ -218,7 +243,7 @@ result=vec4(min(paint*light,1.),1.);}`);
      strip(style,p){
        const ink=pen(style);
        if(!ink)return;
-       batch(ramps);
+       base(ink);
        // A line thinner than a pixel would break into dots. Keep it a pixel wide
        // and let it fade instead, as the plain canvas does.
        if(!ink.style&&p.length>7){
@@ -233,7 +258,7 @@ result=vec4(min(paint*light,1.),1.);}`);
            }else edge.push(p[i],p[i+1],p[i+2],p[i+3],ink.tone)
          }
          if(thin){
-           const put=(i,side)=>vertex(edge[i+side],edge[i+side+1],.5,.5/64,edge[i+4]);
+           const put=(i,side)=>vertex(edge[i+side],edge[i+side+1],flatU,flatV,edge[i+4]);
            for(let i=0;i+9<edge.length;i+=5){put(i,0);put(i,2);put(i+5,0);put(i+5,0);put(i,2);put(i+5,2)}
            return
          }
@@ -245,14 +270,17 @@ result=vec4(min(paint*light,1.),1.);}`);
      clip(){
        if(paths.length===1&&paths[0].box){
          const [a,b,,,c,d]=paths[0];
-         clip={box:[Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d)]};return
+         clip={box:[Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d)].map(Math.round)};return
        }
        open=null; // The outline itself is never painted.
        const first=count,ink={tone:0xffffffff,row:0};
        for(const p of paths)for(let i=2;i<p.length-2;i+=2){corner(p,0,ink);corner(p,i,ink);corner(p,i+2,ink)}
        clip={first,count:count-first}
      },
-     drawImage(source,...a){place(picture(source),...a)},
+     drawImage(source,...a){
+       const small=a.length===4&&source instanceof ImageBitmap&&source.width<=400&&Math.abs(a[3]*m[3])<=48&&Math.abs(a[2]*m[0])<=84&&thumb(source);
+       place(small||picture(source),...a)
+     },
      // A car body, set up as panels in f.mesh and painted before the road.
      holds:f=>pictures.has(f),
      model(f){
@@ -292,7 +320,7 @@ result=vec4(min(paint*light,1.),1.);}`);
          if(!next){gl.disable(gl.STENCIL_TEST);return}
          if(next.box){
            gl.disable(gl.STENCIL_TEST);gl.enable(gl.SCISSOR_TEST);
-           const [a,b,c,d]=next.box.map(Math.round);
+           const [a,b,c,d]=next.box;
            gl.scissor(a,offscreen?b:h-d,Math.max(0,c-a),Math.max(0,d-b));return
          }
          gl.enable(gl.STENCIL_TEST);flipMask(next);
@@ -316,8 +344,19 @@ result=vec4(min(paint*light,1.),1.);}`);
      clear(){count=0;batches=[];open=null}
    };
    function point(x,y){path.last=[x,y];path.push(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5])}
-   function batch(tex){
-     if(!open||open.tex!==tex||open.clip!==clip)batches.push(open={tex,clip,first:count,count:0})
+   function batch(tex,within=clip){
+     if(!open||open.tex!==tex||open.clip!==within)batches.push(open={tex,clip:within,first:count,count:0})
+   }
+   // A single color is white times that color, from whichever texture is in use.
+   let flatU=.5,flatV=.5/64;
+   function base(ink,within=clip){
+     if(!ink.style&&open&&open.tex===thumbTex&&open.clip===within){flatU=64/2048;flatV=40/1024;return}
+     flatU=.5;flatV=.5/64;batch(ramps,within)
+   }
+   // Upright rectangles are cut to a clip box here, which saves the card a stop.
+   function within(x,y,xx,yy){
+     const [a,b,c,d]=clip.box;
+     return [Math.max(a,Math.min(x,xx)),Math.max(b,Math.min(y,yy)),Math.min(c,Math.max(x,xx)),Math.min(d,Math.max(y,yy))]
    }
    function pack(r,g,b,a){a*=alpha;const k=255*a;return (Math.round(a*255)<<24|Math.round(b*k)<<16|Math.round(g*k)<<8|Math.round(r*k))>>>0}
    const fade=(tone,f)=>(Math.round((tone>>>24)*f)<<24|Math.round((tone>>>16&255)*f)<<16|Math.round((tone>>>8&255)*f)<<8|Math.round((tone&255)*f))>>>0;
@@ -333,14 +372,25 @@ result=vec4(min(paint*light,1.),1.);}`);
      if(open)open.count++
    }
    function corner(p,i,ink){
-     const x=p[i],y=p[i+1],s=ink.style,t=s?((x-s.x)*s.dx+(y-s.y)*s.dy)*ink.scale:.5;
+     const x=p[i],y=p[i+1],s=ink.style;
+     if(!s)return vertex(x,y,flatU,flatV,ink.tone);
+     const t=((x-s.x)*s.dx+(y-s.y)*s.dy)*ink.scale;
      vertex(x,y,(t*255+.5)/256,(ink.row+.5)/64,ink.tone)
    }
    function place(art,...a){
      if(alpha<=0)return;
      const [sx,sy,sw,sh,x,y,w,h]=a.length===8?a:[0,0,art.w,art.h,a[0],a[1],a[2]??art.w,a[3]??art.h];
-     const tone=pack(1,1,1,1),u=sx/art.w,v=sy/art.h,uu=(sx+sw)/art.w,vv=(sy+sh)/art.h;
-     const [A,B,C,D,E,F]=m,put=(x,y,u,v)=>vertex(A*x+C*y+E,B*x+D*y+F,u,v,tone);
+     const tone=pack(1,1,1,1),{u:U=0,v:V=0,du=1,dv=1}=art;
+     const u=U+sx/art.w*du,v=V+sy/art.h*dv,uu=U+(sx+sw)/art.w*du,vv=V+(sy+sh)/art.h*dv;
+     const [A,B,C,D,E,F]=m;
+     if(clip?.box&&!B&&!C&&A>0&&D>0&&w>0&&h>0){
+       const l=A*x+E,t=D*y+F,W=A*w,H=D*h,[a,b,c,d]=within(l,t,l+W,t+H);
+       if(a>=c||b>=d)return;
+       const at=(p,q)=>vertex(p,q,u+(p-l)/W*(uu-u),v+(q-t)/H*(vv-v),tone);
+       batch(art.tex,null);
+       at(a,b);at(c,b);at(c,d);at(a,b);at(c,d);at(a,d);return
+     }
+     const put=(x,y,u,v)=>vertex(A*x+C*y+E,B*x+D*y+F,u,v,tone);
      batch(art.tex);
      put(x,y,u,v);put(x+w,y,uu,v);put(x+w,y+h,uu,vv);put(x,y,u,v);put(x+w,y+h,uu,vv);put(x,y+h,u,vv)
    }
