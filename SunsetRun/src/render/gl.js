@@ -219,6 +219,25 @@ result=vec4(min(paint*light,1.),1.);}`);
        const ink=pen(style);
        if(!ink)return;
        batch(ramps);
+       // A line thinner than a pixel would break into dots. Keep it a pixel wide
+       // and let it fade instead, as the plain canvas does.
+       if(!ink.style&&p.length>7){
+         const n=p.length,edge=[];let thin=false;
+         for(let i=0;i<n;i+=4){
+           const x=(p[i]+p[i+2])/2,y=(p[i+1]+p[i+3])/2,ax=p[i+2]-p[i],ay=p[i+3]-p[i+1];
+           const j=Math.max(0,i-4),k=Math.min(n-4,i+4),dx=(p[k]+p[k+2]-p[j]-p[j+2])/2,dy=(p[k+1]+p[k+3]-p[j+1]-p[j+3])/2,run=Math.hypot(dx,dy);
+           const turn=ax*dy-ay*dx,wide=run?Math.abs(turn)/run:9;
+           if(wide<1.2&&Math.hypot(ax,ay)<3&&run){
+             thin=true;const f=.6*Math.sign(turn||1)/run;
+             edge.push(x-dy*f,y+dx*f,x+dy*f,y-dx*f,fade(ink.tone,wide/1.2))
+           }else edge.push(p[i],p[i+1],p[i+2],p[i+3],ink.tone)
+         }
+         if(thin){
+           const put=(i,side)=>vertex(edge[i+side],edge[i+side+1],.5,.5/64,edge[i+4]);
+           for(let i=0;i+9<edge.length;i+=5){put(i,0);put(i,2);put(i+5,0);put(i+5,0);put(i,2);put(i+5,2)}
+           return
+         }
+       }
        for(let i=0;i+7<p.length;i+=4){corner(p,i,ink);corner(p,i+2,ink);corner(p,i+4,ink);corner(p,i+4,ink);corner(p,i+2,ink);corner(p,i+6,ink)}
      },
      fillRect(x,y,w,h){const p=paths,q=path;g.beginPath();g.rect(x,y,w,h);g.fill();paths=p;path=q},
@@ -301,6 +320,7 @@ result=vec4(min(paint*light,1.),1.);}`);
      if(!open||open.tex!==tex||open.clip!==clip)batches.push(open={tex,clip,first:count,count:0})
    }
    function pack(r,g,b,a){a*=alpha;const k=255*a;return (Math.round(a*255)<<24|Math.round(b*k)<<16|Math.round(g*k)<<8|Math.round(r*k))>>>0}
+   const fade=(tone,f)=>(Math.round((tone>>>24)*f)<<24|Math.round((tone>>>16&255)*f)<<16|Math.round((tone>>>8&255)*f)<<8|Math.round((tone&255)*f))>>>0;
    function pen(style){
      if(alpha<=0)return null;
      if(typeof style==='string')return {tone:pack(...color(style)),row:0};
