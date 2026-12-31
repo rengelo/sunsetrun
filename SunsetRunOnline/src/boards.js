@@ -1,6 +1,7 @@
 import { HttpError, json, now, readJson } from './http.js';
 import { cleanName } from './auth.js';
 import { COURSE } from './log.js';
+import { mine as held, waiting } from './reviews.js';
 
 const TOP = 50;
 const TITLE = 'days,hp,cs,at';
@@ -35,7 +36,9 @@ export async function read(env, kind, player) {
       }
     }
   }
-  return json({ rows, me }, 200, player ? {} : { 'Cache-Control': 'public, max-age=30' });
+  const review = player ? await held(env, player.id, kind, me) : null;
+  const reviews = player?.admin ? await waiting(env) : undefined;
+  return json({ rows, me, review, reviews }, 200, player ? {} : { 'Cache-Control': 'public, max-age=30' });
 }
 
 export async function profile(env, id) {

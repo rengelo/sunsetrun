@@ -62,6 +62,7 @@ function show(){
  case 'Settings':return settings();
  case 'Guide':return guide();
  case 'Leaderboards':return leaderboards();
+ case 'Review':return reviewScores();
  case 'Account':return account();
  }
 }

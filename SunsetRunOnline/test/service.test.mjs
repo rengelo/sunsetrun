@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { build as bundle } from 'esbuild';
 import { Miniflare, Response } from 'miniflare';
@@ -34,7 +34,7 @@ before(async () => {
     bindings: { ITCH_CLIENT_ID: 'client', GAME_ORIGINS: 'https://*.itch.zone' }, outboundService: fakeItch
   });
   db = await mf.getD1Database('DB');
-  const schema = readFileSync('migrations/0001_start.sql', 'utf8').replace(/--.*$/gm, '');
+  const schema = readdirSync('migrations').sort().map(f => readFileSync('migrations/' + f, 'utf8')).join('\n').replace(/--.*$/gm, '');
   for (const sql of schema.split(';').filter(s => s.trim())) await db.prepare(sql).run();
 });
 after(() => mf.dispose());
@@ -67,8 +67,9 @@ async function signIn(username, id = people++) {
 // A minimal career file, holding what the service reads.
 const STRONG = { ...game.car(5, 0, [2, 2, 2, 1, 2, 2]), final: 3.08, stripped: true };
 class Player {
-  constructor(login, { start = 0, cash = 450, id = randomBytes(16).toString('hex') } = {}) {
-    Object.assign(this, login, { rev: 0, cars: [game.car(0)], cash, career: { id, start, log: [] } });
+  // Most tests race a car that nobody starts with, so their garage counts as approved unless "checked" is set.
+  constructor(login, { start = 0, cash = 450, id = randomBytes(16).toString('hex'), checked = false, cars = [game.firstCar()] } = {}) {
+    Object.assign(this, login, { rev: 0, cars, cash, checked, career: { id, start, log: [] } });
   }
   text() { return JSON.stringify({ cash: this.cash, cars: this.cars, spares: [], season: { year: 1973, events: [] }, career: this.career }); }
   async save(extra = {}) {
@@ -83,6 +84,7 @@ class Player {
     const began = await this.save({ setup: { you, car, assist: false } });
     if (began.status !== 200) return began;
     assert.ok(Number.isInteger(began.seed), 'seed');
+    if (!this.checked) await db.prepare('UPDATE careers SET cleared=1e9 WHERE id=?').bind(this.career.id).run();
     const run = drive({ seed: began.seed, course: t, you, car, stake, r });
     if (run.police) entry.o = 'P';
     else Object.assign(entry, { o: w ? run.win ? 'W' : 'L' : 'T', cs: run.cs, v: 1 });
@@ -253,10 +255,8 @@ test('titles', async t => {
   });
   await t.test('a garage richer than its winnings is flagged for the moderator only', async () => {
     await db.prepare("UPDATE players SET admin=1 WHERE name='champion'").run();
-    const row = await db.prepare('SELECT surplus FROM careers WHERE id=?').bind(champion.career.id).first();
-    assert.equal(row.surplus, 0);
-    const p = new Player(await signIn('banker'), { cash: 90000 }); await p.race(6, 0, 1);
-    assert.ok((await db.prepare('SELECT surplus FROM careers WHERE id=?').bind(p.career.id).first()).surplus > 80000);
+    const { rows } = await board('title', champion.key);
+    assert.ok(rows[0].surplus > 0); assert.equal((await board('title')).rows[0].surplus, undefined);
   });
   await t.test('ties go to lower power, then the faster final', async () => {
     const id = async name => (await db.prepare('SELECT id FROM players WHERE name=?').bind(name).first()).id, days = champion.career.log.length;
@@ -269,6 +269,77 @@ test('titles', async t => {
     assert.equal((await api(other.key, 'POST', '/admin/hide', { what: 'title', id: victim, hidden: true })).status, 404);
     await api(champion.key, 'POST', '/admin/hide', { what: 'title', id: victim, hidden: true });
     assert.equal((await board('title')).rows.length, rows.length - 1);
+  });
+});
+
+test('scores under review', async t => {
+  const FIRST = game.firstCar();
+  const surplusOf = async p => (await db.prepare('SELECT surplus FROM careers WHERE id=?').bind(p.career.id).first()).surplus;
+  // Test runs set a time without needing a win. A police stop sets none.
+  const timed = async (p, options) => { let got; do { await db.prepare('UPDATE players SET uses=0').run(); got = await p.race(6, 0, 0, options); } while (got.run?.police); assert.equal(got.status, 200, JSON.stringify(got)); return got; };
+  const mod = await signIn('moderator'); await db.prepare("UPDATE players SET admin=1 WHERE name='moderator'").run();
+  const list = async () => api(mod.key, 'GET', '/admin/reviews');
+  const decide = (row, approve, key = mod.key) => api(key, 'POST', '/admin/review', { career: row.career, surplus: row.surplus, approve });
+  const find = (rows, p) => rows.find(r => r.career === p.career.id);
+  const make = async (name, options) => new Player(await signIn(name), { checked: true, ...options });
+
+  await t.test('an honest score goes straight to the board', async () => {
+    const p = await make('honest'), got = await timed(p, { you: FIRST });
+    assert.equal(await surplusOf(p), 0);
+    const { me, review } = await board('strip', p.key);
+    assert.equal(me.cs, got.entry.cs); assert.equal(review, null); assert.equal(find((await list()).waiting, p), undefined);
+  });
+  const rich = await make('richer', { cash: 90000 });
+  await t.test('a garage richer than its winnings waits, and the player is told', async () => {
+    const got = await timed(rich, { you: FIRST }), { me, rows, review } = await board('strip', rich.key);
+    assert.equal(me, null); assert.ok(!rows.some(r => r.name === 'richer'));
+    assert.deepEqual(review, { cs: got.entry.cs, rejected: false });
+    assert.equal((await board('strip')).review, null); assert.equal((await board('strip', rich.key)).reviews, undefined);
+    assert.equal((await board('strip', mod.key)).reviews, 1);
+    const row = find((await list()).waiting, rich);
+    assert.equal(row.name, 'richer'); assert.equal(row.best[0].cs, got.entry.cs); assert.equal(row.best[0].car, FIRST.id); assert.ok(row.surplus > 80000);
+  });
+  await t.test('only a moderator can see and decide', async () => {
+    const row = find((await list()).waiting, rich);
+    assert.equal((await api(rich.key, 'GET', '/admin/reviews')).status, 404);
+    assert.equal((await decide(row, true, rich.key)).status, 404);
+    assert.equal((await api(null, 'GET', '/admin/reviews')).status, 401);
+    assert.equal((await decide({ ...row, surplus: 1 }, true)).status, 409);
+    assert.equal((await board('strip', rich.key)).me, null);
+  });
+  await t.test('a rejected score stays hidden through later saves, and can still be approved', async () => {
+    await decide(find((await list()).waiting, rich), false);
+    rich.cash--; await rich.save(); await timed(rich, { you: FIRST });
+    const { me, review } = await board('strip', rich.key), all = await list();
+    assert.equal(me, null); assert.equal(review.rejected, true); assert.equal(find(all.waiting, rich), undefined);
+    assert.equal((await decide(find(all.rejected, rich), true)).approved, true);
+    assert.equal((await board('strip', rich.key)).me.cs, review.cs);
+  });
+  await t.test('an approved career posts its later scores until the gap grows', async () => {
+    let best = (await board('strip', rich.key)).me.cs;
+    const { entry } = await timed(rich, { you: { ...FIRST, final: 3.08 } }); best = Math.min(best, entry.cs);
+    const after = await board('strip', rich.key); assert.equal(after.me.cs, best); assert.equal(after.review, null);
+    rich.cash = 200000; const fast = await timed(rich, { you: STRONG }), next = await board('strip', rich.key);
+    assert.ok(fast.entry.cs < best); assert.equal(next.me.cs, best, 'the approved score stays'); assert.equal(next.review.cs, fast.entry.cs);
+    await decide(find((await list()).waiting, rich), true);
+    assert.equal((await board('strip', rich.key)).me.cs, fast.entry.cs);
+  });
+  await t.test('a raced car missing from the garage and a negative balance are caught', async () => {
+    const p = await make('borrower'); await timed(p, { you: STRONG }); assert.ok(await surplusOf(p) > 2000);
+    const q = await make('debtor', { cash: -6000, cars: [STRONG] }); await timed(q, { you: STRONG }); assert.ok(await surplusOf(q) > 2000);
+    for (const x of [p, q]) assert.equal((await board('strip', x.key)).me, null);
+  });
+  await t.test('a won car counts at its own value', async () => {
+    // Jo's Marlin is worth under $1,000. It cannot explain a Stingray.
+    const p = await make('winner', { cash: 1000 }); let got;
+    do { await db.prepare('UPDATE players SET uses=0').run(); p.cars = [FIRST]; got = await p.race(0, 1, 2, { you: STRONG }); } while (got.entry.o !== 'W');
+    const won = JSON.parse((await db.prepare('SELECT won FROM careers WHERE id=?').bind(p.career.id).first()).won), day = p.career.log.length - 1;
+    assert.equal(won[day], Math.round(game.resale(game.rivals[0][1], true)));
+    await db.prepare('UPDATE careers SET surplus=0 WHERE id=?').bind(p.career.id).run();
+    p.cars = [FIRST, structuredClone(game.rivals[0][1])]; p.cash = 450; await timed(p, { you: FIRST });
+    assert.equal(await surplusOf(p), 0);
+    p.cars = [structuredClone(STRONG)]; await timed(p, { you: STRONG });
+    assert.ok(await surplusOf(p) > 1500, String(await surplusOf(p)));
   });
 });
 

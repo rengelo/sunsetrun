@@ -17,12 +17,19 @@ function leaderboards(){
  panel('Leaderboards',tabs(boardNames,boardTab,'pickBoard')+'<p class="note">'+rule+'</p><div id="onlineBox" class="board" aria-live="polite"><p class="note">Loading</p></div>'+
    bar('<span class="note">The service drives every ranked race again to confirm it.</span>',who),'Pacific County');
  fill('Leaderboards',async()=>{
-   const {rows,me}=await online.call('GET','/boards/'+boardKeys[boardTab]);
-   if(!rows.length)return '<p class="note">Nobody here yet. '+(online.signedIn?'Go and race.':'Sign in to set the first mark.')+'</p>';
+   const {rows,me,review,reviews}=await online.call('GET','/boards/'+boardKeys[boardTab]);
+   const top=(reviews==null?'':'<div class="row">'+btn('Scores to review ('+reviews+')',"openPage('Review')")+'</div><br>')+(review?reviewNote(review):'');
+   if(!rows.length)return top+'<p class="note">Nobody here yet. '+(online.signedIn?'Go and race.':'Sign in to set the first mark.')+'</p>';
    const head='<div class="boardRow boardHead"><span>#</span><span>Driver</span>'+(boardTab?'<span>Time</span>':'<span>Days</span>')+'<span>Power</span><span>'+(boardTab?'Car':'Final')+'</span></div>';
    const show=x=>'<button class="boardRow'+(me&&x.player===me.player?' mine':'')+'" onclick="driverCard(\''+safe(x.player)+'\')"><span>'+x.rank+'</span><span>'+safe(x.name)+'</span><b>'+(boardTab?seconds(x.cs):x.days)+'</b><span>'+x.hp+' hp</span><span>'+(x.surplus?'! ':'')+(boardTab?models[x.car].name:seconds(x.cs))+'</span></button>';
-   return head+rows.map(show).join('')+(me&&!rows.some(x=>x.player===me.player)?show(me):'')
+   return top+head+rows.map(show).join('')+(me&&!rows.some(x=>x.player===me.player)?show(me):'')
  })
+}
+// Honest players rarely see this, so it says what happened and that racing goes on.
+function reviewNote(x){
+ const score='Your '+(boardTab?'time of '+seconds(x.cs):'title in '+x.days+' days');
+ return '<p class="note" role="status">'+(x.rejected?score+' was reviewed and not accepted for this board.':
+   score+' is under review and not on the board yet. Your garage is worth more than your winnings explain, so a moderator takes a look first. You can keep racing.')+'</p>'
 }
 function pickBoard(i){boardTab=i;leaderboards()}
 const totalLines=p=>line('Races',p.races)+line('Wins',p.wins)+line('Titles',p.titles)+line('Money won',money(p.money));
@@ -35,6 +42,29 @@ function driverCard(id){
    const hide=online.player?.admin?'<br><small>Moderator</small><div class="row">'+btn('Hide this score',"hideScore('"+boardKeys[boardTab]+"','"+id+"')")+btn('Hide this driver',"hideScore('player','"+id+"')")+'</div>':'';
    return '<h2 class="gold">'+safe(p.name)+'</h2>'+totalLines(p)+hide
  })
+}
+// Moderators decide per career, because the garage is what looks wrong.
+let reviewList=[];
+function reviewScores(){
+ panel('Scores to review','<p class="note">These careers hold more money, cars and parts than their winnings explain. Their scores stay off the boards until you approve them.</p><br><div id="onlineBox" aria-live="polite"><p class="note">Loading</p></div>'+bar(btn('Leaderboards',"openPage('Leaderboards')"),''),'Moderator');
+ fill('Review',async()=>{
+   const {waiting,rejected}=await online.call('GET','/admin/reviews');
+   reviewList=[...waiting,...rejected];
+   const card=(x,i)=>{
+     const scores=(x.title?line('Beat Ray',x.title.days+' days · '+x.title.hp+' hp · '+models[x.title.car].name):'')+
+       x.best.map((b,t)=>b?line(boardNames[t+1],seconds(b.cs)+' · '+b.hp+' hp · '+models[b.car].name):'').join('');
+     const no=i<waiting.length;
+     return '<h3>'+safe(x.name)+'</h3>'+scores+line('Unexplained',x.surplus>=1e6?'Garage unreadable':money(x.surplus))+line('Career',x.races+' races · '+x.wins+' wins')+
+       '<div class="row">'+btn('Approve','decideScore('+i+',true)',no)+(no?btn('Reject','decideScore('+i+',false)'):'')+'</div><br>'
+   };
+   return (waiting.length?waiting.map(card).join(''):'<p>Nothing to review.</p>')+
+     (rejected.length?'<br><small>Rejected</small>'+rejected.map((x,i)=>card(x,i+waiting.length)).join(''):'')
+ })
+}
+async function decideScore(i,approve){
+ const x=reviewList[i];if(!x)return;
+ try{await online.call('POST','/admin/review',{career:x.career,surplus:x.surplus,approve});openPage('Review')}
+ catch(error){$('#onlineBox').innerHTML='<p class="note">'+safe(error.message)+'</p>'}
 }
 async function hideScore(what,id){
  try{await online.call('POST','/admin/hide',{what,id,hidden:true});openPage('Leaderboards')}
