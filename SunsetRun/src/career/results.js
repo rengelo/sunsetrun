@@ -89,7 +89,7 @@ function lossPoster({title,course,opponentCar,who,stake,bet,ride,reason,details,
    actions:resultButtons(),remark:rayWon?rayRemark:'',details})
 }
 function mainMenu(){
- page='Main menu';panel('Sunset Run','<p>Your career ended with '+state.wins+' wins. Start a new career with a Vandal 302 and $450.</p>'+bar(btn('Results','emptyGarage()'),btn('New career','resetGame()',true)),'Pacific County',false)
+ page='Main menu';panel('Sunset Run','<p>Your career ended with '+state.wins+' wins. Start a new career with a Marlin Six and $450.</p>'+bar(btn('Results','emptyGarage()'),btn('New career','resetGame()',true)),'Pacific County',false)
 }
 function surrender(name){
  const c=current();removeCar(state.active);wager=0;

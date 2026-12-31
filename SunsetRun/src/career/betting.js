@@ -25,6 +25,19 @@ const bettors=[
  {min:.56,extra:.28,pinks:.49,road:1.22,voice:'The Pontiac drinks premium. Make it '}
 ];
 let talk=null;
+// Rivals risk their car only in a fair match, and only after losing to you for
+// cash on Cliff Road this season. Otherwise they put up cash instead.
+const fairMatch=.9;
+const roadCashWin=i=>state.season.events.some(e=>e.rival===i&&e.track===1&&e.wager===1&&e.result==='Win'&&!e.jumped);
+function carBetRefusal(car,you){
+ if(!track)return 'Keys change hands on Cliff Road. Down here it’s cash.';
+ if(!roadCashWin(rival))return 'Beat me for cash up here first. Then we can talk about keys.';
+ // The rating counts weight, grip and gearbox. Say so when it disagrees with the horsepower on screen.
+ const ratio=carRating(you)/carRating(car),power=stats(you).hp-stats(car).hp;
+ if(ratio<fairMatch)return power>0?'You’ve got the power, but mine is the quicker car. Bring one that can run with it.':'My keys against that? Bring a car that can run with mine.';
+ if(ratio>1/fairMatch)return power<0?'I’ve got more power, but yours is the quicker car up here. I’m keeping my keys.':'Your car is quicker than mine. I’m keeping my keys.';
+ return ''
+}
 // Scale each cash offer once, after the original $5 rounding.
 const cashBet=x=>Math.max(10,Math.round(Math.round(x/5)*7/10)*5);
 function bettingLine(){
@@ -46,10 +59,8 @@ function bettingLine(){
  const min=cashBet(baseOffer*style.min);
  const max=cashBet(baseOffer*(1+style.extra+.15*roll(8)));
  const chance=clamp(style.pinks+(track?.16:0)+.17*(1-advantage)-.15*beaten,.12,.95);
- let refusal='';
- if(!track)refusal='Cash only on Pier Strip.';
- else if(resale(you)<.27*resale(car))refusal='Your car is worth too little for me to risk mine.';
- else if(roll(13)>chance)refusal=beaten?'You already beat me. I’m keeping my keys this time.':'I need this car to get home tonight.';
+ let refusal=carBetRefusal(car,you);
+ if(!refusal&&roll(13)>chance)refusal='Not tonight. I need this car to get home.';
  if(titleRace()&&roadFinal()&&track===1)refusal='';
  return {name,car,style,baseOffer,open,min,max,refusal,strict:roll(21)<.46}
 }
@@ -137,7 +148,6 @@ function pickRival(i){
 function pickTrack(i){
  if(titleRace()&&wager&&i!==(roadFinal()?1:0))return;
  track=i;
- if(!track&&wager===2)wager=1;
  meet()
 }
 function pickBet(i){
@@ -146,6 +156,5 @@ function pickBet(i){
    if(i!==required+1)return;
    track=required
  }
- if(!track&&i===2)return;
  wager=i;meet()
 }

@@ -44,7 +44,7 @@ function tradeItem(kind,id,mood=Math.random()){
    if(!part||!spareValue(part))return;
    base=spareValue(part)
  }else if(kind==='shop'){
-   if(id<=0||!itemSpec(owner.id,group,id)||id===owner.p[group]||shopBlocked(group,id))return;
+   if(id<=0||!itemSpec(owner.id,group,id)||group===0&&!engineSold(owner.id,id)||id===owner.p[group]||shopBlocked(group,id))return;
    part=shopPart(owner,group,id);base=catalogPrice(part);
    credit=owner.p[group]?spareValue(mounted(owner,group)):0
  }else return;

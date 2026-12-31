@@ -2,7 +2,7 @@
 
 // Keep the old quarter mile record at index 0. The longer strip gets a separate best.
 const recordSlot=track=>track?2:3;
-const stock=()=>({cash:450,season:{year:1973,events:[]},cars:[car(0)],active:0,wins:0,races:0,badges:0,best:[0,0,0,0],sound:true,musicLevel:35,engineLevel:100,assist:false,claimed:0,career:newCareer()});
+const stock=()=>({cash:450,season:{year:1973,events:[]},cars:[firstCar()],active:0,wins:0,races:0,badges:0,best:[0,0,0,0],sound:true,musicLevel:35,engineLevel:100,assist:false,claimed:0,career:newCareer()});
 
 const key='sunsetRun.save.1';
 let state=stock(),saved=true;

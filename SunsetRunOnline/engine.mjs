@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 const FILES = ['data/cars', 'data/parts', 'data/engines', 'data/rivals', 'physics/stats', 'physics/exact', 'physics/courses',
   'physics/drivetrain', 'physics/damage', 'physics/ai', 'physics/simulation', 'race/police', 'race/replay',
   'career/lot', 'market/classifieds', 'market/spares'];
-const NAMES = ['replayRace', 'stats', 'missingParts', 'mounted', 'models', 'rivals', 'rivalPool', 'enginePaths', 'transmissions', 'courseVersion', 'resale', 'spareValue', 'car', 'RAY'];
+const NAMES = ['replayRace', 'stats', 'missingParts', 'mounted', 'models', 'rivals', 'rivalPool', 'enginePaths', 'transmissions', 'courseVersion', 'resale', 'spareValue', 'car', 'firstCar', 'RAY'];
 // Only these decide how a race goes. Prices and ads may change freely.
 const RACE = FILES.slice(0, 13);
 
