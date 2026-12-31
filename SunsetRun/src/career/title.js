@@ -83,7 +83,8 @@ function showCrown(){
  const banner='<div class="laurel44"><div class="county44"><i></i>Pacific County &nbsp; / &nbsp; '+state.season.year+'<i></i></div><h1>County <em>Champion</em></h1><p>You beat Ray on Cliff Road. The Stingray is yours.</p></div>';
  const plate='<div class="prizes44"><div><small>Cliff Road</small>'+award.time.toFixed(2)+' s</div><div><small>Pink slip</small>'+label(car)+'</div><div><small>Title bonus</small>+'+money(titleBonus)+'</div></div>';
  const buttons='<div class="actions44">'+btn('Replay','showCrown()')+btn('Garage','dismissCrown(false)')+btn('Drive Stingray','dismissCrown(true)',true)+'</div>';
- venue.innerHTML='<div class="spot44"></div>'+banner+paintGarage(true,car)+'<div class="award44">'+plate+buttons+'</div>'
+ venue.innerHTML='<div class="spot44"></div>'+banner+paintGarage(true,car)+'<div class="award44">'+plate+buttons+'</div>';
+ rollWheels(venue,car)
 }
 function dismissCrown(drive){
  const award=state.season.crown;
