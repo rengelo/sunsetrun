@@ -26,7 +26,7 @@ function tradeItem(kind,id,mood=Math.random()){
  if(kind==='buyCar'||kind==='sellCar'){
    carItem=(sale?state.cars:stockList())[id];
    if(!carItem)return;
-   if(!sale&&!forSale(carItem))return;
+   if(!sale&&carItem.declined)return;
    base=sale?resale(carItem):asking(carItem)
  }else if(!owner)return;
  else if(kind==='buyPart'){
@@ -140,7 +140,7 @@ function showTrade(){
    t.kind==='sellCar'?'Sale includes all fitted parts.':'';
  if(t.kind==='sellFitted')note='Selling from '+label(t.owner)+'. We’ll fit '+partTitle(t.replacement)+' ('+t.replacement.q+'% life) '+(t.fee?'for '+money(t.fee):'from your shelf at no charge')+'.';
  if(t.kind==='sellPart')note='Selling one spare from your shelf. Your fitted parts stay on the car.';
- if(!current()&&t.kind==='buyCar'&&stockList().filter(v=>forSale(v)&&asking(v)<=state.cash).length===1&&t.base<=state.cash)note='Last affordable car. If this seller walks away, your career ends.';
+ if(!current()&&t.kind==='buyCar'&&stockList().filter(v=>!v.declined&&asking(v)<=state.cash).length===1&&t.base<=state.cash)note='Last affordable car. If this seller walks away, your career ends.';
  if(last)note='Last car. Cheapest listing · '+cheapestLabel()+'. '+(balance<minPrice()?'Selling at this price ends your career.':'You must buy another car before racing.');
  let controls='';
  if(!t.closed){

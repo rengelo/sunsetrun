@@ -2,8 +2,6 @@
 function check440(ok,message){if(!ok)throw Error('SR058: '+message)}
 function career440(seed){
  state=stock();state.sound=false;
- // Prices only: earlier seasons already proved this driver (see economy.js).
- for(const c of [0,1])for(let n=0;n<3;n++)state.career.past.push({o:'W',r:0,t:0,w:1,s:20,c,hp:212});
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 }
 career440(1);
