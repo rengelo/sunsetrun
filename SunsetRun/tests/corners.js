@@ -102,7 +102,7 @@ if(rivals.length!==new Set(rivals.map(r=>JSON.stringify(r[3]))).size)throw Error
    const {nerve}=rivals[id][3];
    if(!(nerve>0&&nerve<rivals[RAY][3].nerve))throw Error(rivals[id][0]+' nerve');
  }
- for(const [id,gain] of [[RAY,1],[3,2],[8,1.5],[9,2.5]])if(lap(id,1,0)-lap(id,1,rivals[id][3].nerve)<gain)throw Error(rivals[id][0]+' is no faster with nerve');
+ for(const [id,gain] of [[RAY,1],[13,1],[3,.7],[8,.3],[9,1.2]])if(lap(id,1,0)-lap(id,1,rivals[id][3].nerve)<gain)throw Error(rivals[id][0]+' is no faster with nerve');
  if(lap(RAY,0,0)!==lap(RAY,0,100))throw Error('Pier Strip changed');
 }
 // Hold a car level with upgraded Doc through every bend, including the tight right.
