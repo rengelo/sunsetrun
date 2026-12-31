@@ -10,6 +10,7 @@
 .story~.grid .stat{padding:8px 0}
 .story~.grid .stat span{white-space:nowrap}
 .story~.grid .stat b{text-align:right}
+.story .signed{margin-top:4px;font:26px/1.1 var(--title);letter-spacing:.04em;color:var(--gold);transform:skewX(-10deg);transform-origin:0 100%}
 .thanks{margin-top:14px;color:#ffd184}
 @media(max-aspect-ratio:1/1){#aboutLink{top:calc(4.4% + 30px)}}
 @media(max-width:600px){.tribute b{position:static;display:block;margin-top:6px}}
