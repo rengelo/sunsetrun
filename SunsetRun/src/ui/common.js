@@ -12,6 +12,7 @@ on:'M3 9h4l5-5v16l-5-5H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
 off:'M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5',
 opts:'M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M10 2h4l.7 2.4 2 .9 2.4-1 2.2 3.4-1.6 2 .1 3.5 1.7 2-2.2 3.5-2.5-.8-2 1.1-.8 3h-4l-.8-3-2-1.1-2.5.8-2.2-3.5 1.7-2 .1-3.5-1.6-2 2.2-3.4 2.4 1 2-.9Z',
 help:'M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
+about:'M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0M12 11v6m0-10h.1',
 close:'M5 5l14 14m0-14L5 19',pause:'M8 5v14m8 0V5',check:'M4 12l5 5L20 6'
 };
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[n]+'"/></svg>';

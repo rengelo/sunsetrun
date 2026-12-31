@@ -39,7 +39,7 @@ function game(chunks) {
 
 for (const [mode,chunks] of Object.entries(pages)) {
   console.log('Testing ' + mode);
-  for (const name of ['engines','classifieds','police','music','rivals','top-tier','title','corners','lighting','landmarks','workshop','betting','starts','finish','cash','summary','economy','vandal440','gameplay','replay','log']) {
+  for (const name of ['engines','classifieds','police','music','rivals','top-tier','title','corners','lighting','landmarks','workshop','betting','starts','finish','cash','summary','economy','vandal440','gameplay','replay','log','about']) {
     const file = 'tests/' + name + '.js';
     runInContext(read(file),game(chunks),{filename:file});
   }
