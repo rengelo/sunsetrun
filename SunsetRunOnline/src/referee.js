@@ -32,23 +32,32 @@ function fairRival(entry, c, log) {
   return c.p.every((l, g) => g === 3 ? GEARBOX.indexOf(l) >= GEARBOX.indexOf(base.p[g]) : l >= base.p[g]) && c.mount.every(m => !m || m.q === 100);
 }
 
+// The most a car can bring, whole or in parts. A model that resells below its
+// list price still gives full price for its parts.
+const book = c => game.resale(c, true) / (game.models[c.id].resale ?? 1);
+// A win without a recorded car, such as an unranked one, counts as the best
+// car this rival could have brought.
+const bestPrize = r => Math.max(...[game.rivals[r][1].id, ...game.rivalPool(r)].map(id => book(game.car(id, 0, [2, 2, 2, 2, 2, 2]))));
+
 // Trading never adds value in this game, so a garage cannot be worth more than
-// the start plus the winnings. A won car counts at a generous flat value.
-export function surplus(save, log) {
-  const worth = (Array.isArray(save.cars) ? save.cars : []).reduce((sum, c) => sum + game.resale(c, true), 0) +
-    (Array.isArray(save.spares) ? save.spares : []).reduce((sum, p) => sum + game.spareValue(p, true), 0) + Number(save.cash);
+// the start plus the winnings. "won" holds the value of each car won in a bet.
+// A raced car that is missing from the garage counts on top.
+export function surplus(save, log, won = {}, you) {
+  const cars = Array.isArray(save.cars) ? save.cars : [], raced = JSON.stringify(you);
+  const worth = (cars.some(c => JSON.stringify(readCar(c)) === raced) ? cars : [...cars, you]).reduce((sum, c) => sum + game.resale(c, true), 0) +
+    (Array.isArray(save.spares) ? save.spares : []).reduce((sum, p) => sum + game.spareValue(p, true), 0) + Math.max(0, Number(save.cash));
   let earned = 450 + game.resale(game.firstCar(), true);
-  for (const e of log) if (e.o === 'W') earned += e.w === 1 ? e.s : e.w === 2 ? 6000 + (e.r === game.RAY ? 2000 : 0) : 0;
+  log.forEach((e, i) => { if (e.o === 'W') earned += e.w === 1 ? e.s : e.w === 2 ? (won[i] ?? bestPrize(e.r)) + (e.r === game.RAY ? 2000 : 0) : 0; });
   return Number.isFinite(worth) ? Math.max(0, Math.round(worth - earned * 1.1 - 300)) : 1e6;
 }
 
-export function inspect({ entry, setup, log, save }) {
+export function inspect({ entry, setup, log, save, won }) {
   const you = readCar(setup?.you), rival = readCar(setup?.car);
   if (!you || !rival || you.id !== entry.c || game.stats(you).hp !== entry.hp) return { error: 'This car does not match the game.' };
   if (!fairRival(entry, rival, log)) return { error: 'This rival does not match the game.' };
   let extra = 1e6;
-  try { extra = surplus(JSON.parse(save), log); } catch { /* an unreadable garage is flagged */ }
-  return { setup: { you, car: rival, assist: !!setup.assist }, surplus: extra };
+  try { extra = surplus(JSON.parse(save), log, won, you); } catch { /* an unreadable garage is flagged */ }
+  return { setup: { you, car: rival, assist: !!setup.assist }, surplus: extra, prize: Math.round(book(rival)) };
 }
 
 export function readTape(tape) {

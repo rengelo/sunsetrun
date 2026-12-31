@@ -2,7 +2,7 @@
 // the machine. Then open the game with node dev.mjs and add
 // ?service=http://127.0.0.1:8787 to its address.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { build } from 'esbuild';
 import { Miniflare } from 'miniflare';
@@ -40,7 +40,8 @@ export async function local({ port = 8787, itchPort = 8788, game = 'http://127.0
     d1Databases: ['DB'], d1Persist: persist, durableObjects: { REFEREE: { className: 'Referee', useSQLite: true } },
     bindings: { ITCH_CLIENT_ID: 'local', ITCH_SITE: itch, ITCH_API: itch, GAME_ORIGINS: game } });
   const db = await mf.getD1Database('DB');
-  const schema = readFileSync(new URL('../migrations/0001_start.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '');
+  const folder = new URL('../migrations/', import.meta.url);
+  const schema = readdirSync(folder).sort().map(f => readFileSync(new URL(f, folder), 'utf8')).join('\n').replace(/--.*$/gm, '');
   if (!await db.prepare("SELECT 1 FROM sqlite_master WHERE name='players'").first()) for (const sql of schema.split(';').filter(s => s.trim())) await db.prepare(sql).run();
   await mf.ready;
   return { db, stop: async () => { fake.close(); await mf.dispose(); } };

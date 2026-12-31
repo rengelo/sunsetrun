@@ -9,6 +9,7 @@ The leaderboard service for Sunset Run. It runs on the free plans of Cloudflare 
 * `src/careers.js` stores one career per player, hands out race seeds and records confirmed races.
 * `src/referee.js` checks a save, then drives the race again from the player's recorded controls.
 * `src/boards.js` serves the leaderboards, driver cards and moderator tools.
+* `src/reviews.js` holds the scores of a career whose garage is worth more than its winnings explain, until a moderator approves them in the game under Leaderboards, Scores to review.
 * `src/engine.js` is a copy of the game's race code, made by `engine.mjs`. Do not edit it.
 * `migrations/` holds the database tables.
 
@@ -18,6 +19,11 @@ The leaderboard service for Sunset Run. It runs on the free plans of Cloudflare 
 2. `npm run engine` copies the race code after a change in the game. It refuses if the race changed and `courseVersion` did not.
 3. `npm test` runs every check against a local copy of the service.
 4. `node test/local.mjs` runs the service on this computer with a stand-in for itch.io. Run `node dev.mjs` in `../SunsetRun` and open http://127.0.0.1:8050/?service=http://127.0.0.1:8787
+
+## Updating the live service
+
+1. `npx wrangler d1 migrations apply DB --remote`, always before the next step. New code needs the new columns, the old code ignores them.
+2. `npx wrangler deploy`, together with the matching game build.
 
 ## Going live, once
 

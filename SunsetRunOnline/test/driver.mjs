@@ -3,7 +3,7 @@
 import { build } from '../engine.mjs';
 
 const source = build().replace(/\nexport const print/, '\nconst print').replace(/\nexport \{.*\};\n$/, '\n');
-export const game = new Function(source + `;return {prepareRace,advance,failed,applyShift,tapeInput,tapeShift,closeTape,step64,curvature,pace,clamp,car,rivals,stats,rivalPool,resale};`)();
+export const game = new Function(source + `;return {prepareRace,advance,failed,applyShift,tapeInput,tapeShift,closeTape,step64,curvature,pace,clamp,car,rivals,stats,rivalPool,resale,firstCar};`)();
 
 export function drive({ seed, course, you, car, stake = 0, r: rivalID, assist = false }) {
   const g = game, r = g.prepareRace({ seed, course, you: structuredClone(you), entry: [g.rivals[rivalID][0], structuredClone(car), stake, g.rivals[rivalID][3]], assist });

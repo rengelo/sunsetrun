@@ -2,6 +2,7 @@
 import * as auth from './auth.js';
 import * as boards from './boards.js';
 import * as careers from './careers.js';
+import * as reviews from './reviews.js';
 import { HttpError, json, page } from './http.js';
 export { Referee } from './referee.js';
 
@@ -37,6 +38,8 @@ async function route(request, env, url) {
     case 'POST /career/take': return careers.take(env, await player());
     case 'PUT /career': return careers.put(request, env, await player());
     case 'GET /careers': return careers.listAside(env, await player());
+    case 'GET /admin/reviews': return reviews.list(env, await player());
+    case 'POST /admin/review': return reviews.decide(request, env, await player());
     case 'POST /admin/hide': return boards.hide(request, env, await player());
   }
   const [, kind, id] = /^GET \/(boards|players|careers)\/([\w-]{1,40})$/.exec(at) || [];
