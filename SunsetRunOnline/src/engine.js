@@ -76,28 +76,31 @@ const shopPart=(c,g,l)=>g===0?enginePart(c.id,l):{g,l,q:100,make:l||g>=4?-1:mode
 // data/rivals.js
 
 // Ratings are out of 100. They stay with the driver through upgrades and car wagers.
-function driverSkills(reaction,cornering,braking,racecraft,consistency){
- return {reaction,cornering,braking,racecraft,consistency}
+// Nerve is for the top tier: how close to the limit they drive, and how hard they
+// attack and defend. One brawler goes further than anyone: Dee Knox.
+// Drivers with none race exactly as the early rivals always have.
+function driverSkills(reaction,cornering,braking,racecraft,consistency,nerve=0,brawler=false){
+ return {reaction,cornering,braking,racecraft,consistency,nerve,...brawler&&{brawler}}
 }
 const rivals=[
  ['Jo Vega',car(1,3,[0,1,0,0,0,0]),100,driverSkills(62,62,60,58,66)],
  ['Cal Rivers',car(0,2,[0,1,1,0,0,0]),180,driverSkills(82,79,80,83,82)],
- ['Kit Lane',car(2,4,[0,1,1,1,1,1]),280,driverSkills(85,94,88,84,86)],
- ['Doc Quinn',car(3,1,[0,1,1,1,1,1]),420,driverSkills(89,84,91,93,91)],
- ['Ray Silva',car(5,BLACK,[1,1,2,1,2,2]),650,driverSkills(98,98,98,98,98)],
+ ['Kit Lane',car(2,4,[0,1,1,1,1,1]),280,driverSkills(85,94,88,84,86,64)],
+ ['Doc Quinn',car(3,1,[0,1,1,1,1,1]),420,driverSkills(89,84,91,93,91,68)],
+ ['Ray Silva',car(5,BLACK,[1,1,2,1,2,2]),650,driverSkills(98,98,98,98,98,100)],
  ['Eddie Pike',car(7,2,[2,2,2,2,2,2]),100,driverSkills(65,60,58,63,56)],
  ['June Park',car(0,5,[0,1,0,1,0,0]),155,driverSkills(73,74,71,70,76)],
  ['Lou Cruz',car(4,0,[0,1,0,0,1,0]),215,driverSkills(80,77,76,80,69)],
- ['Pearl West',car(6,0,[0,1,2,1,1,1]),440,driverSkills(90,89,82,87,85)],
- ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,driverSkills(96,74,76,75,92)],
- ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78)],
- ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73)],
- ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,driverSkills(94,95,96,94,95)],
- ['Dee Knox',car(3,2,[1,0,1,1,1,2]),490,driverSkills(91,87,94,96,89)],
- ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84)],
+ ['Pearl West',car(6,0,[0,1,2,1,1,1]),440,driverSkills(90,89,82,87,85,64)],
+ ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,driverSkills(96,74,76,75,92,60)],
+ ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78,60)],
+ ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73,60)],
+ ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,driverSkills(94,95,96,94,95,69)],
+ ['Dee Knox',car(3,2,[1,0,1,1,2,2]),490,driverSkills(91,95,97,97,92,99,true)],
+ ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84,64)],
  ['Toby Nash',car(7,3),75,driverSkills(55,55,55,55,55)],
  ['Nell Brooks',car(7,0,[1,1,0,0,0,0],94),115,driverSkills(56,55,56,55,67)],
- ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,driverSkills(87,82,78,79,72)]
+ ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,driverSkills(87,82,78,79,72,53)]
 ];
 // Append new IDs only. The display order can change independently of saved races.
 const RAY=4,TOBY=15,NELL=16,VIC=17;
@@ -236,7 +239,7 @@ const square=x=>x*x;
 const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
 // Raise a course's number when it changes, and both when car physics or rival
 // driving change. Its leaderboard then starts again and old times stay apart.
-const courseVersion=[1,1];
+const courseVersion=[1,2];
 
 // Start, end and signed inverse radius in metres. Negative turns left.
 const bends=[
@@ -551,13 +554,18 @@ function rivalForm(skills,random=Math.random){
 
 // Lane offsets are measured from the road centre. Positive is right.
 // Read the next bend before turn in, then unwind towards the next straight.
-function racingLine(d,road,cornering){
+function racingLine(d,road,cornering,nerve=0){
  if(!road)return Math.sign(d.x||-1)*2.3;
  const preview=d.s+d.v*.65;
  const apex=clamp(curvature(preview)*112,-1,1);
  const entry=clamp(curvature(preview+45)*112,-1,1);
  const line=1.65*apex-1.08*(1-Math.abs(apex))*entry;
- return line*(.7+.3*(cornering-55)/43)
+ const usual=line*(.7+.3*(cornering-55)/43);
+ if(!nerve)return usual;
+ // The top tier uses the full road: out wide before the bend, then in to the apex.
+ const ahead=d.s+d.v*.95;
+ const turn=clamp(curvature(ahead)*112,-1,1),setup=clamp(curvature(ahead+46)*112,-1,1);
+ return lerp(usual,clamp(3.3*turn-3.3*(1-Math.abs(turn))*setup,-4.2,4.2),nerve/100)
 }
 function passingSide(d,x,inside,skill){
  let best=-Infinity,choice=0;
@@ -575,11 +583,18 @@ function tactics(d,r,dt,skills){
  const a=r.you,road=r.track;
  const plan=d.plan??={mode:'line',side:0,aim:d.x,hold:0,used:false};
  const level=(skills.racecraft-55)/43;
- const press=skills.racecraft>=70;
- const line=racingLine(d,road,skills.cornering);
+ const press=skills.racecraft>=70,nerve=road?(skills.nerve||0)/100:0;
+ // A brawler leaves less room, attacks from further back and never stops defending.
+ const brawl=road&&skills.brawler?1:0;
+ const line=racingLine(d,road,skills.cornering,skills.nerve);
  const inside=road?clamp(curvature(d.s+d.v*1.35+6)*112,-1,1):0;
  let aim=line,limit=100,avoid=0;
  plan.hold=Math.max(0,plan.hold-dt);
+ // Nerve buys another defensive move once the last one is over. Each move still picks one line.
+ if(nerve&&plan.used&&plan.mode==='line'){
+   plan.rest=(plan.rest||0)+dt;
+   if(plan.rest>(brawl?.25:3-2.2*nerve))plan.used=false
+ }else plan.rest=0;
  if(a&&!a.failure){
    const gap=a.s-d.s,lead=-gap,closing=d.v-a.v;
    const x=clamp(a.x+clamp(a.vy*.48,-1.25,1.25),-5.3,5.3);
@@ -597,10 +612,10 @@ function tactics(d,r,dt,skills){
    }
    if(plan.mode==='clear'&&!plan.hold)plan.mode='line';
    if(plan.mode==='defend'&&(lead>(press?39:34)||gap>0||(!plan.hold&&lead>8)))plan.mode='line';
-   const range=press?clamp(16+level*6+Math.max(0,closing)*2.85,18,65):clamp(11+level*5+Math.max(0,closing)*2.4,13,62);
+   const range=press?clamp(16+level*6+nerve*10+brawl*10+Math.max(0,closing)*2.85,18,65):clamp(11+level*5+Math.max(0,closing)*2.4,13,62);
    const abort=press?range+6:Math.max(26,closing*3+12);
    if(plan.mode==='pass'&&(lead>5.4||gap>abort||(gap>(press?16:12)&&closing<-2)))plan.mode='line';
-   if(gap>4.25&&gap<range&&plan.mode!=='pass'&&plan.mode!=='alongside'&&(closing>-.8||gap<(press?14:10))){
+   if(gap>4.25&&gap<range&&(!nerve||gap<14||Math.abs(inside)<.2)&&plan.mode!=='pass'&&plan.mode!=='alongside'&&(closing>-.8-nerve||gap<(press?14+6*nerve:10))){
      plan.mode='pass';plan.side=passingSide(d,x,inside,level);
      plan.hold=press ? .52 : .82;
    }
@@ -619,15 +634,22 @@ function tactics(d,r,dt,skills){
      const room=press&&road?3.4+.68*Math.max(0,-plan.side*inside):3.4;
      const lane=clamp(x+plan.side*room,-3.5,3.5);
      aim=plan.side*(d.x-x)>room?clamp(d.x,-3.5,3.5):lane;
+     // Nobody goes around the outside of a leader in mid bend. Stay on the racing line
+     // right behind them, then pull out as the road straightens.
+     const bend=road&&nerve?clamp(curvature(d.s+d.v*.45)*112,-1,1):0;
+     if(gap>13&&Math.abs(bend)>.25||-plan.side*bend>.3&&gap>4.25&&plan.side*(d.x-x)<2.1)aim=line;
    }
    if(plan.mode==='clear')aim=plan.aim;
    // One defensive move per challenge. No swerving in reaction to a feint
    // and no crossing in front of a car that has already drawn level.
    const eta=(lead-4.25)/Math.max(.1,-closing);
    const cover=Math.abs(inside)>.42?Math.sign(inside)*2.5:x;
-   const threat=press?lead<25+10*level&&(closing<-.22||lead<14&&closing<.25&&Math.abs(a.vy)>.6):lead<18+11*level&&closing<-.45;
-   const viable=press?Math.abs(cover-d.x)>.75&&eta>1.25:eta>1.35;
-   if(plan.mode==='line'&&!plan.used&&!d.cooldown&&lead>7&&threat&&viable&&d.v>9){
+   const threat=press?lead<25+10*level&&(closing<-.22+.2*nerve||lead<14+6*nerve&&closing<.25+nerve&&Math.abs(a.vy)>.6-.3*nerve):lead<18+11*level&&closing<-.45;
+   // Through a bend the racing line is the best defence unless the challenger is close.
+   const settled=nerve&&road&&lead>9&&Math.abs(curvature(d.s))*112>.3;
+   if(settled&&plan.mode==='defend')plan.mode='line';
+   const viable=press?Math.abs(cover-d.x)>.75&&eta>1.25-.3*nerve:eta>1.35;
+   if(plan.mode==='line'&&!settled&&!plan.used&&(!nerve||lead<22+6*brawl)&&!d.cooldown&&lead>7-1.4*nerve&&threat&&viable&&d.v>9){
      const reach=press?Math.min(5.3,(eta-.58)*(2.65+.95*level)):Math.min(5.3,(eta-.64)*(2.1+.85*level));
      plan.block=clamp(d.x+clamp(cover-d.x,-reach,reach),-2.95,2.95);
      plan.mode='defend';plan.hold=(press?3.2:2.7)+level*1.5;plan.used=true;
@@ -642,7 +664,7 @@ function tactics(d,r,dt,skills){
    if(plan.mode==='alongside'){
      // Following a sideswipe, reclaim the lane without targeting the other car.
      aim=plan.side*2.35;
-     const room=d.retaliate>0?2.45:3.04+Math.max(0,inside*plan.side)*.65;
+     const room=d.retaliate>0?2.45:3.04-.3*nerve-.3*brawl+Math.max(0,inside*plan.side)*.65;
      if(plan.side*(aim-x)<room)aim=clamp(x+plan.side*room,-3.8,3.8);
      // Reserve space for the other car's projected path as grip changes.
      const margin=plan.side*(d.x-a.x+.6*(d.vy-a.vy));
@@ -660,7 +682,7 @@ function tactics(d,r,dt,skills){
        const opening=press&&plan.mode==='pass'&&plan.side*(d.vy-a.vy)>.6&&plan.side*(d.x-a.x)>1.3;
        const space=Math.max(0,gap-(opening?5.25:5.8));
        const safe=Math.sqrt(2*Math.min(7,d.spec.stop*.78)*space);
-       limit=Math.max(0,a.v+Math.min(safe,space*(opening?1.02:.72))-Math.max(0,5.8-gap)*1.6);
+       limit=Math.max(0,a.v+Math.min(safe,space*(opening?1.02:.72+.3*nerve))-Math.max(0,5.8-gap)*1.6);
      }
    }
  }
@@ -677,11 +699,18 @@ function cornerPace(d,skills,form,attacking){
  }
  // Better braking lets a driver carry speed deeper into the approach.
  // A late brake risks running wide. An early one costs time before the apex.
- const braking=.46+.16*(skills.braking-55)/43+(attacking?.02:0)+.105*error;
+ const nerve=(skills.nerve||0)/100;
+ const braking=lerp(.46+.16*(skills.braking-55)/43+(attacking?.02:0),.6,nerve)+.105*error;
+ // Most drivers back off in traffic. Nerve keeps the pace up beside another car.
  const cornerSpeed=attacking?1.08:1.15;
  const reserve=d.plan.mode==='pass'?.965:attacking?.935:1;
  // pace takes lateral acceleration, which scales with the square of corner speed.
- const lateral=(.596+.0071*(skills.cornering-55))*reserve*square(cornerSpeed);
+ const usual=(.596+.0071*(skills.cornering-55))*reserve*square(cornerSpeed);
+ // Around the outside there is less road to use, so the same bend has to be taken slower.
+ const around=attacking?clamp(-Math.sign(curvature(d.s+d.v*.5))*d.plan.aim/3,0,1):0;
+ const now=curvature(d.s)*112;
+ const stuck=nerve?clamp(-Math.sign(now)*d.x/3,0,1)*clamp(Math.abs(now),0,1):0;
+ const lateral=lerp(usual,(d.plan.mode==='alongside'?1.12:attacking?1.24:1.3)-.0025*(98-skills.cornering)-.25*Math.max(around,stuck),nerve);
  return pace(d,lateral*(1-.09*Math.abs(error)),braking)
 }
 function ai(d,r,dt){
@@ -693,23 +722,31 @@ function ai(d,r,dt){
    return
  }
  if(d.launch===undefined)d.launch=d.rpm>=2800&&d.rpm<=4100;
- const road=r.track;
+ const road=r.track,nerve=(skills.nerve||0)/100,hands=road&&nerve?1:0;
  const {aim,limit,avoid}=tactics(d,r,dt,skills);
  const attacking=d.plan.mode==='pass'||d.plan.mode==='defend'||d.plan.mode==='alongside';
  const paceLimit=road?cornerPace(d,skills,form,attacking):100;
- const speed=Math.min(limit,paceLimit);
+ // Close to the limit a powerful car can run wide. Ease off before it reaches the edge.
+ const outside=-Math.sign(curvature(d.s+d.v*.2));
+ const wide=road&&nerve?clamp((outside*(d.x+d.vy*.5)-4.1)*.9,0,1):0;
+ // The same on the inside, where turning in too sharply would clip the verge.
+ const tight=hands?clamp(-outside*(d.x+d.vy*.35)-3.7,0,1.5):0;
+ const loose=hands?clamp((Math.abs(d.angle)-.19)*3.8,0,.8):0;
+ // On full lock and still drifting out, only less speed will bring it back.
+ const drift=hands&&Math.abs(d.steer)>.95?clamp((outside*(d.x+d.vy*.85)-3.6)*.6,0,1):0;
+ const speed=Math.min(limit,paceLimit*(1-Math.max(attacking?.16*wide:0,.14*drift)));
  // Shorter steering preview in traffic keeps the car in its lane on corner entry.
  const alongside=d.plan.mode==='alongside';
- const preview=alongside ? .18 : attacking ? .20 : .36;
+ const preview=alongside ? .18 : attacking ? .20 : lerp(.36,.54,hands);
  const need=road?curvature(d.s+d.v*preview)*square(d.v):0;
  // Correct drift sooner when another car occupies the other lane.
- const correction=alongside?(aim-d.x)*2.7-d.vy*2.35:(aim-d.x)*2.12-d.vy*2.02;
- const steering=((attacking?.84:.75)*need+correction)/(d.spec.grip*9.81);
+ const correction=alongside?(aim-d.x)*2.7-d.vy*2.35:(aim-d.x)*lerp(2.12,2.2,hands)-d.vy*lerp(2.02,1.7,hands)+outside*tight*6;
+ const steering=((attacking?.84:lerp(.75,.91,hands))*need+correction)/(d.spec.grip*9.81);
  // Keep enough front grip to hold a side by side line under power.
  const bend=clamp(Math.abs(need)/(9.81*d.spec.grip),0,1);
  const runningWide=clamp((aim-d.x-d.vy*.5)*Math.sign(need)*.58,0,1);
- const throttle=1-Math.max(clamp((bend-.43)*2.8,0,1)*runningWide*.96,Math.abs(avoid)*bend);
- const wheel=road?clamp(steering*.91+avoid*.18-d.angle*1.5-d.yaw*.18,-1,1):clamp((aim-d.x)*.51-d.vy*.22,-1,1);
+ const throttle=1-Math.max(clamp((bend-.43)*2.8,0,1)*runningWide*.96,Math.abs(avoid)*bend,wide,loose);
+ const wheel=road?clamp(steering*.91+avoid*.18-d.angle*lerp(1.5,3,hands)-d.yaw*lerp(.18,.33,hands),-1,1):clamp((aim-d.x)*.51-d.vy*.22,-1,1);
  drive(d,dt,clamp((speed-d.v)*.85,0,throttle),clamp((d.v-speed)*1.5,0,limit<paceLimit?1:.79),wheel,true,road,false,0,true);
 }
 
@@ -1295,5 +1332,5 @@ function removeUpgrade(){
  save();home();workshop()
 }
 
-export const print='6ad5550f59149328';
+export const print='438280175d26b232';
 export {replayRace,stats,missingParts,mounted,models,rivals,rivalPool,enginePaths,transmissions,courseVersion,resale,spareValue,car,firstCar,RAY};

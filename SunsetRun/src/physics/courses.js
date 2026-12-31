@@ -3,7 +3,7 @@
 const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
 // Raise a course's number when it changes, and both when car physics or rival
 // driving change. Its leaderboard then starts again and old times stay apart.
-const courseVersion=[1,1];
+const courseVersion=[1,2];
 
 // Start, end and signed inverse radius in metres. Negative turns left.
 const bends=[
