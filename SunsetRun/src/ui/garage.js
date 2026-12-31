@@ -44,14 +44,7 @@ function paintGarage(roll=false,prize=null){
  }
  const body=models[c.id].body,old=body===1,special=body>=2;
  const [fx,fy,rx,ry]=classics[body-2]?.rims||[old?47:52.4,old?76.7:74.8,old?85:87.3,old?76:74.7];
- const wheel=(x,y,w,h)=>{
-   const rows=special?100:200;
-   // Turn a circular crop, then project it back into the artwork's wheel ellipse.
-   // Rotating the already stretched rectangle makes its rim wobble and clips it.
-   const aspect=c.id===7?1199/476:3;
-   return '<div class="wheelMask" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;--wheel-stretch:'+h/(w*aspect)+'"><i style="background-image:var(--model,'+(c.stripped?'var(--bareCar,var(--rimSheet))':'var(--rimSheet)')+');background-size:'+10000/w+'% '+rows*100/h+'%;background-position:'+(x-w/2)*100/(100-w)+'% '+((old?100:0)+y-h/2)*100/(rows-h)+'%"></i></div>'
- };
- const rims=roll?wheel(fx,fy,special?8:old?9.5:9.6,old?33:34)+wheel(rx,ry,special?4.7:6.3,30):'';
+ const rims=roll?wheelTags(c):'';
  if(prize)return '<div class="bayVehicle arrive trophy44"><div class="shadow"></div><div class="carArt" style="'+paintStyle(c)+'">'+rims+'<i class="gloss44"></i></div><b></b><b></b><b></b></div>';
  const carBody='<div class="bayVehicle'+(roll?' arrive':'')+'"><div class="shadow"></div><div class="carArt" style="'+paintStyle(c)+'">'+rims+'</div>'+
  garagePin('motorPin','Engine bay','inspectZone(0)',body===5?29:21,38)+
@@ -62,7 +55,8 @@ function paintGarage(roll=false,prize=null){
  const bench='<div class="benchTools">'+btn('Workbench','bench(0,0)')+btn('Spares · '+spares().length,'openMarket(2)')+'</div>';
  const missing=c.p.indexOf(null);
  const actions='<div class="garageActions">'+btn('My cars',"openPage('My cars')")+btn('Classifieds',"openPage('Classifieds')")+(missing>=0?btn('Fit missing parts','bench(0,'+missing+')',true):btn('Race ›',"openPage('Race')",true))+'</div>';
- venue.innerHTML=header+bench+carBody+'<div class="bayFoot">'+actions+'</div>'
+ venue.innerHTML=header+bench+carBody+'<div class="bayFoot">'+actions+'</div>';
+ if(roll)rollWheels(venue,c)
 }
 function bench(tab,part){
  if(!current())return;

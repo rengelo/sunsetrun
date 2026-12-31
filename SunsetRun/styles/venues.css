@@ -16,16 +16,14 @@
 #venue .btn:hover,.lotFoot button:hover{background:#fff2cb;color:#141821}
 .bayVehicle{--arrival-duration:1.24s;--arrival-delay:0s;--arrival-ease:cubic-bezier(.15,.55,.3,1);position:absolute;bottom:18.8%;width:min(69vw,119vh);left:50%;transform:translateX(-50%);isolation:isolate}
 .bayVehicle .carArt{transform:scaleX(-1);filter:drop-shadow(0 10px 8px #0008)}
-.wheelMask{position:absolute;width:0;aspect-ratio:1;overflow:hidden;border-radius:50%;transform:translate(-50%,-50%) scaleY(var(--wheel-stretch));animation:hideMask var(--arrival-duration) var(--arrival-delay) steps(1,end) both;pointer-events:none}
-.wheelMask i{position:absolute;inset:0;background-image:var(--rimSheet);background-repeat:no-repeat;animation:spinIn var(--arrival-duration) var(--arrival-delay) var(--arrival-ease) both}
+@property --spin{syntax:"<number>";inherits:false;initial-value:0}
+.wheelSpin{position:absolute;pointer-events:none;animation:spinIn var(--arrival-duration) var(--arrival-delay) var(--arrival-ease) both}
 .bayVehicle .shadow{height:20%;bottom:-1%;filter:blur(.9vw);opacity:.86}
 .bayVehicle.arrive{transform-origin:100% 100%;animation:rollIn var(--arrival-duration) var(--arrival-delay) var(--arrival-ease) both}
 @keyframes rollIn{from{transform:translate(calc(-51vw - 100%),var(--driveway,-10vh)) scale(.82)}
 to{transform:translate(-50%,0) scale(1)}}
-@keyframes spinIn{from{transform:rotate(1080deg)}
-to{transform:rotate(0)}}
-@keyframes hideMask{from{opacity:1}
-100%{opacity:0}}
+@keyframes spinIn{from{--spin:1080}
+to{--spin:0}}
 .carPin{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);width:clamp(46px,9vw,160px);height:clamp(46px,8vw,130px);border-radius:50%;z-index:2}
 .carPin:not(:disabled):active{transform:translate(-50%,-50%) scale(.96)}
 .carPin i{width:clamp(14px,1.1vw,25px);aspect-ratio:1;border:3px solid #fffbe6;background:#ffa228;border-radius:50%;box-shadow:0 0 0 5px #131925bf,0 0 0 7px #fff8,0 4px 14px #000c;transition:scale .18s}
@@ -137,5 +135,4 @@ to{opacity:1}}
 .lotFoot button{padding:.4em}
 .lotPrompt{font-size:15px;bottom:3%}
 }
-@media(prefers-reduced-motion:reduce){.arrive,.arrive .carPin,.wheelMask i{animation:none!important}
-.wheelMask{display:none}}
+@media(prefers-reduced-motion:reduce){.arrive,.arrive .carPin,.wheelSpin{animation:none!important}}
