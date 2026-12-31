@@ -1,7 +1,34 @@
 "use strict";
 
-function modelFrame(f,d,yaw,art,D=13.8){
- if(d.c.id===7)return masterFrame(f,d,yaw,art,D);
+// Two repeats let a tread block scroll past the texture seam. Both renderers
+// sample the same rubber, with longitudinal grooves and angled shoulder cuts.
+let treadAtlas;
+function playerTread(f,rings,spin){
+ if(!treadAtlas){
+   const width=64,data=new Uint8ClampedArray(width*65*4);
+   for(let y=0;y<65;y++)for(let x=0;x<width;x++){
+     const edge=Math.abs(x-31.5),row=(y+edge*.55)%32;
+     const groove=edge<2||Math.abs(edge-17)<2;
+     const shade=groove?8:row<6?12:row<10?67:39;
+     const light=shade*(1-.38*(edge/32)**4),p=(y*width+x)*4;
+     data[p]=light;data[p+1]=light;data[p+2]=light+3;data[p+3]=255
+   }
+   treadAtlas={width,data}
+ }
+ // The 28 facets span 14 tread blocks. Slide the texture, keeping the
+ // contact patch and silhouette steady as the wheel turns.
+ const offset=(spin*14/Math.PI%2)*16;
+ const uv=(p,u,v)=>[p[0],p[1],p[2],u,v];
+ for(let i=0;i<28;i++){
+   const v=offset+(i%2)*16,light=.85-.31*Math.abs(Math.sin((i+.5)*Math.PI/14));
+   const a=uv(rings[i][0],0,v),b=uv(rings[i][1],62,v);
+   const c=uv(rings[i+1][1],62,v+16),d=uv(rings[i+1][0],0,v+16);
+   panelTriangle(f,a,b,c,treadAtlas,light);panelTriangle(f,c,d,a,treadAtlas,light)
+ }
+}
+
+function modelFrame(f,d,yaw,art,D=13.8,wheels=null){
+ if(d.c.id===7)return masterFrame(f,d,yaw,art,D,false,wheels);
  const body=models[d.c.id].body,old=body===1,detail=classics[body-2],back=art.front,side=art.side;
  const cos=Math.cos(yaw),sin=Math.sin(yaw),roll=d.roll*.048,pitch=d.pitch*.024;
  const eye=2.48,scale=f.scale,z0=2.23,bodyWidth=2.07;
@@ -95,6 +122,7 @@ function modelFrame(f,d,yaw,art,D=13.8){
  const U0=old?40:43,U1=old?1493:1490,L=4.62;
  const sx=z=>U0+(U1-U0)*z/L;
  const frontZ=old?3.85:3.76,rearZ=old?1.04:1.05;
+ const treads=[];
  for(const sign of [-1,1]){
    for(const zc of [frontZ,rearZ]){
      const front=zc===frontZ;
@@ -113,7 +141,7 @@ function modelFrame(f,d,yaw,art,D=13.8){
      // angle changes. Its outside edge stays inside the tread.
      const liner=(z,h)=>V(sign*.78,h,zc+z,966,old?1192:545);
      dark(liner(-.54,.29),liner(.56,.29),liner(.56,.82),liner(-.54,.82),.43);
-     const spin=(d.hand>.6&&!front)?0:d.s/radius;
+     const spin=wheels?(front?wheels.front:wheels.rear):(d.hand>.6&&!front)?0:d.s/radius;
      function rimPoint(a,rad,tx){
        return point(a,sign*half,rad,U+tx*Math.cos(a+spin),V0-tx*Math.sin(a+spin))
      }
@@ -125,16 +153,19 @@ function modelFrame(f,d,yaw,art,D=13.8){
      // Project the camera onto the steered axle to select the visible cap.
      const alongAxle=sign*(dx*((D+z0)*sin-xx)-dz*((D+z0)*cos+zc-z0));
      const outside=alongAxle>half;
+     const rings=wheels?[]:null;
      for(let j=0;j<28;j++){
        const a=j*Math.PI/14,b=(j+1)*Math.PI/14;
        const l=tirePoint(a,-1),r=tirePoint(b,-1);
-       panel(l,tirePoint(a,1),tirePoint(b,1),r,back,.69-.21*Math.sin(a),rubber);
+       if(rings)rings.push([l,tirePoint(a,1)]);
+       else panel(l,tirePoint(a,1),tirePoint(b,1),r,back,.69-.21*Math.sin(a),rubber);
        if(outside){
          panelTriangle(f,hub,rimPoint(a,radius,old?101:107),rimPoint(b,radius,old?101:107),side,.94,tireSide)
        }else if(alongAxle < -half){
          panelTriangle(f,inner,l,r,back,.35,rubber)
        }
      }
+     if(rings){rings.push(rings[0]);treads.push({front,rings})}
    }
  }
  // Use the very same edge vertices for the roof, windscreen, hood
@@ -226,5 +257,5 @@ function modelFrame(f,d,yaw,art,D=13.8){
    const p=V(x,0,z,0,0,true);
    shadows.push([p[0],p[1],scale*.304,scale*.066,.31])
  }
- return {center,lamps,shadows}
+ return {center,lamps,shadows,treads}
 }

@@ -9,6 +9,20 @@ function shadowStamp(alpha){
  }));
  return shadowStamps.get(alpha)
 }
+// Keep visual rotation out of the replay state. Distance divided by the
+// tire radius gives the angle rolled, including during the finish rollout.
+function wheelRotation(view,d){
+ if(view.driver!==d){
+   view.driver=d;
+   view.wheels={s:d.s,front:0,rear:0}
+ }
+ const wheels=view.wheels,radius=d.c.id===7?.35:.379;
+ const step=(d.s-wheels.s)/radius;
+ wheels.s=d.s;
+ wheels.front+=step;
+ if(d.hand<=.6)wheels.rear+=step;
+ return wheels
+}
 function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  const view=carViews[self?0:1];
  if(!loadPaint(d.c,view,self)){
@@ -32,12 +46,33 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
    }
  }
  const f=frameBuffer;
+ const wheels=self?wheelRotation(view,d):null;
  const straight=Math.abs(viewAngle)<.003&&Math.abs(d.lock)<.003&&Math.abs(d.roll)<.02;
  const key=straight?view.art.id+':'+Math.round(d.pitch*20)+':'+Math.round(distance*4):null;
- if(!straight||key!==f.key||direct&&!g.holds(f)){
+ const redraw=!straight||key!==f.key||direct&&!g.holds(f);
+ if(redraw){
    if(direct)f.mesh.length=0;else{f.pixels.fill(0);f.z.fill(Infinity)}
-   f.anchors=modelFrame(f,d,viewAngle,view.art,distance);
+   f.anchors=modelFrame(f,d,viewAngle,view.art,distance,wheels);
    f.key=key;
+   // Straight ahead only the tread moves. Retain the panels and their
+   // depth so the fenders still hide the upper part of each rolling tire.
+   if(wheels&&straight){
+     if(direct)f.bodyPanels=f.mesh.length;
+     else{
+       f.bodyDepth??=new Float32Array(f.z.length);
+       f.bodyDepth.set(f.z)
+     }
+   }
+ }
+ if(redraw||wheels&&wheels.front!==f.spin){
+   if(wheels){
+     if(!redraw){
+       if(direct)f.mesh.length=f.bodyPanels;
+       else f.z.set(f.bodyDepth)
+     }
+     for(const {front,rings} of f.anchors.treads)playerTread(f,rings,front?wheels.front:wheels.rear);
+     f.spin=wheels.front
+   }
    if(direct)g.model(f)
  }
  // Only cache the mesh calculation. Restage its retained pixels on every
