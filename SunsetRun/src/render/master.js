@@ -13,8 +13,8 @@ function masterPaint(c){
  return paint
 }
 const masterMeshes=[];
-function masterShell(bare){
- const vertices=[],faces=[];
+function masterShell(bare,player){
+ const vertices=[],faces=[],treads=[];
  // s is a station in the side elevation. y is measured down from the sheet top.
  function v(x,s,y,u=s,t=y,wheel=0){
   vertices.push([x,(1310-y)/240,(s-25)/255,u,t,wheel]);return vertices.length-1
@@ -115,16 +115,23 @@ function masterShell(bare){
     const liner=(s,y)=>metal(.696,axleS+s,y,204,1223);
     quad(liner(-112,1125),liner(108,1125),liner(108,1237),liner(-112,1237),.49);
     // Tires have tread, two sidewalls and a recessed polished hub.
+    const tread=[];
     let prev;
     for(let i=0;i<=28;i++){
      const a=i*Math.PI/14,c=Math.cos(a),q=Math.sin(a);
      const ring=[[.626,0],[.626,77],[.65,84],[.894,84],[.92,79],[.929,57],[.934,42],[.941,0]].map(([x,r],j)=>{
        const outer=j>=4,rad=Math.min(80,r);
-       return v(sign*x,axleS+r*1.065*c,1226+r*q,outer?axleS+rad*c:axleS-74+j,outer?clamp(1226+rad*.97*q,1147,1306):1218,1)
+       return v(sign*x,axleS+r*1.065*c,1226+r*q,outer?axleS+rad*c:axleS-74+j,outer?clamp(1226+rad*.97*q,1147,1306):1218,player&&outer?axleS:1)
      });
-     if(prev)for(let k=1;k<ring.length;k++)quad(prev[k-1],prev[k],ring[k],ring[k-1],k===3?.6+(i%2)*.18:k<3?.55:1);
+     if(player)tread.push([ring[2],ring[3]]);
+     if(prev)for(let k=1;k<ring.length;k++){
+       if(player&&k===3)continue;
+       quad(prev[k-1],prev[k],ring[k],ring[k-1],k===3?.6+(i%2)*.18:k<3?.55:1)
+     }
      prev=ring
     }
+    // The side photo measures downwards, opposite to the other car models.
+    if(player)treads.push({axle,rings:tread.reverse()})
    }
    // Separate round headlamp pods beside the grille.
    let priorPod;
@@ -157,16 +164,21 @@ function masterShell(bare){
      previous=band
    }
  }
- return {vertices,faces}
+ return {vertices,faces,treads}
 }
-function masterFrame(f,d,yaw,art,D=13.8,mirrorView=false){
- const bare=+!!d.c.stripped,mesh=masterMeshes[bare]??=masterShell(bare);
+function masterFrame(f,d,yaw,art,D=13.8,mirrorView=false,wheels=null){
+ const bare=+!!d.c.stripped,key=bare+(wheels?2:0),mesh=masterMeshes[key]??=masterShell(bare,!!wheels);
+ const rotation=wheels?[wheels.rear,wheels.front].map(a=>[Math.cos(a),Math.sin(a)]):null;
  const co=Math.cos(yaw),si=Math.sin(yaw),scale=mirrorView?mirrorUnit/2.1:f.scale;
  const eye=mirrorView?1.32:2.48,origin=mirrorView?mirrorOrigin:f.w/2,floor=mirrorView?mirrorFloor:f.floor;
  function project(x,h,z,u,t,axle){
    const along=mirrorView?4.5-z:z-2.23;
    const depth=D+(mirrorView?0:2.23)+along*co-x*si,gain=D/depth;
    if(!axle)h+=d.roll*.048*x-d.pitch*.024*(z-2.23);
+   if(axle>1){
+     const [c,s]=rotation[axle===275?0:1],du=u-axle,dv=(t-1226)/.97;
+     u=axle+du*c+dv*s;t=1226+(dv*c-du*s)*.97
+   }
    return [origin+scale*gain*(x*co+along*si),floor+scale*((eye-h)*gain-eye),depth,u,t]
  }
  const points=mesh.vertices.map(p=>project(...p));
@@ -174,10 +186,11 @@ function masterFrame(f,d,yaw,art,D=13.8,mirrorView=false){
  // tread dark on rows where the original tire falls outside the photo.
  const enamel=4*(1103*art.master.width+567),rubber=4*(1223*art.master.width+204);
  for(const [a,b,c,light] of mesh.faces)panelTriangle(f,points[a],points[b],points[c],art.master,light,mesh.vertices[a][5]?rubber:enamel);
+ const treads=mesh.treads.map(({axle,rings})=>({front:axle,rings:rings.map(([a,b])=>[points[a],points[b]])}));
  const shadows=[];
  for(let i=0;i<=11;i++){
    const p=project(0,0,.46+i*.32,0,0,true),size=scale*D/p[2];
    shadows.push([p[0],p[1],size*.99,size*.15,.15])
  }
- return {lamps:[-1,1].map(s=>project(s*.805,.635,.29)),center:project(0,.37,0),shadows}
+ return {lamps:[-1,1].map(s=>project(s*.805,.635,.29)),center:project(0,.37,0),shadows,treads}
 }
