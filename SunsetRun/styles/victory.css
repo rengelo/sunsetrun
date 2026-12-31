@@ -7,9 +7,7 @@
 .laurel44 h1{font:italic 400 min(9.7vw,13vh)/1 var(--title);letter-spacing:.007em;word-spacing:.06em;text-transform:uppercase;margin:1.2vh auto;color:#fff7e2;text-shadow:0 .038em #aa5034,0 .085em #501c20,0 .12em .22em #090b18}
 .laurel44 em{color:#ffcd61}
 .laurel44 p{font:600 clamp(14px,2.7vh,30px)/1.25 Arial;color:white;margin:1.9vh auto 0;animation:wake44 .7s .65s both}
-.crowned .trophy44{bottom:25%;width:min(74vw,126vh);animation:rollIn 2.45s .24s cubic-bezier(.12,.48,.28,1) both}
-.trophy44 .wheelMask,.trophy44 .wheelMask i{animation-duration:2.45s;animation-delay:.24s;animation-timing-function:cubic-bezier(.12,.48,.28,1)}
-.trophy44 .wheelMask{animation-timing-function:linear}
+.crowned .trophy44{--arrival-duration:2.45s;--arrival-delay:.24s;--arrival-ease:cubic-bezier(.12,.48,.28,1);bottom:25%;width:min(74vw,126vh)}
 .trophy44 .shadow{background:#01040c;opacity:.97}
 .gloss44{position:absolute;inset:0;background:linear-gradient(113deg,transparent 40%,#fff5 47%,#fff 49%,#fff3 52%,transparent 57%);background-size:380% 100%;mask:var(--model) center/100% 100%;animation:sheen44 6s 2s both infinite}
 .trophy44 b{position:absolute;width:10%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff 2%,#fff3c780 16%,transparent);animation:gleam44 5.4s 2.75s both infinite;left:77%;top:63%}
