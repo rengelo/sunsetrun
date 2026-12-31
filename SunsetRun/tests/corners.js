@@ -68,11 +68,12 @@ for(const field of times){
  if(field.some((t,i)=>i!==RAY&&t<=field[RAY]))throw Error('Ray lost the equal car benchmark');
 }
 if(strip[9]!==Math.min(...strip.filter((_,i)=>i!==RAY))||cliff[9]<=cliff[2])throw Error('Hank and Kit specialties');
-if(cliff[3]-cliff[14]<.5||apex[2]<=apex[3]||apex[RAY]<86||cliff[5]<=cliff[1])throw Error('Corner pace spread');
+// The top tier all drive near the limit, so the gaps between them are small.
+if(cliff[3]-cliff[14]<.1||apex[2]<=apex[3]||apex[RAY]<86||cliff[5]<=cliff[1])throw Error('Corner pace spread');
 if(rivals.length!==new Set(rivals.map(r=>JSON.stringify(r[3]))).size)throw Error('Duplicate profiles');
 // Change consistency alone. A low roll makes the less consistent driver brake early.
 {
- const steady=rivals[RAY][3],erratic={...steady,consistency:55};
+ const steady={...rivals[RAY][3],nerve:0},erratic={...steady,consistency:55};
  const a=rivalForm(steady,()=>.2),b=rivalForm(erratic,()=>.2);
  if(a.errors.some(Boolean)||!b.errors.every(x=>x<0)||Math.abs(a.delay-.15)>=Math.abs(b.delay-.15))throw Error('Consistency');
  const d=driver(carSpec,0);
@@ -85,6 +86,24 @@ if(rivals.length!==new Set(rivals.map(r=>JSON.stringify(r[3]))).size)throw Error
  if(Math.abs(cornerPace(d,steady,a,false)/base-1.15)>.001)throw Error('Clear road pace');
  d.plan.mode='alongside';
  if(Math.abs(cornerPace(d,steady,a,true)/base-1.08*Math.sqrt(.935))>.001)throw Error('Traffic pace');
+}
+// Nerve makes the top tier faster on Cliff Road and changes nothing on Pier Strip.
+// The early rivals have none, so new careers start as before.
+{
+ const lap=(id,track,nerve)=>{
+   const rival=[...rivals[id]];rival[3]={...rival[3],nerve};
+   const cpu=driver(rival[1],-2.32),you=driver(rival[1],2.32);cpu.form=clean(rival[3]);
+   const r={cpu,you,track,rival,event:{},time:0,neutral:true,length:routes[track][2]};
+   for(let i=0;i<80/dt&&!r.cpuTime;i++)advance(r,dt,{gas:0,brake:0,steer:0});
+   return r.cpuTime
+ };
+ for(const id of [TOBY,NELL,0,1,5,6,7])if(rivals[id][3].nerve)throw Error(rivals[id][0]+' should have no nerve');
+ for(const id of [2,3,8,9,10,11,12,13,14,VIC]){
+   const {nerve}=rivals[id][3];
+   if(!(nerve>0&&nerve<rivals[RAY][3].nerve))throw Error(rivals[id][0]+' nerve');
+ }
+ for(const [id,gain] of [[RAY,1],[3,2],[8,1.5],[9,2.5]])if(lap(id,1,0)-lap(id,1,rivals[id][3].nerve)<gain)throw Error(rivals[id][0]+' is no faster with nerve');
+ if(lap(RAY,0,0)!==lap(RAY,0,100))throw Error('Pier Strip changed');
 }
 // Hold a car level with upgraded Doc through every bend, including the tight right.
 {

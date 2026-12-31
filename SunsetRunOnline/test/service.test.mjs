@@ -5,6 +5,7 @@ import { after, before, test } from 'node:test';
 import { build as bundle } from 'esbuild';
 import { Miniflare, Response } from 'miniflare';
 import { build as engine } from '../engine.mjs';
+import { courseVersion } from '../src/engine.js';
 import { drive, game } from './driver.mjs';
 
 const ORIGIN = 'https://html-classic.itch.zone', HOST = 'https://service.test';
@@ -87,7 +88,7 @@ class Player {
     if (!this.checked) await db.prepare('UPDATE careers SET cleared=1e9 WHERE id=?').bind(this.career.id).run();
     const run = drive({ seed: began.seed, course: t, you, car, stake, r });
     if (run.police) entry.o = 'P';
-    else Object.assign(entry, { o: w ? run.win ? 'W' : 'L' : 'T', cs: run.cs, v: 1 });
+    else Object.assign(entry, { o: w ? run.win ? 'W' : 'L' : 'T', cs: run.cs, v: courseVersion[t] });
     if (run.win && w === 1) this.cash += stake;
     const proof = run.police ? run.tape : cheat(run.tape, entry);
     await db.prepare("UPDATE careers SET race=json_set(race,'$.at',json_extract(race,'$.at')-?) WHERE id=?").bind(wait * 1000, this.career.id).run();
