@@ -5,7 +5,7 @@ const starters=[
  ['Ken Sato',5,432,1,2],
  ['Ray Silva',5,454,BLACK,1],
  ['Toby Nash',7,150,3,0],
- ['Nell Brooks',7,180,0,0],
+ ['Nell Brooks',7,196,0,0],
  ['Vic Moretti',6,350,1,3]
 ];
 for(const [name,id,hp,paintId,gearbox] of starters){

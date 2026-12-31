@@ -96,7 +96,7 @@ const rivals=[
  ['Dee Knox',car(3,2,[1,0,1,1,1,2]),490,driverSkills(91,87,94,96,89)],
  ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84)],
  ['Toby Nash',car(7,3),75,driverSkills(55,55,55,55,55)],
- ['Nell Brooks',car(7,0,[0,2,2,0,0,0],94),115,driverSkills(67,66,67,65,79)],
+ ['Nell Brooks',car(7,0,[1,1,0,0,0,0],94),115,driverSkills(67,66,67,65,79)],
  ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,driverSkills(87,82,78,79,72)]
 ];
 // Append new IDs only. The display order can change independently of saved races.
@@ -1295,5 +1295,5 @@ function removeUpgrade(){
  save();home();workshop()
 }
 
-export const print='38a93a860499f5ea';
+export const print='d10ee3d2abb032a3';
 export {replayRace,stats,missingParts,mounted,models,rivals,rivalPool,enginePaths,transmissions,courseVersion,resale,spareValue,car,firstCar,RAY};
