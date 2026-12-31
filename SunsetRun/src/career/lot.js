@@ -60,9 +60,25 @@ function stockList(){
  if(state.lot?.day!==state.races)state.lot={day:state.races,cars:dailyLot(state.races)};
  return state.lot.cars
 }
+// The 440 and the Stingray go to proven drivers: three wins for cash or cars in
+// each of two models. Anyone who already owns one can keep dealing in them.
+const topModels=[3,5],provenWins=3,provenModels=2;
+function winsByModel(){
+ const wins=models.map(()=>0);
+ for(const e of careerLog())if(e.o==='W'&&e.w&&e.c!=null)wins[e.c]++;
+ return wins
+}
+function needsProof(id){
+ return topModels.includes(id)&&!state.cars.some(c=>topModels.includes(c.id))&&winsByModel().filter(n=>n>=provenWins).length<provenModels
+}
+function proofProgress(){
+ const wins=winsByModel().map((n,id)=>[Math.min(n,provenWins),id]).filter(v=>v[0]).sort((a,b)=>b[0]-a[0]).slice(0,provenModels);
+ return 'Win '+provenWins+' races for cash or cars in each of two models.'+(wins.length?' So far: '+wins.map(([n,id])=>models[id].name+' '+n+'/'+provenWins).join(', ')+'.':'')
+}
+const forSale=c=>!c.declined&&!needsProof(c.id);
 function asking(c){return Math.max(c.ask??listingPrice(c,0),purchaseFloor(c))}
 function cheapest(){
- return stockList().filter(c=>!c.declined).reduce((a,b)=>!a||asking(b)<asking(a)?b:a,null)
+ return stockList().filter(forSale).reduce((a,b)=>!a||asking(b)<asking(a)?b:a,null)
 }
 function minPrice(){const c=cheapest();return c?asking(c):Infinity}
 function cheapestLabel(){return cheapest()?money(minPrice()):'None available'}
@@ -83,13 +99,13 @@ function lot(){
  if(buying&&!list.length)return panel('Classifieds',marketTabs()+'<p class="note">Sold out. New cars after your next run.</p>','Issue '+(state.races+1));
  idx=clamp(idx,0,list.length-1);
  const c=list[idx],price=buying?asking(c):resale(c);
- let left=list.map((v,i)=>row(label(v)+'<br><em>'+paintName(v)+' · '+stats(v).hp+' hp · '+v.health+'%</em>',buying?v.declined?declineTag():money(asking(v)):state.active===i?'Driving':'#'+(i+1),'selectCar('+i+')',idx===i)).join('');
- let actions=buying?c.declined?btn('Negotiation declined','',false,true):btn('Negotiate purchase',"bargain('buyCar',"+idx+")",true):btn('Drive','choose()',true,state.active===idx)+btn('Negotiate sale',"bargain('sellCar',"+idx+")");
+ let left=list.map((v,i)=>row(label(v)+'<br><em>'+paintName(v)+' · '+stats(v).hp+' hp · '+v.health+'%'+(buying&&needsProof(v.id)?' · Proven drivers only':'')+'</em>',buying?v.declined?declineTag():money(asking(v)):state.active===i?'Driving':'#'+(i+1),'selectCar('+i+')',idx===i)).join('');
+ let actions=buying?c.declined?btn('Negotiation declined','',false,true):needsProof(c.id)?btn('Proven drivers only','',false,true):btn('Negotiate purchase',"bargain('buyCar',"+idx+")",true):btn('Drive','choose()',true,state.active===idx)+btn('Negotiate sale',"bargain('sellCar',"+idx+")");
 
- panel(current()?page:'Buy a replacement',(!current()?'<p>'+state.noRide+' Choose a car to continue.</p><br>':buying?marketTabs():'')+'<div class="grid"><div>'+left+'</div>'+'<div>'+preview(c)+(buying&&!c.declined?tradeEstimate(price):'')+'</div></div>'+bar('<span class="note">'+(buying?c.declined?'Negotiation declined. New listings after your next run.':'Asking '+money(price)+' · '+(!current()&&list.filter(v=>!v.declined&&asking(v)<=state.cash).length===1?'Losing your last affordable offer ends your career.':'New stock after each run'):'Buyer offers '+money(price)+(list.length===1?' · Last car':' · Includes fitted parts'))+'</span>','<div class="row">'+actions+'</div>'),(buying?'Classifieds / Issue '+(state.races+1):'Garage'),true,buying?(c.declined?{}:{Asking:price}):{Offer:price})
+ panel(current()?page:'Buy a replacement',(!current()?'<p>'+state.noRide+' Choose a car to continue.</p><br>':buying?marketTabs():'')+'<div class="grid"><div>'+left+'</div>'+'<div>'+preview(c)+(buying&&forSale(c)?tradeEstimate(price):'')+'</div></div>'+bar('<span class="note">'+(buying?c.declined?'Negotiation declined. New listings after your next run.':needsProof(c.id)?'The seller wants a proven driver. '+proofProgress():'Asking '+money(price)+' · '+(!current()&&list.filter(v=>forSale(v)&&asking(v)<=state.cash).length===1?'Losing your last affordable offer ends your career.':'New stock after each run'):'Buyer offers '+money(price)+(list.length===1?' · Last car':' · Includes fitted parts'))+'</span>','<div class="row">'+actions+'</div>'),(buying?'Classifieds / Issue '+(state.races+1):'Garage'),true,buying?(c.declined?{}:{Asking:price}):{Offer:price})
 }
 function buy(price){
- const list=stockList(),c=list[idx];if(!c||c.declined)return;
+ const list=stockList(),c=list[idx];if(!c||!forSale(c))return;
  const cost=price??asking(c);if(cost>state.cash)return;
  list.splice(idx,1);
  delete c.ask;

@@ -76,3 +76,29 @@ for(const [id,reserve] of [[0,750],[4,575],[6,300]]){
  checkPrice(state.cash>=150&&current().health===100,'Downgrade cannot fund service and races');
 }
 console.log('PASS 440 trade downs, opening quotes, cash settlement and service');
+
+// The 440 and Stingray need three staked wins in each of two models.
+{
+ const check=(ok,why)=>{if(!ok)throw Error(why)};
+ const win=(c,n,extra)=>{for(let i=0;i<n;i++)state.season.events.push({rival:0,track:0,wager:1,stake:20,result:'Win',car:c,hp:212,...extra})};
+ state=stock();state.sound=false;
+ check(needsProof(3)&&needsProof(5)&&!needsProof(6)&&!needsProof(4),'Wrong cars locked');
+ win(0,9);check(needsProof(3),'One model was enough');
+ win(4,2);win(4,5,{wager:0});win(4,5,{result:'Loss'});check(needsProof(3),'Free runs or losses counted');
+ check(/Vandal 302 3\/3, Ford Mustang 2\/3/.test(proofProgress()),'Progress text '+proofProgress());
+ state.cash=9000;let day=0;while(!stockList().some(c=>c.id===3)&&day<9){state.races++;day++}
+ const slot=stockList().findIndex(c=>c.id===3),before=state.cars.length;
+ check(!tradeItem('buyCar',slot),'Locked car can be negotiated');
+ idx=slot;buy();check(state.cars.length===before&&state.cash===9000,'Locked car sold');
+ page='Classifieds';section=0;idx=slot;lot();check(/Proven drivers only/.test(article.html)&&/proven driver/.test(article.html),'No reason shown');
+ bankSeason();state.season={year:1974,events:[]};win(4,1);
+ check(!needsProof(3)&&!needsProof(5),'Wins from last season lost');
+ check(tradeItem('buyCar',slot),'Unlocked car not for sale');
+ state=stock();state.cars=[car(5)];check(!needsProof(3),'Owner of a Stingray blocked');
+ // Rivals hold back the same cars.
+ state=stock();state.cars=[car(0,0,[1,2,2,2,2,2])];rival=3;track=1;wager=2;
+ state.season.events.push({rival:3,track:1,wager:1,stake:20,result:'Win',car:0,hp:327});
+ check(/proven driver/.test(carBetRefusal(car(3),current())),'Rival bet a 440 too early');
+ win(0,2);win(4,3);check(carBetRefusal(car(3),current())==='','Proven driver refused');
+ console.log('PASS 440 and Stingray need wins in two models')
+}

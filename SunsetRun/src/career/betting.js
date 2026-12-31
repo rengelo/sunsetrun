@@ -34,6 +34,7 @@ function carBetRefusal(car,you){
  const ratio=carRating(you)/carRating(car);
  if(ratio<fairMatch)return 'My keys against that? Bring a car that can run with mine.';
  if(ratio>1/fairMatch)return 'Your car would leave mine for dead. I’m keeping my keys.';
+ if(needsProof(car.id))return 'I only bet this car against a proven driver. Win '+provenWins+' races in each of two models first.';
  if(!roadCashWin(rival))return 'Beat me for cash up here first. Then we can talk about keys.';
  return ''
 }
