@@ -31,10 +31,11 @@ const fairMatch=.9;
 const roadCashWin=i=>state.season.events.some(e=>e.rival===i&&e.track===1&&e.wager===1&&e.result==='Win'&&!e.jumped);
 function carBetRefusal(car,you){
  if(!track)return 'Keys change hands on Cliff Road. Down here it’s cash.';
- const ratio=carRating(you)/carRating(car);
- if(ratio<fairMatch)return 'My keys against that? Bring a car that can run with mine.';
- if(ratio>1/fairMatch)return 'Your car is quicker than mine. I’m keeping my keys.';
  if(!roadCashWin(rival))return 'Beat me for cash up here first. Then we can talk about keys.';
+ // The rating counts weight, grip and gearbox. Say so when it disagrees with the horsepower on screen.
+ const ratio=carRating(you)/carRating(car),power=stats(you).hp-stats(car).hp;
+ if(ratio<fairMatch)return power>0?'You’ve got the power, but mine is the quicker car. Bring one that can run with it.':'My keys against that? Bring a car that can run with mine.';
+ if(ratio>1/fairMatch)return power<0?'I’ve got more power, but yours is the quicker car up here. I’m keeping my keys.':'Your car is quicker than mine. I’m keeping my keys.';
  return ''
 }
 // Scale each cash offer once, after the original $5 rounding.

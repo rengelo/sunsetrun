@@ -31,8 +31,20 @@ const refusalFor=(i,mine,theirs,t=1)=>{
  rival=i;track=t;wager=2;return carBetRefusal(opponent(i)[1],mine)
 };
 const strong=()=>car(3,0,[2,2,2,2,2,2]);
-verifyBid(/run with mine/.test(refusalFor(0,car(0),strong())),'Weak car accepted');
-verifyBid(/quicker than mine/.test(refusalFor(0,strong(),car(0))),'Strong car accepted against a weak one');
+// Every mix of course, cash win and match. The reason must be the one that applies:
+// the course first, then the cash win, and the cars only after that.
+for(const [name,mine,theirs,line] of [
+ ['far stronger rival',car(0),strong(),/^My keys against that/],
+ ['stronger rival with less power',car(0,0,[1,0,0,0,0,0]),car(4,0,[0,1,0,2,2,1]),/^You’ve got the power/],
+ ['far weaker rival',strong(),car(0),/^Your car is quicker/],
+ ['weaker rival with more power',car(1,0,[0,0,1,2,2,1]),car(0,0,[0,1,1,0,0,0]),/^I’ve got more power/],
+ ['fair match',car(0),car(0),/^$/]
+])for(const course of [0,1])for(const beaten of [false,true]){
+ state.season.events=[];if(beaten)beatForCash(0);
+ const said=refusalFor(0,mine,theirs,course),want=!course?/^Keys change hands on Cliff Road/:!beaten?/^Beat me for cash/:line;
+ verifyBid(want.test(said),name+', course '+course+', beaten '+beaten+': '+said);
+}
+state.season.events=[];
 verifyBid(/for cash up here first/.test(refusalFor(0,car(0),car(0))),'Car bet before a cash win');
 for(const [note,event] of Object.entries({strip:{track:0},loss:{result:'Loss'},cars:{wager:2},jump:{jumped:true},other:{rival:1}})){
  state.season.events=[];beatForCash(0,event);
