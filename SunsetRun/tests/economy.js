@@ -1,10 +1,14 @@
 function checkPrice(ok,message){if(!ok)throw Error(message)}
 state=stock();state.sound=false;
 const starter=current();
-checkPrice(resale(starter)===1504&&state.cash===450,'Starter budget');
+checkPrice(starter.id===1&&stats(starter).hp===203&&stats(starter).hp<stats(car(0)).hp,'Starter car');
+checkPrice(resale(starter)===1098&&state.cash===450,'Starter budget');
+// Two 302s, one fully upgraded and one won with a full street kit, stay below a 440 or Stingray.
+const pair=resale(car(0,0,[1,2,2,2,2,2]))+resale(car(0,0,[1,1,1,1,1,1]));
+checkPrice(pair<asking(car(3))&&pair<asking(car(5)),'Two 302s buy a 440');
 const mustang=stockList().find(c=>c.id===4);
-checkPrice(resale(starter)+state.cash-asking(mustang)===104,'Mustang balance');
-checkPrice(tradeEstimate(asking(mustang)).includes('$104'),'Missing trade estimate');
+checkPrice(asking(mustang)-resale(starter)-state.cash===302,'Mustang balance');
+checkPrice(tradeEstimate(asking(mustang)).includes('$302'),'Missing trade estimate');
 checkPrice(resale({...car(1),salvage:true})===0,'Free recovery car has resale value');
 
 // Each part earns the same credit fitted or loose. Check every subset of
@@ -29,7 +33,8 @@ for(let day=0;day<30;day++){
        loose+=spareValue(mounted(c,g),true);
        return null
      })};
-     checkPrice(resale(shell,true)+loose<=sale.limit,'Stripping a car improves the best offer');
+     // Buyers discount a whole 302 with its parts, so there stripping pays more. It must never beat the purchase.
+     checkPrice(resale(shell,true)+loose<=(models[c.id].resale?purchase.limit-1:sale.limit),'Stripping a car improves the best offer');
      combinations++
    }
  }
@@ -48,7 +53,7 @@ for(const id of seenModels){
  const fresh=car(id,0,[1,1,1,1,1,1]),worn=car(id,0,fresh.p);
  wearParts(worn,1);
  checkPrice(resale(fresh)>resale(worn)&&resale(fresh,true)>resale(worn,true),'Wear ignored');
- checkPrice(resale(car(id))===Math.round(models[id].price*.94),'Stock offer');
+ checkPrice(resale(car(id))===Math.round(models[id].price*.94*(models[id].resale??1)),'Stock offer');
 }
 // A loaded save must retain its available cars and refusals.
 state=stock();state.races=3;
@@ -68,7 +73,7 @@ for(const [id,reserve] of [[0,750],[4,575],[6,300]]){
  replacePart(ride,3,{g:3,l:1,q:77,make:-1});
  state.cars=[ride];idx=0;
  const ask=asking(stockList().find(c=>c.id===id)),expectedCash=resale(ride)-ask;
- checkPrice(resale(ride)===2446&&expectedCash>=reserve,'Insufficient cash from 440 downgrade');
+ checkPrice(resale(ride)===3010&&expectedCash>=reserve,'Insufficient cash from 440 downgrade');
  checkPrice(tradeEstimate(ask).includes(money(expectedCash)),'Incorrect cash estimate');
  sell();idx=stockList().findIndex(c=>c.id===id);buy();
  checkPrice(current().id===id&&state.cash===expectedCash,'Trade settlement differs from estimate');

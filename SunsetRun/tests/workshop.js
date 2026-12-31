@@ -45,7 +45,7 @@ for(const tier of [0,2]){
  verifySlot(race&&race.auto===(tier===0),'Refitted car cannot start');
  stopRace()
 }
-state=stock();state.cash=1000;state.sound=false;goGarage(false);bench(0,0);
+state=stock();state.cars=[car(0)];state.cash=1000;state.sound=false;goGarage(false);bench(0,0);
 fit(1);const cashBefore=state.cash,savedFactory=spares()[0];
 removeUpgrade();
 verifySlot(spares().includes(savedFactory)&&spares().length===2&&state.cash===cashBefore,'Forced factory swap');

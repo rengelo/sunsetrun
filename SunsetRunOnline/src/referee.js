@@ -37,7 +37,7 @@ function fairRival(entry, c, log) {
 export function surplus(save, log) {
   const worth = (Array.isArray(save.cars) ? save.cars : []).reduce((sum, c) => sum + game.resale(c, true), 0) +
     (Array.isArray(save.spares) ? save.spares : []).reduce((sum, p) => sum + game.spareValue(p, true), 0) + Number(save.cash);
-  let earned = 450 + game.resale(game.car(0), true);
+  let earned = 450 + game.resale(game.firstCar(), true);
   for (const e of log) if (e.o === 'W') earned += e.w === 1 ? e.s : e.w === 2 ? 6000 + (e.r === game.RAY ? 2000 : 0) : 0;
   return Number.isFinite(worth) ? Math.max(0, Math.round(worth - earned * 1.1 - 300)) : 1e6;
 }

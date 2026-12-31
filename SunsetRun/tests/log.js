@@ -12,7 +12,7 @@ const firstID=state.career.id;
 checkLog(/^[0-9a-f]{32}$/.test(firstID)&&state.career.start===0,'New career');
 drive1({win:true,time:39.126,gap:3});
 let last=careerLog().at(-1);
-checkLog(last.o==='W'&&last.cs===3913&&last.v===courseVersion[0]&&last.hp===212&&last.s===10&&last.c===0,'Win entry '+JSON.stringify(last));
+checkLog(last.o==='W'&&last.cs===3913&&last.v===courseVersion[0]&&last.hp===203&&last.s===10&&last.c===1,'Win entry '+JSON.stringify(last));
 drive1({win:false,time:40,behind:1});checkLog(careerLog()[1].o==='L','Loss entry');
 drive1({win:false,jumped:true});last=careerLog()[2];checkLog(last.o==='L'&&last.cs===undefined,'False start entry');
 drive1({win:true,time:39,gap:1},0);last=careerLog()[3];checkLog(last.o==='T'&&last.cs===3900&&last.s===0,'Test entry');

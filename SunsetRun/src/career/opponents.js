@@ -74,7 +74,7 @@ function parking(entering=false){
  const close=ratings.filter(r=>r.power<=player+12).map(r=>r.i);
  const challenge=ratings.filter(r=>r.power>=player+20).map(r=>r.i);
  function add(i){if(i!=null&&!ids.includes(i)&&ids.length<3)ids.push(i)}
- // The stock Vandal outranks all three beginners. Keep them in the early rotation.
+ // The starting car outranks all three beginners. Keep them in the early rotation.
  if(!tier){
    if(!day)add(0);
    const beginner=[TOBY,NELL,0][day%3];

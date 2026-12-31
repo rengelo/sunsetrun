@@ -5,10 +5,10 @@ function career440(seed){
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 }
 career440(1);
-const sale302=tradeItem('sellCar',0,1);
-for(const [id,gap,best,partsBill,bestParts] of [[3,546,448,3225,2742],[5,796,694,3310,2815]]){
+const firstSale=tradeItem('sellCar',0,1);
+for(const [id,gap,best,partsBill,bestParts] of [[3,1552,1443,3225,2742],[5,1852,1737,3310,2815]]){
  const deal=tradeItem('buyCar',stockList().findIndex(c=>c.id===id),1);
- check440(deal.base-sale302.base-state.cash===gap&&deal.limit-sale302.limit-state.cash===best,'First issue budget');
+ check440(deal.base-firstSale.base-state.cash===gap&&deal.limit-firstSale.limit-state.cash===best,'First issue budget');
  state.cars=[deal.carItem];
  const upgrades=[2,2,2,1,2,2].map((level,g)=>{group=g;return tradeItem('shop',level,1)});
  const bill=key=>upgrades.reduce((sum,t)=>sum+t[key]-t.credit,0);
@@ -68,8 +68,9 @@ function budgetDates(seed,perfect){
 for(const perfect of [false,true]){
  const trials=Array.from({length:40},(_,i)=>budgetDates(i+1,perfect));
  const report=['3base','3limit','5base','5limit'].map(key=>{
-   const days=trials.map(d=>d[key]).sort((a,b)=>a-b);
-   check440(days.every(day=>day>1&&day<=30),'Unreachable or free '+key);
+   const days=trials.map(d=>d[key]??31).sort((a,b)=>a-b);
+   // 31 means not this season. A careful driver without upgrades may need two.
+   check440(days.every(day=>day>1)&&(!perfect||days[20]<=30),'Unreachable or free '+key);
    return [days[0],(days[19]+days[20])/2]
  });
  check440(report[0][1]<=report[2][1]&&report[1][1]<=report[3][1],'440 takes longer than Stingray');

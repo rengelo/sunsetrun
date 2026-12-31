@@ -22,8 +22,9 @@ function carValue(c,rate,best){
  }
  return Math.max(0,value)
 }
+// A model can resell below book. Two 302s must not add up to a 440.
 function resale(c,best=false){
- return carValue(c,best ? .97 : .94,best)
+ return Math.round(carValue(c,best ? .97 : .94,best)*(models[c.id].resale??1))
 }
 function purchaseFloor(c){
  // Even a perfect negotiation must leave a gap above the best resale.
