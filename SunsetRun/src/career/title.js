@@ -37,7 +37,6 @@ function rayAdvice(q){
  if(qualified(q))return roadFinal()?'Cliff Road. Your keys against mine.':raySetup(current());
  if(q.ready){
    const c=current();
-   if(c?.id===0)return 'Bring 400 hp. The 440 conversion is open at the workshop.';
    if(c&&enginePaths[c.id].limit<rayHP)return 'Bring a different car with at least 400 hp.';
    return 'Bring a car with at least 400 hp.'
  }
@@ -62,7 +61,6 @@ function raceBlock(){
  if(!current())return 'Choose a car first.';
  const missing=missingNotice(current());
  if(missing)return missing;
- if(!track&&wager===2)return 'Pier Strip is cash only. Race for cars on Cliff Road.';
  if(!remaining())return 'The season is over.';
  if(rival===RAY&&!qualified())return rayRequirements;
  const rule=finalRule();if(rule)return rule;

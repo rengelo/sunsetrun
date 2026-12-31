@@ -22,8 +22,13 @@ for(let i=0;i<models.length;i++){
  ok(!fits({g:0,l:1,make:-1},c),'universal');
  state.cars=[c];state.active=0;goGarage(false);bench(0,0);
  ok(article.html.includes(stats(c).engineName)&&!article.html.includes('Model limit')&&article.html.includes(stats(c).hp+' hp'),'workshop label');
- const t=tradeItem('shop',2);ok(t.part.model===i&&fits(t.part,c)&&t.base===enginePaths[i].engines[2][1],'pricing');
- fit(2);ok(c.p[0]===2&&mounted(c,0).model===i,'fit shop');
+ // The 302 has no Stroker on sale. Fit one directly, as on an older save.
+ const sold=i!==0,t=tradeItem('shop',2);
+ ok(sold?t.part.model===i&&fits(t.part,c)&&t.base===enginePaths[i].engines[2][1]:!t,'pricing');
+ fit(2);ok(c.p[0]===(sold?2:0),'shop stock');
+ ok(article.html.includes(enginePaths[i].engines[2][0])===sold,'shop list');
+ if(!sold){replacePart(c,0,enginePart(0,2));workshop();ok(article.html.includes('331 Stroker V8'),'owned Stroker hidden')}
+ ok(c.p[0]===2&&mounted(c,0).model===i,'fit shop');
  wearParts(c,true);removeUpgrade();ok(!c.p[0],'remove');
  const p=spares().at(-1);ok(p.q===98&&p.model===i,'shelved');
  state.cars.push(car((i+1)%models.length));state.active=1;useSpare(p.uid,true);
@@ -38,6 +43,7 @@ for(let day=0;day<45;day++){
    ok(p.price>0&&p.price<catalogPrice(p),'price');if(ad>=12)bodies.add(p.make);
    if(p.g)continue;
    ok(p.make>=0&&application(p)!=='All cars','no universal');
+   ok(p.model||p.l<2,'Stroker advertised');
    ok(models.map((_,x)=>car(x)).filter(c=>fits(p,c)).length===1,'one host');
    coverage.add(p.model)
  }
@@ -48,7 +54,10 @@ state=stock();state.cars=[car(2,0,[1,1,0,0,0,0]),car(0)];state.cars[0].mount=[{g
 ok(mounted(current(),0).model===2&&mounted(current(),0).q===78,'save');
 ok(state.spares[0].model===2&&state.spares[1].model===0,'legacy spares');
 state.active=1;state=migrateCareer(JSON.parse(JSON.stringify(state)));ok(state.spares[0].model===2,'locked on second load');
-state.cash=5000;state.season.finalStep=2;
-bench(0,0);fit(2);conversionQuote();convert440();
-ok(current().id===3&&mounted(current(),0).model===3&&current().p[0]===0&&spares().at(-1).model===0&&!fits(spares().at(-1),current()),'440 swap');
-console.log('PASS engines, wear, exact fitment, trade, migration, classified coverage and 440 conversion')
+state.season.finalStep=2;bench(0,0);
+ok(!/conversion/i.test(article.html),'conversion offered');
+ok(stats(car(0,0,[1,2,2,2,2,2])).hp===327,'302 ceiling');
+const old440={...car(3),converted440:true};
+state.cars=[old440];state.active=0;state=migrateCareer(JSON.parse(JSON.stringify(state)));
+ok(current().id===3&&label(current()).startsWith(String(models[0].year))&&stats(current()).hp===360,'converted car lost');
+console.log('PASS engines, wear, exact fitment, trade, migration, classified coverage, 302 ceiling and older conversions')

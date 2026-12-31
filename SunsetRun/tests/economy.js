@@ -6,8 +6,6 @@ const mustang=stockList().find(c=>c.id===4);
 checkPrice(resale(starter)+state.cash-asking(mustang)===104,'Mustang balance');
 checkPrice(tradeEstimate(asking(mustang)).includes('$104'),'Missing trade estimate');
 checkPrice(resale({...car(1),salvage:true})===0,'Free recovery car has resale value');
-checkPrice(resale(convertedBuild(starter),true)+spareValue(mounted(starter,0),true)<
-  purchaseFloor(starter)+conversionCost,'Conversion creates cash');
 
 // Each part earns the same credit fitted or loose. Check every subset of
 // the six slots against the most favourable car purchase and sale prices.

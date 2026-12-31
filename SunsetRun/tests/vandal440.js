@@ -51,7 +51,6 @@ function budgetDates(seed,perfect){
          dates[c.id+price]??=day;
      }
    }
-   if(canConvert(ride)&&state.cash>=conversionCost+reserve){dates.conversion=day;break}
    const choices=parking(true);
    track=+(q.road<q.strip);wager=1;
    const pool=choices.filter(i=>canEarn(i,track,q));
@@ -68,39 +67,21 @@ function budgetDates(seed,perfect){
 }
 for(const perfect of [false,true]){
  const trials=Array.from({length:40},(_,i)=>budgetDates(i+1,perfect));
- const report=['3base','3limit','5base','5limit','conversion'].map(key=>{
+ const report=['3base','3limit','5base','5limit'].map(key=>{
    const days=trials.map(d=>d[key]).sort((a,b)=>a-b);
    check440(days.every(day=>day>1&&day<=30),'Unreachable or free '+key);
-   if(key==='conversion')check440(days[0]===(perfect?17:22),'Conversion timing');
    return [days[0],(days[19]+days[20])/2]
  });
  check440(report[0][1]<=report[2][1]&&report[1][1]<=report[3][1],'440 takes longer than Stingray');
- console.log('PASS SR058 '+(perfect?'all wins':'75% wins')+', June first/median, 440 ask/deal, Stingray ask/deal, conversion',report);
+ console.log('PASS SR058 '+(perfect?'all wins':'75% wins')+', June first/median, 440 ask/deal, Stingray ask/deal',report);
 }
-page='Workshop';
-const balance=state.cash;
-convert440();
-check440(current().id===3&&state.cash===balance-conversionCost&&spares().at(-1).model===0,'Conversion settlement');
-
-// Two successful car bets. Sell Cal's car and the starter for a Stingray,
-// then risk that Stingray for a 440. Use actual offers and inject only wins.
-function winKeys(i){
- rival=i;track=1;wager=2;
- check440(!raceBlock()&&!bettingLine().refusal,'Car wager unavailable');
- negotiate();takeDeal();
- check440(race?.event.wager===2,'Cash substituted for keys');
- race.finish={win:true,time:80,gap:12};settle();
-}
+// The old route to an early 440 was two car bets by June 3. Rivals now refuse
+// both until they lost for cash on Cliff Road.
 career440(1);
-winKeys(1);
-check440(!stockList().some(c=>c.id===3),'Unexpected second issue 440');
-idx=1;sell();idx=0;sell();
-idx=stockList().findIndex(c=>c.id===5);buy();service();group=4;fit(2);
-check440(current().id===5&&state.cash>=0,'Cannot fund the Stingray');
-const owner440=parking(true).find(i=>{rival=i;return opponent(i)[1].id===3&&!bettingLine().refusal});
-check440(owner440!=null,'Missing wager for a 440');
-winKeys(owner440);
-check440(state.cars.at(-1).id===3&&today()==='Jun 3','440 prize or date');
+for(const i of parking(true)){
+ rival=i;track=1;wager=2;negotiate();
+ check440(talk&&!talk.pink&&talk.amount===bettingLine().open,'Early car bet with '+rivals[i][0])
+}
 
 // Pier Strip, 0.25 second reaction, four speed automatic and a 3.08 final drive.
 const tuned={...car(3,0,[2,2,2,1,2,2]),tune:1,final:3.08};
@@ -112,4 +93,4 @@ for(let n=0;n<40*120&&!run.finish;n++){
  advance(run,1/120,{gas:1,brake:0,steer:0})
 }
 check440(stats(tuned).hp===560&&run.finish?.win&&!run.cpu.failure,'Tuned 440 lost to Ray');
-console.log('PASS SR058 June 3 car wager, tuned 440 beats Ray in '+run.finish.time.toFixed(2)+' s');
+console.log('PASS SR058 no early car wager, tuned 440 beats Ray in '+run.finish.time.toFixed(2)+' s');

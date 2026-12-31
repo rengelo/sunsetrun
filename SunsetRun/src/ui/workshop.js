@@ -5,7 +5,7 @@ function selectGroup(i){group=i;workshop()}
 function partPrice(c,i,l){return (l?itemSpec(c.id,i,l)[1]:refitCost(c,i))-(c.p[i]?spareValue(mounted(c,i)):0)}
 function fit(l,price=partPrice(current(),group,l)){
  let c=current();
- if(price>state.cash||l===c.p[group]||shopBlocked(group,l))return;
+ if(price>state.cash||l===c.p[group]||shopBlocked(group,l)||group===0&&!engineSold(c.id,l))return;
  state.cash-=price;
  if(group===4||!c.p[group])shelve(mounted(c,group));
  replacePart(c,group,l?shopPart(c,group,l):takeStock(c,group)??shopPart(c,group,0));save();home();workshop()
@@ -28,33 +28,9 @@ function estimate(c){
  }
  return [sixty.toFixed(2), (steps/120).toFixed(2),Math.round(car.v*2.23694)]
 }
-const conversionCost=950;
-function canConvert(c){return c?.id===0&&(standingsForSeason().ready||champion())&&!race&&!state.pending}
-function convertedBuild(c){
- const build={...c,id:3,converted440:true,p:[...c.p],mount:[...(c.mount||[])]};
- replacePart(build,0,enginePart(3,0));
- return build
-}
-function conversionQuote(){
- const c=current();
- if(!canConvert(c)||page!=='Workshop')return;
- const build=convertedBuild(c),left=state.cash-conversionCost;
- const summary=preview(c)+preview(build);
- const cost=left<0?money(-left)+' short':money(left)+' left after conversion';
- const note='<p class="note">The shop fits a stock 440 V8 and stores your old engine on the shelf. Other parts, paint and tuning stay. This change is permanent.</p>';
- article.scrollTop=0;
- panel('440 conversion','<div class="grid">'+summary+'</div>'+note+bar(cost,btn('Back','workshop()')+btn('Convert for '+money(conversionCost),'convert440()',true,left<0)),label(c),true,{Conversion:conversionCost})
-}
-function convert440(){
- const c=current();
- if(page!=='Workshop'||!canConvert(c)||state.cash<conversionCost)return;
- state.cash-=conversionCost;shelve(mounted(c,0));Object.assign(c,convertedBuild(c));
- save();home();workshop('<p class="note">440 fitted. Check the gearing under Tune.</p>')
-}
 function raySetup(c){
  if(!c)return 'Bring a car to Pier Strip.';
  if(missingParts(c).length)return missingNotice(c);
- if(c.id===0)return 'Try the 440 conversion in Workshop, under Parts and Engine.';
  if(enginePaths[c.id].limit<rayHP)return 'Try a Vandal 440, a GTO or a Corvette from the classifieds.';
  if(c.health<94)return 'Service that car before you race me.';
  if(c.p[4]<2||mounted(c,4).q<75)return 'Bring fresh competition tires. You’ll need the grip.';
@@ -89,7 +65,7 @@ function workshop(receipt=''){
    return row(name+'<br><em>'+(p?p.q+'% part life':'Missing')+'</em>',p?partTitle(p):'Empty','selectGroup('+i+')',i===group)
  }).join('');
  let right=art(c)+'<br><small>'+partNames[group]+' / '+partEffect(c,group)+'</small>';
- const order=group===3?[0,1,3,2]:group===0?[0,1,2]:parts[group].map((_,i)=>i);
+ const order=group===3?[0,1,3,2]:group===0?[0,1,2].filter(l=>engineSold(c.id,l)||c.p[0]===l):parts[group].map((_,i)=>i);
  right+=order.map(l=>{
    let [name,price,v]=itemSpec(c.id,group,l);
    let fee=partPrice(c,group,l),on=c.p[group]===l;
@@ -101,7 +77,7 @@ function workshop(receipt=''){
  }).join('')+'<p class="note">Select an upgrade to negotiate. '+(!installed?'Fit a compatible spare for free or buy a replacement.':group===4?'Removed tires go on your shelf. Tires have no resale value.':installed.l?'Prices include '+money(spareValue(installed))+' for trading in your fitted part. Remove it first to keep it.':'Your factory part goes on the shelf. Check the paper for deals.')+'</p>';
  left+='<div class="row shopLinks">'+btn('Auto parts','turnPaper(0)')+btn('Spares ('+spares().length+')','openMarket(2)')+btn('Sell parts','openMarket(3)')+'</div>';
  if(group===0&&c.id===0){
-   right+=canConvert(c)?row('440 conversion<br><em>Stock 440 V8. Compare both builds.</em>',money(conversionCost),'conversionQuote()'):'<p class="note">Beat 8 different rivals on each course to unlock the 440 conversion for '+money(conversionCost)+'.</p>';
+   right+='<p class="note">The shop sells no bigger V8 for the 302. Ray only races cars with at least '+rayHP+' hp, so plan your next car.</p>';
  }
  if(installed)right+='<div class="row shopLinks">'+btn('Remove to shelf','removeUpgrade()')+saleButton(installed,true)+'</div>';
  body='<div class="grid"><div>'+left+'</div><div>'+right+'</div></div>'

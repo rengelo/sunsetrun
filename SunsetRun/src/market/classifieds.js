@@ -8,6 +8,8 @@ function issue(){
 }
 function spares(){return state.spares??=[]}
 const partTitle=p=>itemSpec(p.model,p.g,p.l)[0]+(p.g===4?' tires':'');
+// The 331 Stroker is not for sale. Rivals run it, and older saves keep theirs.
+const engineSold=(model,l)=>model!==0||l<2;
 const catalogPrice=p=>itemSpec(p.model,p.g,p.l)[1];
 const fits=(p,c)=>p.g===0?p.model===c.id:p.make===-1||models[c.id].body===p.make;
 const modelTags=['Vandal 302','Marlin Six','Marlin V8','Vandal 440','Mustang','Stingray','GTO','Master De Luxe'];
@@ -20,7 +22,7 @@ function partAd(i){
    let p={g,l,q,make};
    if(g===0){
      const id=side<2?(n*2+side)%models.length:make===0?(Math.floor(n/2)%2?3:0):make===1?(Math.floor(n/2)%2?2:1):make+2;
-     p=enginePart(id,l,q)
+     p=enginePart(id,engineSold(id,l)?l:1,q)
    }
    return {...p,price:Math.ceil(catalogPrice(p)*rate*q/100)}
  }
