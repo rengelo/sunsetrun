@@ -61,6 +61,7 @@ function show(){
  case 'Classifieds':case 'My cars':return lot();
  case 'Settings':return settings();
  case 'Guide':return guide();
+ case 'About':return about();
  case 'Leaderboards':return leaderboards();
  case 'Review':return reviewScores();
  case 'Account':return account();

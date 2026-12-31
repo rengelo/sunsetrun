@@ -2,7 +2,7 @@
 
 try{let data=JSON.parse(localStorage.getItem(online.slot()));if(data?.cars?.length||data?.noRide&&data?.cars?.length===0)state=migrateCareer(data)}catch{saved=false}
 
-$('#opts').innerHTML=icon('opts');$('#pause').innerHTML=icon('pause');$('.hint').innerHTML=icon('help')+' How to play';
+$('#opts').innerHTML=icon('opts');$('#pause').innerHTML=icon('pause');$('.hint').innerHTML=icon('help')+' How to play';$('#aboutLink').innerHTML=icon('about')+' About';
 const links=['Garage','Race','Classifieds','My cars'].concat(online.address?['Leaderboards']:[]);
 $('#menu').innerHTML=links.map(n=>`<button onclick="openPage('${n}')">${icon(n==='Garage'?'Workshop':n)}${n==='Garage'?'<span>Garage<small>Inspect &amp; upgrade</small></span>':n==='Classifieds'?'<span>Classifieds<small>Auto parts &amp; cars</small></span>':n}</button>`).join('');
 // Build 44 left unpaid tickets on a permanent game over screen.

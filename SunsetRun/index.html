@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles/victory.css">
 <link rel="stylesheet" href="styles/police.css">
 <link rel="stylesheet" href="styles/online.css">
+<link rel="stylesheet" href="styles/about.css">
 
 </head>
 <body><noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10131a;padding:25px;font:20px Arial">Download SunsetRun.html and open it in Chrome or Edge with JavaScript enabled.</div></noscript><main id="app">
@@ -39,7 +40,7 @@
 <nav id="menu"></nav>
 <div id="stage" role="button" aria-label="Enter garage" tabindex="0" onclick="goGarage()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goGarage()}"><div class="shadow"></div><div class="carArt" id="hero"></div></div>
 <footer>
-<button class="hint" onclick="openPage('Guide')"></button><div id="spec"></div></footer>
+<div class="hints"><button class="hint" onclick="openPage('Guide')"></button><button class="hint" id="aboutLink" onclick="openPage('About')"></button></div><div id="spec"></div></footer>
 </div>
 <section id="venue" hidden aria-label="Pacific County"></section>
 <canvas id="road" aria-label="Race with live rearview mirror"></canvas>
@@ -83,6 +84,7 @@
 <script src="src/ui/garage.js"></script>
 <script src="src/ui/diner.js"></script>
 <script src="src/ui/navigation.js"></script>
+<script src="src/ui/about.js"></script>
 <script src="src/audio/music.js"></script>
 <script src="src/market/classifieds.js"></script>
 <script src="src/market/spares.js"></script>
