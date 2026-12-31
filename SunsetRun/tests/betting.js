@@ -55,12 +55,13 @@ verifyBid(refusalFor(0,car(0),car(0))==='','Fair rematch refused');
 verifyBid(refusalFor(0,strong(),car(0))&&refusalFor(0,car(0),strong()),'Cash win skipped the match check');
 verifyBid(/Cliff Road/.test(refusalFor(0,car(0),car(0),0)),'Car bet on Pier Strip');
 
-// Winning Jo's Marlin on the first days paid for a GTO. Jo keeps the keys, the two 302 drivers do not.
+// Winning Jo's Marlin on the first days paid for a GTO. Jo keeps the keys. Nell and the two 302 drivers do not.
 {
- state=stock();for(const i of [0,1,6])beatForCash(i);
+ state=stock();for(const i of [0,1,6,NELL])beatForCash(i);
  const answer=i=>{rival=i;track=1;wager=2;return carBetRefusal(rivals[i][1],current())};
  verifyBid(/quicker than mine/.test(answer(0)),'Jo bets against the starting Marlin');
  verifyBid(!answer(1)&&!answer(6),'No fair first car bet');
+ verifyBid(!answer(NELL),'Nell refuses the starting Marlin');
 }
 
 // Through the screens, on both courses, with the button always enabled.
