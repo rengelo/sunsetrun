@@ -27,13 +27,13 @@ const bettors=[
 let talk=null;
 // Rivals risk their car only in a fair match, and only after losing to you for
 // cash on Cliff Road this season. Otherwise they put up cash instead.
-const fairMatch=.8;
+const fairMatch=.9;
 const roadCashWin=i=>state.season.events.some(e=>e.rival===i&&e.track===1&&e.wager===1&&e.result==='Win'&&!e.jumped);
 function carBetRefusal(car,you){
  if(!track)return 'Keys change hands on Cliff Road. Down here it’s cash.';
  const ratio=carRating(you)/carRating(car);
  if(ratio<fairMatch)return 'My keys against that? Bring a car that can run with mine.';
- if(ratio>1/fairMatch)return 'Your car would leave mine for dead. I’m keeping my keys.';
+ if(ratio>1/fairMatch)return 'Your car is quicker than mine. I’m keeping my keys.';
  if(!roadCashWin(rival))return 'Beat me for cash up here first. Then we can talk about keys.';
  return ''
 }

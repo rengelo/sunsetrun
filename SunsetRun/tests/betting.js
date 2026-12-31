@@ -32,7 +32,7 @@ const refusalFor=(i,mine,theirs,t=1)=>{
 };
 const strong=()=>car(3,0,[2,2,2,2,2,2]);
 verifyBid(/run with mine/.test(refusalFor(0,car(0),strong())),'Weak car accepted');
-verifyBid(/for dead/.test(refusalFor(0,strong(),car(0))),'Strong car accepted against a weak one');
+verifyBid(/quicker than mine/.test(refusalFor(0,strong(),car(0))),'Strong car accepted against a weak one');
 verifyBid(/for cash up here first/.test(refusalFor(0,car(0),car(0))),'Car bet before a cash win');
 for(const [note,event] of Object.entries({strip:{track:0},loss:{result:'Loss'},cars:{wager:2},jump:{jumped:true},other:{rival:1}})){
  state.season.events=[];beatForCash(0,event);
@@ -42,6 +42,14 @@ state.season.events=[];beatForCash(0);
 verifyBid(refusalFor(0,car(0),car(0))==='','Fair rematch refused');
 verifyBid(refusalFor(0,strong(),car(0))&&refusalFor(0,car(0),strong()),'Cash win skipped the match check');
 verifyBid(/Cliff Road/.test(refusalFor(0,car(0),car(0),0)),'Car bet on Pier Strip');
+
+// Winning Jo's Marlin on the first days paid for a GTO. Jo keeps the keys, the two 302 drivers do not.
+{
+ state=stock();for(const i of [0,1,6])beatForCash(i);
+ const answer=i=>{rival=i;track=1;wager=2;return carBetRefusal(rivals[i][1],current())};
+ verifyBid(/quicker than mine/.test(answer(0)),'Jo bets against the starting Marlin');
+ verifyBid(!answer(1)&&!answer(6),'No fair first car bet');
+}
 
 // Through the screens, on both courses, with the button always enabled.
 for(const course of [0,1]){
@@ -58,9 +66,9 @@ for(const course of [0,1]){
 // After a cash win, some days they agree and some days they want the car home.
 const answers=new Set();
 for(let day=1;day<25;day++){
- state=stock();state.sound=false;for(let n=0;n<day;n++)beatForCash(0);
+ state=stock();state.sound=false;for(let n=0;n<day;n++)beatForCash(1);
  state.season.events.slice(1).forEach(e=>e.wager=0);
- rival=0;track=1;wager=2;answers.add(bettingLine().refusal);
+ rival=1;track=1;wager=2;answers.add(bettingLine().refusal);
 }
 verifyBid(answers.has('')&&answers.size===2,'Answers '+[...answers]);
 console.log('PASS car bets need a fair match and a cash win, with cash counteroffers on both courses')
