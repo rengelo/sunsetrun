@@ -2,9 +2,10 @@
 
 // Ratings are out of 100. They stay with the driver through upgrades and car wagers.
 // Nerve is for the top tier: how close to the limit they drive, and how hard they
-// attack and defend. Drivers with none race exactly as the early rivals always have.
-function driverSkills(reaction,cornering,braking,racecraft,consistency,nerve=0){
- return {reaction,cornering,braking,racecraft,consistency,nerve}
+// attack and defend. One brawler goes further than anyone: Dee Knox.
+// Drivers with none race exactly as the early rivals always have.
+function driverSkills(reaction,cornering,braking,racecraft,consistency,nerve=0,brawler=false){
+ return {reaction,cornering,braking,racecraft,consistency,nerve,...brawler&&{brawler}}
 }
 const rivals=[
  ['Jo Vega',car(1,3,[0,1,0,0,0,0]),100,driverSkills(62,62,60,58,66)],
@@ -20,7 +21,7 @@ const rivals=[
  ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78,80)],
  ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73,80)],
  ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,driverSkills(94,95,96,94,95,92)],
- ['Dee Knox',car(3,2,[1,0,1,1,1,2]),490,driverSkills(91,87,94,96,89,90)],
+ ['Dee Knox',car(3,2,[1,0,1,1,2,2]),490,driverSkills(91,95,97,97,92,99,true)],
  ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84,85)],
  ['Toby Nash',car(7,3),75,driverSkills(55,55,55,55,55)],
  ['Nell Brooks',car(7,0,[1,1,0,0,0,0],94),115,driverSkills(56,55,56,55,67)],

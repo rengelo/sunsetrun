@@ -53,6 +53,8 @@ function tactics(d,r,dt,skills){
  const plan=d.plan??={mode:'line',side:0,aim:d.x,hold:0,used:false};
  const level=(skills.racecraft-55)/43;
  const press=skills.racecraft>=70,nerve=road?(skills.nerve||0)/100:0;
+ // A brawler leaves less room, attacks from further back and never stops defending.
+ const brawl=road&&skills.brawler?1:0;
  const line=racingLine(d,road,skills.cornering,skills.nerve);
  const inside=road?clamp(curvature(d.s+d.v*1.35+6)*112,-1,1):0;
  let aim=line,limit=100,avoid=0;
@@ -60,7 +62,7 @@ function tactics(d,r,dt,skills){
  // Nerve buys another defensive move once the last one is over. Each move still picks one line.
  if(nerve&&plan.used&&plan.mode==='line'){
    plan.rest=(plan.rest||0)+dt;
-   if(plan.rest>3-2.2*nerve)plan.used=false
+   if(plan.rest>(brawl?.25:3-2.2*nerve))plan.used=false
  }else plan.rest=0;
  if(a&&!a.failure){
    const gap=a.s-d.s,lead=-gap,closing=d.v-a.v;
@@ -79,7 +81,7 @@ function tactics(d,r,dt,skills){
    }
    if(plan.mode==='clear'&&!plan.hold)plan.mode='line';
    if(plan.mode==='defend'&&(lead>(press?39:34)||gap>0||(!plan.hold&&lead>8)))plan.mode='line';
-   const range=press?clamp(16+level*6+nerve*10+Math.max(0,closing)*2.85,18,65):clamp(11+level*5+Math.max(0,closing)*2.4,13,62);
+   const range=press?clamp(16+level*6+nerve*10+brawl*10+Math.max(0,closing)*2.85,18,65):clamp(11+level*5+Math.max(0,closing)*2.4,13,62);
    const abort=press?range+6:Math.max(26,closing*3+12);
    if(plan.mode==='pass'&&(lead>5.4||gap>abort||(gap>(press?16:12)&&closing<-2)))plan.mode='line';
    if(gap>4.25&&gap<range&&(!nerve||gap<14||Math.abs(inside)<.2)&&plan.mode!=='pass'&&plan.mode!=='alongside'&&(closing>-.8-nerve||gap<(press?14+6*nerve:10))){
@@ -116,7 +118,7 @@ function tactics(d,r,dt,skills){
    const settled=nerve&&road&&lead>9&&Math.abs(curvature(d.s))*112>.3;
    if(settled&&plan.mode==='defend')plan.mode='line';
    const viable=press?Math.abs(cover-d.x)>.75&&eta>1.25-.3*nerve:eta>1.35;
-   if(plan.mode==='line'&&!settled&&!plan.used&&(!nerve||lead<22)&&!d.cooldown&&lead>7-1.4*nerve&&threat&&viable&&d.v>9){
+   if(plan.mode==='line'&&!settled&&!plan.used&&(!nerve||lead<22+6*brawl)&&!d.cooldown&&lead>7-1.4*nerve&&threat&&viable&&d.v>9){
      const reach=press?Math.min(5.3,(eta-.58)*(2.65+.95*level)):Math.min(5.3,(eta-.64)*(2.1+.85*level));
      plan.block=clamp(d.x+clamp(cover-d.x,-reach,reach),-2.95,2.95);
      plan.mode='defend';plan.hold=(press?3.2:2.7)+level*1.5;plan.used=true;
@@ -131,7 +133,7 @@ function tactics(d,r,dt,skills){
    if(plan.mode==='alongside'){
      // Following a sideswipe, reclaim the lane without targeting the other car.
      aim=plan.side*2.35;
-     const room=d.retaliate>0?2.45:3.04-.3*nerve+Math.max(0,inside*plan.side)*.65;
+     const room=d.retaliate>0?2.45:3.04-.3*nerve-.3*brawl+Math.max(0,inside*plan.side)*.65;
      if(plan.side*(aim-x)<room)aim=clamp(x+plan.side*room,-3.8,3.8);
      // Reserve space for the other car's projected path as grip changes.
      const margin=plan.side*(d.x-a.x+.6*(d.vy-a.vy));
