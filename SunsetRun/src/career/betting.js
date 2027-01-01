@@ -25,10 +25,10 @@ const bettors=[
  {min:.56,extra:.28,pinks:.49,road:1.22,voice:'The Pontiac drinks premium. Make it '}
 ];
 let talk=null;
-// Rivals risk their car only when it rates from 10% below to 30% above yours, and
+// Rivals risk their car only when it rates from 10% below to 20% above yours, and
 // only after losing to you for cash on Cliff Road this season. Even then some want
 // the car home that night. Otherwise they put up cash instead.
-const carBetRange=[.9,1.3];
+const carBetRange=[.9,1.2];
 const roadCashWin=i=>state.season.events.some(e=>e.rival===i&&e.track===1&&e.wager===1&&e.result==='Win'&&!e.jumped);
 function carBetRefusal(car,you){
  if(!track)return 'Keys change hands on Cliff Road. Down here it’s cash.';

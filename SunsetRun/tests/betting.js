@@ -55,11 +55,11 @@ verifyBid(refusalFor(0,car(0),car(0))==='','Fair rematch refused');
 verifyBid(refusalFor(0,strong(),car(0))&&refusalFor(0,car(0),strong()),'Cash win skipped the match check');
 verifyBid(/Cliff Road/.test(refusalFor(0,car(0),car(0),0)),'Car bet on Pier Strip');
 
-// A rival may be up to 30% better or 10% worse. Just outside, they keep the car.
+// A rival may be up to 20% better or 10% worse. Just outside, they keep the car.
 {
  const rated=carRating,mine=car(0),theirs=car(1);let gap=1;
  carRating=c=>c.id===1?200*gap:200;
- for(const [value,ok] of [[.89,false],[.91,true],[1.29,true],[1.31,false]]){
+ for(const [value,ok] of [[.89,false],[.91,true],[1.19,true],[1.21,false]]){
   gap=value;state.season.events=[];beatForCash(0);rival=0;track=1;
   verifyBid((carBetRefusal(theirs,mine)==='')===ok,'Car bet against a rival rated '+value)
  }
