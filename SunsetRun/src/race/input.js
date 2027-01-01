@@ -7,11 +7,8 @@ function changeGear(n){
  tapeShift(race,n,throttle);
  if(engaging){
    if(race.finish){settle();return}
-   const shiftButton=$('#engage');
-   if(shiftButton){
-     if(race.auto)shiftButton.style.visibility='hidden';
-     else{shiftButton.textContent='▲';shiftButton.setAttribute?.('aria-label','Shift up')}
-   }
+   $('#engage').hidden=true;
+   if(!race.auto)$('#shifts').hidden=false;
    updateHud();return
  }
  if(failed(race.you))registerLoss();

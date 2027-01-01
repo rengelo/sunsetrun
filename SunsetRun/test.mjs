@@ -29,7 +29,7 @@ function game(chunks) {
     console, document:{querySelector(k){return box[k]??=element()},querySelectorAll(){return []},
       createElement:element,body:{}},
     localStorage:{getItem(k){return box[k]},setItem(k,v){box[k]=v}},
-    Image:class{naturalWidth=1254},window:{addEventListener(){}},location:{hash:'#test'},
+    Image:class{naturalWidth=1254},window:{addEventListener(){},matchMedia(){return {matches:false}}},location:{hash:'#test'},
     setTimeout(){},clearTimeout(){},cancelAnimationFrame(){},requestAnimationFrame(){},
     innerWidth:1360,innerHeight:768,devicePixelRatio:1,performance
   });

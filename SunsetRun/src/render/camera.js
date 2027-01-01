@@ -36,9 +36,10 @@ function roadCamera(r,back=false){
 // Composite the rear view onto the same visible surface as the track.
 // The body of the mirror is sized in drawing pixels, including its bezel.
 function mirrorBounds(){
- const compact=innerWidth<=600||width<=height;
- const room=innerWidth<=900?Math.max(.28,.92-352/innerWidth):.39;
- const w=Math.min(width*(compact?.70:Math.min(.39,room)),height*(compact?.54:.73));
+ const portrait=innerWidth<=innerHeight,compact=innerWidth<=600||portrait;
+ // Leave the pause button and a gap outside the mirror on small phones.
+ const room=portrait?Math.min(.70,.95-112/innerWidth):Math.min(.39,Math.max(.28,.92-352/innerWidth));
+ const w=Math.min(width*room,height*(compact?.54:.73));
  const h=w*mirror.height/mirror.width;
  return {x:(width-w)*.5,y:height*(compact?.02:.026),w,h}
 }
