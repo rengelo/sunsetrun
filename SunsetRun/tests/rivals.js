@@ -107,3 +107,19 @@ const nextVisit=parking(true);
 checkCar(firstVisit[2]===RAY&&nextVisit[2]===RAY&&nextVisit.some(i=>!firstVisit.includes(i)),'Ray repeat');
 for(const t of [0,1])checkCar(nextVisit.some(i=>canEarn(i,t,standingsForSeason())),'Ray blocked qualification');
 console.log('PASS daily rotation, older saves, promotions, season change and Ray eligibility');
+
+// A weak car late in July. Someone who still counts must bring a similar car.
+const nearby=[0,NELL,6,1,7];
+for(let n=0;n<300;n++){
+ state=stock();state.sound=false;state.cars=[car(1,0,[1,1,1,0,1,0])];
+ const wins=(t,count)=>nearby.concat(TOBY).map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).slice(0,count).map(([,i])=>({rival:i,track:t,wager:1,result:'Win'}));
+ state.season.events=[...wins(0,4),...wins(1,5)];
+ for(let visit=0;visit<4;visit++){
+   const lot=parking(true),q=standingsForSeason(),mine=carRating(current());
+   const ratio=i=>carRating(opponent(i)[1])/mine;
+   checkCar(lot.some(i=>(canEarn(i,0,q)||canEarn(i,1,q))&&ratio(i)>=.75&&ratio(i)<=1.25),'No similar car that counts');
+   checkCar(lot.filter(i=>ratio(i)>1.35).length<2,'Two rivals far out of reach');
+   state.season.events.push({result:'Test',wager:0})
+ }
+}
+console.log('PASS a similar car that counts, and no more than one far stronger rival');

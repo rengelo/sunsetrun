@@ -89,13 +89,20 @@ function parking(entering=false){
    const unbeaten=i=>canEarn(i,0,q)&&canEarn(i,1,q);
    add(order.find(i=>unbeaten(i)&&!yesterday.includes(i))??order.find(unbeaten));
  }
+ // First choice: a rival who still counts, in a car close to the player's.
+ const counts=i=>needed.some(t=>canEarn(i,t,q));
+ const even=ratings.filter(r=>counts(r.i)&&r.power>=player*.75&&r.power<=player*1.25).map(r=>r.i);
+ if(!ids.some(i=>even.includes(i)))add(even.find(i=>!yesterday.includes(i))??even[0]);
  if(ids.every(i=>yesterday.includes(i))){
    const open=needed.filter(t=>!covered(t));
    add(order.find(i=>!yesterday.includes(i)&&(!open.length||open.some(t=>canEarn(i,t,q)))))
  }
  for(const t of needed)if(!covered(t))add(order.find(i=>canEarn(i,t,q)));
- if(!ids.some(i=>close.includes(i)))add(close[0]);
+ if(!ids.some(i=>close.includes(i)))add(close.find(counts)??close[0]);
  if(!champ&&tier&&!ids.some(i=>challenge.includes(i)))add(challenge[0]);
+ // At most one far stronger car, while anyone nearer is around.
+ const far=ratings.filter(r=>r.power>player*1.35).map(r=>r.i);
+ for(const i of order)if(!far.includes(i)||!ids.some(j=>far.includes(j)))add(i);
  for(const i of order)add(i);
  // Ray takes the third space only. The first two can still advance each course.
  const lot=season.parking={format:40,day,tier,regular:ids,ids,prepared,history};
