@@ -24,6 +24,7 @@ function drawScene(r,g,w,h,back){
      moon(g,mx,my,mr)
    }
  }
+ if(!back)printGrain(g,w,Math.min(h,Math.ceil(H)),r.night);
  const ground=gradient(g,H,h,r.night?['#18213b','#0e1933','#090e22']:['#a05a4a','#703a36','#301f29']);
  rect(g,ground,0,H,w,h-H);
  const poses=[],step=back?-2:2,first=Math.floor((a.s-dist)/step);
@@ -121,6 +122,7 @@ function drawScene(r,g,w,h,back){
  ribbon(-railLine-.25,railLine+.25,r.night?'#1f2745':'#915643',lo,hi);
  ribbon(-6,6,r.night?'#822c33':'#bc4933',lo,hi);
  ribbon(-5.56,5.56,tint,lo,hi);
+ if(!back)roadWear(g,camera,poses,lo,hi,r.night);
  if(beam)beams44(g,beam,poses,point,lo,hi,a.s);
  for(const side of [-1,1]){
    ribbon(5.22*side,5.38*side,'#ffe9b3',lo,hi);
@@ -135,10 +137,6 @@ function drawScene(r,g,w,h,back){
   if(point(q,0).y>h*1.5)continue;
   for(let v of [-1,1]){
     if(n%4<2)lane(p,q,v*5.56,v*6,'#f7c484');
-    if(i<58){
-     const mark=Math.abs(Math.sin(n*1.96))*4.84+.27;
-     lane(p,q,v*mark,v*(mark+.025),'#ffddac19')
-    }
   }
   if(!r.track&&n%6<3)lane(p,q,-.085,.085,'#fff0c8');
   if(Math.abs(p.s-r.length)<2||p.s===4)for(let k=0;k<22;k++)lane(p,q,(k-11)*.48,(k-10)*.48,(k+n)%2?'#f8eaca':'#292332');

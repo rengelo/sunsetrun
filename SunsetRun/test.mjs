@@ -12,8 +12,9 @@ if (process.argv.includes('--standalone')) {
 
 function game(chunks) {
   const box = {};
-  const ctx = new Proxy({}, {get: () => (...args) => {
+  const ctx = new Proxy({}, {get: (_,key) => (...args) => {
     if (args.some(n => typeof n === 'number' && !Number.isFinite(n))) throw Error('Invalid geometry');
+    if (key==='createImageData') return {data:new Uint8ClampedArray(args[0]*args[1]*4)};
     return {addColorStop(){}};
   }});
   function element() {
@@ -39,7 +40,7 @@ function game(chunks) {
 
 for (const [mode,chunks] of Object.entries(pages)) {
   console.log('Testing ' + mode);
-  for (const name of ['engines','classifieds','police','music','rivals','top-tier','title','corners','lighting','wheels','landmarks','workshop','betting','starts','finish','cash','summary','economy','vandal440','gameplay','replay','log','about','wreck']) {
+  for (const name of ['engines','classifieds','police','music','rivals','top-tier','title','corners','lighting','wheels','textures','landmarks','workshop','betting','starts','finish','cash','summary','economy','vandal440','gameplay','replay','log','about','wreck']) {
     const file = 'tests/' + name + '.js';
     runInContext(read(file),game(chunks),{filename:file});
   }
