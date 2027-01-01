@@ -1,6 +1,6 @@
 // Pack the game for itch.io: node itch.mjs [label]
-// A label makes a test version, which shows a frame meter during races. It also
-// makes the same version as a single HTML file, to compare playing it directly.
+// A label makes a test version. It also makes the same version as a single HTML
+// file, to compare playing it directly.
 // Players download the split files, which are smaller than the single HTML.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { crc32, deflateRawSync } from 'node:zlib';
@@ -8,9 +8,7 @@ import { bundle } from './build.mjs';
 
 const root = new URL('./', import.meta.url), label = process.argv[2];
 const single = bundle(); // Refuses missing includes and broken scripts.
-const meter = readFileSync(new URL('meter.js', root), 'utf8');
-const mark = html => html.replaceAll(/BUILD \d+/g, label.toUpperCase()).replace(/Build \d+/, label)
-  .replace(/<\/body>(?![\s\S]*<\/body>)/, () => '<script>' + meter + '</script></body>');
+const mark = html => html.replaceAll(/BUILD \d+/g, label.toUpperCase()).replace(/Build \d+/, label);
 const list = folder => readdirSync(new URL(folder + '/', root), { recursive: true })
   .map(name => folder + '/' + name.replaceAll('\\', '/')).filter(file => statSync(new URL(file, root)).isFile()).sort();
 const code = ['index.html', ...list('src'), ...list('styles')];
