@@ -1,5 +1,5 @@
 function checkFigure(name,amount){
- const strip=article.html.split('<div class="head">')[0];
+ const strip=$('#panelTop').html.split('<div class="head">')[0];
  if(!strip.includes('<small>'+name+'</small><strong>'+money(amount)+'</strong>'))
    throw Error('Missing '+name+' '+amount+' in '+strip.slice(0,320))
 }
@@ -19,12 +19,12 @@ checkFigure('Cash',8500-cost);
 current().health=80;bench(0,0);
 checkFigure('Service',80);service();
 checkFigure('Cash',8500-cost-80);
-if(article.html.includes('<small>Service</small>'))throw Error('Stale service quote');
+if($('#panelTop').html.includes('<small>Service</small>'))throw Error('Stale service quote');
 current().fuel=10;openPage('Calendar');checkFigure('Fill tank',6);
 refuel(1);checkFigure('Cash',8500-cost-81);checkFigure('Fill tank',5);
 goDiner();pickRival(parking()[0]);pickTrack(0);pickBet(1);
 checkFigure('Bet',bettingLine().open);
 negotiate();checkFigure('Bet',talk.amount);
 goDiner();pickRival(parking()[0]);pickBet(0);
-if(article.html.includes('<small>Bet</small>'))throw Error('Stale wager');
+if($('#panelTop').html.includes('<small>Bet</small>'))throw Error('Stale wager');
 console.log('PASS car and part prices, balance after purchase, service, refuelling and wagers');
