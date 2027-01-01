@@ -25,7 +25,8 @@ Opening `index.html` directly from disk redirects to the last offline build. Use
 * Race controls, police, HUD and rewards live in `src/race/`.
 * Race replays live in `src/race/replay.js`. The race log, past seasons and career files live in `src/career/log.js`.
 * Leaderboards, sign-in and the account career live in `src/online/`. They appear only when the game runs on itch.io, at the `serviceAddress` in `service.js`. Anywhere else the game is guest only and shows none of it.
-* Music and motor sounds live in `src/audio/`. The six fixed MP3 files live in `assets/music/`. The title, garage and diner tracks loop. Victory, defeat and the championship track play once.
+* The broken windshield after a wreck lives in `src/render/windshield.js` and `styles/wreck.css`.
+* Music, motor and crash (`crash.js`) sounds live in `src/audio/`. The six fixed MP3 files live in `assets/music/`. The title, garage and diner tracks loop. Victory, defeat and the championship track play once.
 * The frame rate overlay that F opens during a race lives in `src/ui/meter.js`.
 * Layout and appearance live in `styles/`. Original image files live in `assets/`.
 

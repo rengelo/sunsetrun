@@ -25,6 +25,7 @@ function drive(d,dt,gas,brake,steer,auto,road,assist=false,hand=0,cpu=false){
  d.cut=Math.max(0,d.cut-dt);d.bump=Math.max(0,d.bump-dt);
  if(d.hit)d.hit.age+=dt;
  for(const k of ['contact','rail','cooldown','retaliate'])d[k]=Math.max(0,d[k]-dt);
+ // The verge costs grip and speed, and shakes the view. Only the rail does damage.
  d.off=Math.abs(d.x)>5.35;
  // The strip keeps its immediate throttle response.
  if(road){
@@ -140,7 +141,6 @@ function drive(d,dt,gas,brake,steer,auto,road,assist=false,hand=0,cpu=false){
  d.rollRate+=dt*(88*(d.ay/mu-d.roll)-13*d.rollRate);
  d.roll+=dt*d.rollRate;
  d.x+=d.vy*dt;
- if(d.off)damageCar(d,dt*(.46*v+.008*v*v),'Off road');
  if(!auto&&!d.failure){
    d.heat=clamp(d.heat+dt*(rpm>=6420&&gas>.7?1/3.2:-.55),0,1);
    if(d.heat>=1)d.failure={kind:'engine',cause:'Blown engine',speed:v};

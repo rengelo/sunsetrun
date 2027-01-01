@@ -19,7 +19,7 @@ function roadCamera(r,back=false){
  const cx=x0-dist*Math.sin(back?yaw:orbit),cz=z0-dist*Math.cos(back?yaw:orbit);
  const cameraY=height0+eye-slope*dist-(back&&road?a.x*curvature(a.s)*2.65:0);
  const hit=a.hit,shock=hit?hit.force*Math.max(0,1-hit.age/.38)**2:0;
- const shake=shock*Math.cos((hit?.age||0)*71)*h*.018+(a.off?.0028:a.bump?.0018:.00045)*Math.min(1,a.v/18)*Math.sin(a.s*1.35)*h;
+ const shake=shock*Math.cos((hit?.age||0)*71)*h*.018+((a.bump?.0018:.00045)*Math.sin(a.s*1.35)+(a.off?.0062*Math.sin(a.s*1.35)+.0036*Math.sin(a.s*3.7+1):0))*Math.min(1,a.v/18)*h;
  const H=back?h*.39-zoom*(slope+.012*a.pitch):horizon+zoom*(slope+.012*a.pitch)+shake;
  function proj(s){
    const t=road?station(heading,s):0;

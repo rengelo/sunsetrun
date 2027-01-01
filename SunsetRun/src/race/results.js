@@ -82,7 +82,7 @@ function settle(quit=false,rollToStop=false){
  if(race.finish?.police)return settleTicket();
  if(failed(race.you))registerLoss();
  if(!state.pending&&!quit&&!race.finish)return;
- if(state.pending){if(race.staked)radioCue='defeat';stopRace();showDamage();return}
+ if(state.pending){if(race.staked)radioCue='defeat';stopRace(true);showDamage();return}
  const jumped=!!race.finish?.jumped;
  let r=race,win=!quit&&r.finish.win,c=current(),title=win?'Race won':quit?'Forfeit':'Race lost',result='',prev=champion();
  state.races++;

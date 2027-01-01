@@ -307,6 +307,7 @@ function drive(d,dt,gas,brake,steer,auto,road,assist=false,hand=0,cpu=false){
  d.cut=Math.max(0,d.cut-dt);d.bump=Math.max(0,d.bump-dt);
  if(d.hit)d.hit.age+=dt;
  for(const k of ['contact','rail','cooldown','retaliate'])d[k]=Math.max(0,d[k]-dt);
+ // The verge costs grip and speed, and shakes the view. Only the rail does damage.
  d.off=Math.abs(d.x)>5.35;
  // The strip keeps its immediate throttle response.
  if(road){
@@ -422,7 +423,6 @@ function drive(d,dt,gas,brake,steer,auto,road,assist=false,hand=0,cpu=false){
  d.rollRate+=dt*(88*(d.ay/mu-d.roll)-13*d.rollRate);
  d.roll+=dt*d.rollRate;
  d.x+=d.vy*dt;
- if(d.off)damageCar(d,dt*(.46*v+.008*v*v),'Off road');
  if(!auto&&!d.failure){
    d.heat=clamp(d.heat+dt*(rpm>=6420&&gas>.7?1/3.2:-.55),0,1);
    if(d.heat>=1)d.failure={kind:'engine',cause:'Blown engine',speed:v};
@@ -475,11 +475,12 @@ function damageCar(d,amount,cause,speed=d.v){
  }
 }
 function hitCar(d,closing,side,cause,speed=d.v){
- const amount=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
+ const blow=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
  if(closing<.25&&speed<2)return;
- d.hit={age:0,side,force:clamp(amount/85,.09,1)};
+ d.hit={age:0,side,rail:cause==='Guardrail',force:clamp(blow/85,.09,1)};
  d.bump=.48;
- damageCar(d,amount,cause,speed);
+ // The body takes half the blow. Sound and shake keep its full force.
+ damageCar(d,blow*.5,cause,speed);
 }
 function powerShift(d,step,throttle){
  const old=d.gear;
@@ -1332,5 +1333,5 @@ function removeUpgrade(){
  save();home();workshop()
 }
 
-export const print='7c6c1774e64fd6ff';
+export const print='d14f19cdd5161d5f';
 export {replayRace,stats,missingParts,mounted,models,rivals,rivalPool,enginePaths,transmissions,courseVersion,resale,spareValue,car,firstCar,RAY};
