@@ -25,17 +25,18 @@ const bettors=[
  {min:.56,extra:.28,pinks:.49,road:1.22,voice:'The Pontiac drinks premium. Make it '}
 ];
 let talk=null;
-// Rivals risk their car only in a fair match, and only after losing to you for
-// cash on Cliff Road this season. Otherwise they put up cash instead.
-const fairMatch=.9;
+// Rivals risk their car only when it rates from 10% below to 20% above yours, and
+// only after losing to you for cash on Cliff Road this season. Even then some want
+// the car home that night. Otherwise they put up cash instead.
+const carBetRange=[.9,1.2];
 const roadCashWin=i=>state.season.events.some(e=>e.rival===i&&e.track===1&&e.wager===1&&e.result==='Win'&&!e.jumped);
 function carBetRefusal(car,you){
  if(!track)return 'Keys change hands on Cliff Road. Down here it’s cash.';
  if(!roadCashWin(rival))return 'Beat me for cash up here first. Then we can talk about keys.';
  // The rating counts weight, grip and gearbox. Say so when it disagrees with the horsepower on screen.
- const ratio=carRating(you)/carRating(car),power=stats(you).hp-stats(car).hp;
- if(ratio<fairMatch)return power>0?'You’ve got the power, but mine is the quicker car. Bring one that can run with it.':'My keys against that? Bring a car that can run with mine.';
- if(ratio>1/fairMatch)return power<0?'I’ve got more power, but yours is the quicker car up here. I’m keeping my keys.':'Your car is quicker than mine. I’m keeping my keys.';
+ const ratio=carRating(car)/carRating(you),power=stats(you).hp-stats(car).hp;
+ if(ratio>carBetRange[1])return power>0?'You’ve got the power, but mine is the quicker car. Bring one that can run with it.':'My keys against that? Bring a car that can run with mine.';
+ if(ratio<carBetRange[0])return power<0?'I’ve got more power, but yours is the quicker car up here. I’m keeping my keys.':'Your car is quicker than mine. I’m keeping my keys.';
  return ''
 }
 // Scale each cash offer once, after the original $5 rounding.
@@ -58,7 +59,7 @@ function bettingLine(){
  const open=cashBet(baseOffer);
  const min=cashBet(baseOffer*style.min);
  const max=cashBet(baseOffer*(1+style.extra+.15*roll(8)));
- const chance=clamp(style.pinks+(track?.16:0)+.17*(1-advantage)-.15*beaten,.12,.95);
+ const chance=clamp(style.pinks+(track?.26:0)+.17*(1-advantage)-.15*beaten,.12,.95);
  let refusal=carBetRefusal(car,you);
  if(!refusal&&roll(13)>chance)refusal='Not tonight. I need this car to get home.';
  if(titleRace()&&roadFinal()&&track===1)refusal='';
