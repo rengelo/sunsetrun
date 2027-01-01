@@ -11,6 +11,7 @@ function drawScene(r,g,w,h,back){
  rect(g,r.night?'#101c43':'#947583',0,0,w,Math.max(0,Math.ceil(H)+3));
  const pan=(yaw+(back?Math.PI:0))*zoom*.88;
  const tile=Math.floor(pan/w);
+ if(!back)sunset?.(g,pan,H+3);
  for(let j=tile;j<=tile+1;j++){
   const flip=Math.abs(j)%2;g.save();g.translate(Math.round(j*w-pan)+flip*w,0);
   if(flip)g.scale(-1,1);
