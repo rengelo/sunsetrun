@@ -122,6 +122,7 @@ function modelFrame(f,d,yaw,art,D=13.8,wheels=null){
  const U0=old?40:43,U1=old?1493:1490,L=4.62;
  const sx=z=>U0+(U1-U0)*z/L;
  const frontZ=old?3.85:3.76,rearZ=old?1.04:1.05;
+ const cameraX=(D+z0)*sin,cameraZ=z0-(D+z0)*cos;
  const treads=[];
  for(const sign of [-1,1]){
    for(const zc of [frontZ,rearZ]){
@@ -150,8 +151,8 @@ function modelFrame(f,d,yaw,art,D=13.8,wheels=null){
      const hub=rimPoint(0,0,0);
      const tireSide=4*(V0*side.width+U-95);
      const inner=point(0,-sign*half,0,966,old?1192:545);
-     // Project the camera onto the steered axle to select the visible cap.
-     const alongAxle=sign*(dx*((D+z0)*sin-xx)-dz*((D+z0)*cos+zc-z0));
+     // The axle follows the across direction in point(): (dx, 0, -dz).
+     const alongAxle=sign*(dx*(cameraX-xx)-dz*(cameraZ-zc));
      const outside=alongAxle>half;
      const rings=wheels?[]:null;
      for(let j=0;j<28;j++){
