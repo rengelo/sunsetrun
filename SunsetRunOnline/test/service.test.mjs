@@ -330,6 +330,12 @@ test('scores under review', async t => {
     const q = await make('debtor', { cash: -6000, cars: [STRONG] }); await timed(q, { you: STRONG }); assert.ok(await surplusOf(q) > 2000);
     for (const x of [p, q]) assert.equal((await board('strip', x.key)).me, null);
   });
+  await t.test('a stake no rival would offer does not explain a fortune', async () => {
+    const p = await make('roller'); let got;
+    do { await db.prepare('UPDATE players SET uses=0').run(); p.cars = [FIRST]; p.cash = 450; got = await p.race(0, 0, 1, { you: STRONG, stake: 50000 }); } while (got.entry.o !== 'W');
+    await db.prepare('UPDATE careers SET surplus=0 WHERE id=?').bind(p.career.id).run();
+    p.cash = 50450; await timed(p, { you: FIRST }); assert.ok(await surplusOf(p) > 45000);
+  });
   await t.test('a won car counts at its own value', async () => {
     // Jo's Marlin is worth under $1,000. It cannot explain a Stingray.
     const p = await make('winner', { cash: 1000 }); let got;

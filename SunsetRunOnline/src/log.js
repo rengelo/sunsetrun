@@ -8,11 +8,15 @@
 // r: rival, t: course, w: 0 test, 1 cash, 2 cars, s: stake
 // c: car model, hp: power at the start, cs: finish in 1/100 s, v: course version
 
-import { courseVersion as COURSE } from './engine.js';
+import { courseVersion as COURSE, rivals } from './engine.js';
 export { COURSE };
 
 export const SEASON = 30, RAY = 4, RIVALS = 18, WINS = 8, RAY_HP = 400, TITLE_MONEY = 2000;
 export const MAX_HP = [390, 245, 465, 560, 425, 550, 535, 270];
+
+// The most a rival can ever put up, from the game's bettingLine() with room to
+// spare. A log could claim any stake, so count winnings up to this only.
+export const maxStake = (r, t) => Math.ceil(.7 * rivals[r][2] * (t ? 1.35 : 1) * 1.14 * 1.22 * 1.55) + 10;
 
 const whole = (x, low, high) => Number.isInteger(x) && x >= low && x <= high;
 const RESULTS = [['S', 'T', 'P'], ['S', 'W', 'L', 'O', 'P'], ['S', 'W', 'L', 'O', 'P']];

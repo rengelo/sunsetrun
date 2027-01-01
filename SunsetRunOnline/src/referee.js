@@ -3,6 +3,7 @@
 // than a free Worker request allows.
 import { DurableObject } from 'cloudflare:workers';
 import * as game from './engine.js';
+import { maxStake } from './log.js';
 
 const whole = (x, low, high) => Number.isInteger(x) && x >= low && x <= high;
 const number = (x, low, high) => typeof x === 'number' && x >= low && x <= high;
@@ -47,7 +48,7 @@ export function surplus(save, log, won = {}, you) {
   const worth = (cars.some(c => JSON.stringify(readCar(c)) === raced) ? cars : [...cars, you]).reduce((sum, c) => sum + game.resale(c, true), 0) +
     (Array.isArray(save.spares) ? save.spares : []).reduce((sum, p) => sum + game.spareValue(p, true), 0) + Math.max(0, Number(save.cash));
   let earned = 450 + game.resale(game.firstCar(), true);
-  log.forEach((e, i) => { if (e.o === 'W') earned += e.w === 1 ? e.s : e.w === 2 ? (won[i] ?? bestPrize(e.r)) + (e.r === game.RAY ? 2000 : 0) : 0; });
+  log.forEach((e, i) => { if (e.o === 'W') earned += e.w === 1 ? Math.min(e.s, maxStake(e.r, e.t)) : e.w === 2 ? (won[i] ?? bestPrize(e.r)) + (e.r === game.RAY ? 2000 : 0) : 0; });
   return Number.isFinite(worth) ? Math.max(0, Math.round(worth - earned * 1.1 - 300)) : 1e6;
 }
 
