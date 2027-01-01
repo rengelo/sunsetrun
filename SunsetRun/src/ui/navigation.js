@@ -23,11 +23,20 @@ function cashStrip(amounts,closable=false){
  const close=closable?'<button aria-label="Close" onclick="closePage()">'+icon('close')+'</button>':'';
  return '<div class="cashStrip"><div class="figures" aria-live="polite">'+figures+'</div>'+close+'</div>'
 }
-function panel(title,body,sub='Garage',closable=true,amounts={}){
- article.className='';
- const top=article.scrollTop;modal.hidden=false;venue.inert=true;$('#garage').inert=true;
- article.innerHTML=cashStrip(amounts,closable)+`<div class="head"><div><small>${sub}</small><h1>${title}</h1></div></div>${body}`;
+function showDialog(heading,body,style=''){
+ const top=article.scrollTop;
+ modal.hidden=false;modal.className=style;venue.inert=true;$('#garage').inert=true;
+ $('#panelTop').innerHTML=heading;
+ article.innerHTML=body;
+ $('#panelBottom').innerHTML='';
+ // Keep panel navigation and actions outside the scrolling content. Controls
+ // nested in a list or form stay with the items they operate on.
+ for(const el of document.querySelectorAll('article > .tabs, article > .raceDate'))$('#panelTop').append(el);
+ for(const el of document.querySelectorAll('article > .tank, article > .bar'))$('#panelBottom').append(el);
  article.scrollTop=top;
+}
+function panel(title,body,sub='Garage',closable=true,amounts={}){
+ showDialog(cashStrip(amounts,closable)+`<div class="head"><div><small>${sub}</small><h1>${title}</h1></div></div>`,body)
 }
 function closePage(){
  if(launching)return;

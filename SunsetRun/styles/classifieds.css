@@ -16,10 +16,7 @@
 .adFilters{gap:4px}}
 @media(max-width:374px){.adFilters button,.adFilters select{padding-left:4px;padding-right:4px;font-size:13px}}
 @media(min-width:701px) and (max-height:850px){
- article:has(.adFilters){--pad:26px;padding-bottom:20px}
- article:has(.adFilters) .head{margin-bottom:10px}
  .adgrid .ad{min-height:77px;padding:8px}
- .paper:has(.adFilters)+.bar{margin-top:12px;padding-top:12px}
 }
 .adgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:2px solid}
 .ad{display:flex;align-items:center;text-align:left;gap:12px;padding:14px 10px;min-height:96px;border-bottom:1px solid #625847}

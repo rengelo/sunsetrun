@@ -1,7 +1,8 @@
 .qualLine{display:grid;grid-template-columns:1.27fr 1fr 1fr;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:4px 0;font-size:14px}
 .qualRows{margin-top:12px}
 .standings .rayRow{margin-top:5px}
-@media(min-width:821px){.qualRows{max-height:36vh;overflow-y:auto;scrollbar-color:#6b6c71 #161920;padding-right:6px}
+@media(min-width:821px){.qualRows{max-height:48vh;overflow-y:auto;padding-right:6px}
+.qualLine{padding-block:clamp(2px,calc(1vh - 7px),4px)}
 .qualHead{position:sticky;top:0;background:#191e26;z-index:1}}
 .qualLine>:not(:first-child){text-align:right}
 .qualLine span:not(:first-child){color:#c6cbd4}

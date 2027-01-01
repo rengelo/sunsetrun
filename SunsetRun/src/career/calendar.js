@@ -72,8 +72,8 @@ function calendar(month=+(nowDate()[0]==='August')){
  const ray='<div class="rayRow"><div class="stat"><span>'+rivals[4][0]+'</span><b>'+status+'</b></div><em class="rayAdvice">“'+rayAdvice(q)+'”</em></div>';
  const message=n?(won?'Title secured. The rest of the summer is yours to race.':qualified(q)?'Ray usually stops by. Beat him for cash on Pier Strip, then for cars on Cliff Road. He returns for the road final and the last two days. The title pays '+money(titleBonus)+'.':rayRequirements+' Bet cash on the strip and cash or cars on the road.'):
  (won?'You won the county title.':'The championship deadline passed without a title.')+' Start the next season with your cars, spares, cash and records. Qualification starts over.';
- const right='<div class="standings"><small>'+seasonGoal(q)+'</small>'+ray+'<p class="note plan">'+message+'</p>'+standings+'</div>';
- const left='<div>'+stage+'<p class="note plan">One day per start. Tests give no credit. Out means a crash or retirement. Jail costs the next three race days.</p></div>';
+ const right='<div class="standings"><small>'+seasonGoal(q)+'</small>'+ray+standings+'</div>';
+ const left='<div>'+stage+'<p class="note plan">One day per start. Tests give no credit. Out means a crash or retirement. Jail costs the next three race days.</p><p class="note">'+message+'</p></div>';
  const tank='<div class="tank"><div><small>'+models[current().id].name+' / Fuel</small><b>'+gallons()+' of 16 gal</b></div><div class="row">'+fuelButtons()+'</div></div>';
  panel(n?'Championship calendar':won?'Season won':'Season over','<div class="grid">'+left+right+'</div>'+tank+
  bar(btn('Garage','closePage()'),n?btn('Race night',"openPage('Race')",true):btn('Start July '+(year+1),'nextSeason()',true)),'Deadline '+lastDate+', '+year,true,fuelQuote());

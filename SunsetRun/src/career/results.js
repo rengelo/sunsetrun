@@ -15,15 +15,13 @@ function emptyGarage(rayWon=false){
 }
 // Results have their own poster layout. Keep the timing slip available on demand.
 function ending({amounts,title,kicker,lead,story,actions,details='',scene='',style='loss',remark=''}){
- modal.hidden=false;venue.inert=true;$('#garage').inert=true;
- article.className='aftermath';
  const words=title.split(' ');
  const extra=details?'<details class="slip"><summary>Race details</summary><div>'+details+'</div></details>':'';
- article.innerHTML=cashStrip(amounts)+'<section class="ending '+style+'"><div class="endArt" aria-hidden="true">'+scene+'</div>'+
+ showDialog(cashStrip(amounts),'<section class="ending '+style+'"><div class="endArt" aria-hidden="true">'+scene+'</div>'+
  '<div class="endCopy"><div class="endKicker"><i></i>'+kicker+'</div>'+
  '<h1 aria-label="'+title+'"><span>'+words[0]+'</span> <span>'+words.slice(1).join(' ')+'</span></h1>'+
- '<div class="endLead">'+lead+'</div><p class="endStory">'+story+'</p>'+remark+extra+'</div>'+
- '<div class="endActions">'+actions+'</div></section>';
+ '<div class="endText"><div class="endLead">'+lead+'</div><p class="endStory">'+story+'</p>'+remark+'</div>'+extra+'</div>'+
+ '<div class="endActions">'+actions+'</div></section>','aftermath');
  article.scrollTop=0
 }
 const rayRemark='<blockquote class="rayRemark"><cite>Ray Silva</cite>“You gotta check this engine and tires, buddy.”</blockquote>';

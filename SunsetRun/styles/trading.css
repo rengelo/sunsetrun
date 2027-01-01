@@ -13,7 +13,6 @@
 .offers>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
 .offers button{flex:1;padding:8px}
 .dealInfo{margin-top:14px}
-.dealInfo+.bar{margin-top:14px;padding-top:14px}
 @media(max-width:540px){.negotiation{grid-template-columns:1.15fr 1fr}
 .dealCar,.dealPrice{padding:10px 5px}
 .dealCar strong{font-size:18px}
@@ -23,8 +22,8 @@
 .offers>div{gap:4px}
 .offers button{padding:5px;font-size:16px}
 .bids{padding:10px 12px}
-.dealInfo+.bar .row{width:100%}
-.dealInfo+.bar .btn{flex:auto}
+.dialog:has(.dealInfo) .bar .row{width:100%}
+.dialog:has(.dealInfo) .bar .btn{flex:auto}
 .dealCar .carArt{width:100%}}
 
 
