@@ -44,7 +44,9 @@ function glPainter(canvas){
    }
    program=build(`layout(location=0)in vec2 p;layout(location=1)in vec2 t;layout(location=2)in vec4 c;layout(location=3)in float k;
 uniform vec3 size;out vec2 uv;out vec4 tone;out float keep;
-void main(){uv=t;tone=c;keep=k;gl_Position=vec4((p/size.xy*2.-1.)*vec2(1.,size.z),0.,1.);}`,
+// k is zero for additive light, one for flat art, or twice the camera
+// depth (at least .5 m) for perspective-correct road texture coordinates.
+void main(){uv=t;tone=c;keep=min(k,1.);gl_Position=vec4((p/size.xy*2.-1.)*vec2(1.,size.z),0.,1.)*max(1.,k);}`,
    `precision mediump float;in highp vec2 uv;in vec4 tone;in float keep;uniform sampler2D art;out vec4 result;
 void main(){result=texture(art,uv,-.7)*tone;result.a*=keep;}`);
    // Car panels: depth decides what is in front, and the paint sheet's own
@@ -281,6 +283,13 @@ result=vec4(min(paint*light,1.),1.);}`);
        const small=a.length===4&&source instanceof ImageBitmap&&source.width<=400&&Math.abs(a[3]*m[3])<=48&&Math.abs(a[2]*m[0])<=84&&thumb(source);
        place(small||picture(source),...a)
      },
+     roadBand(source,a,b,c,d,top,bottom,zoom){
+       batch(picture(source).tex);
+       const tone=pack(1,1,1,1);
+       const put=(p,u,v)=>vertex(p.x,p.y,u,v,tone,2*zoom/p.k);
+       put(a,0,top);put(b,1,top);put(c,0,bottom);
+       put(c,0,bottom);put(b,1,top);put(d,1,bottom)
+     },
      // A car body, set up as panels in f.mesh and painted before the road.
      holds:f=>pictures.has(f),
      model(f){
@@ -368,10 +377,10 @@ result=vec4(min(paint*light,1.),1.);}`);
      if(typeof style==='string')return {tone:pack(...color(style)),row:0};
      return {tone:pack(1,1,1,1),row:ramp(style.stops),style,scale:1/(style.dx**2+style.dy**2||1)}
    }
-   function vertex(x,y,u,v,tone){
+   function vertex(x,y,u,v,tone,k=light?0:1){
      if((count+1)*WORDS>floats.length){const more=new Float32Array(floats.length*2);more.set(floats);floats=more;tones=new Uint32Array(floats.buffer)}
      const i=count++*WORDS;
-     floats[i]=x;floats[i+1]=y;floats[i+2]=u;floats[i+3]=v;tones[i+4]=tone;floats[i+5]=light?0:1
+     floats[i]=x;floats[i+1]=y;floats[i+2]=u;floats[i+3]=v;tones[i+4]=tone;floats[i+5]=k
    }
    function corner(p,i,ink){
      const x=p[i],y=p[i+1],s=ink.style;
