@@ -12,7 +12,6 @@ function save(){try{localStorage.setItem(online.slot(),JSON.stringify(state))}ca
 const current=()=>state.cars[state.active];
 const paintFilter=c=>c.paint===BLACK?'grayscale(1) brightness(.82) contrast(1.46)':c.paint===5?'grayscale(1) brightness(1.7)':'hue-rotate('+hues[c.paint]+'deg)';
 
-// June is a fixed length season. The signed entry is saved before the launch.
 function migrateCareer(data){
  data.musicLevel??=35;data.engineLevel??=100;
  delete data.auto; // Shifting follows the fitted gearbox, even on older saves.
@@ -24,7 +23,10 @@ function migrateCareer(data){
    data.season={year:1973,events:[],legacy:true}
  }
  // Days raced before the log existed cannot be checked, so the log starts today.
- data.career??=newCareer((data.season.year-1973)*30+data.season.events.length,data.season.events.length);
+ // Seasons once had 30 days. Finished ones keep that length, the open one grows to 60.
+ const short=data.season.year-1973;
+ data.career??=newCareer(short*shortDays+data.season.events.length,data.season.events.length,short);
+ data.career.short??=short;
  // Older careers have course badges but no separate final stage. Keep earned titles.
  if(data.season.finalStep==null)data.season.finalStep=(data.badges&768)===768?2:(data.badges&256)?1:0;
  // Installed engines inherit the host model. Bind older loose engines once,

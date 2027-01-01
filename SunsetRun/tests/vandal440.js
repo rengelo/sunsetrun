@@ -68,13 +68,13 @@ function budgetDates(seed,perfect){
 for(const perfect of [false,true]){
  const trials=Array.from({length:40},(_,i)=>budgetDates(i+1,perfect));
  const report=['3base','3limit','5base','5limit'].map(key=>{
-   const days=trials.map(d=>d[key]??31).sort((a,b)=>a-b);
-   // 31 means not this season. A careful driver without upgrades may need two.
+   const days=trials.map(d=>d[key]??61).sort((a,b)=>a-b);
+   // 61 means not this season. A careful driver without upgrades may need two.
    check440(days.every(day=>day>1)&&(!perfect||days[20]<=30),'Unreachable or free '+key);
    return [days[0],(days[19]+days[20])/2]
  });
  check440(report[0][1]<=report[2][1]&&report[1][1]<=report[3][1],'440 takes longer than Stingray');
- console.log('PASS SR058 '+(perfect?'all wins':'75% wins')+', June first/median, 440 ask/deal, Stingray ask/deal',report);
+ console.log('PASS SR058 '+(perfect?'all wins':'75% wins')+', race day first/median, 440 ask/deal, Stingray ask/deal',report);
 }
 // The old route to an early 440 was two car bets by June 3. Rivals now refuse
 // both until they lost for cash on Cliff Road.

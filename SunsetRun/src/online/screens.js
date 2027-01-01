@@ -1,7 +1,7 @@
 "use strict";
 
 const safe=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const boardNames=['Beat Ray','Pier Strip','Cliff Road'],boardKeys=['title','strip','road'];
+const boardNames=['Beat Ray','Pier Strip','Cliff Road','Total earnings'],boardKeys=['title','strip','road','earnings'];
 let boardTab=0,signInKey=null,choices=null;
 const seconds=cs=>(cs/100).toFixed(2)+' s';
 
@@ -13,21 +13,25 @@ async function fill(name,work){
 }
 function leaderboards(){
  const who=online.signedIn?btn(safe(online.name||'Profile'),"openPage('Account')"):btn('Sign in',"openPage('Account')",true);
- const rule=['Fewest career days from June 1 to the title. Ties go to the lower horsepower, then the faster Cliff Road final.','Fastest finish. Any car.','Fastest finish. Any car.'][boardTab];
+ const rule=['Fewest career days from July 1 to the title. Ties go to the lower horsepower, then the faster Cliff Road final.','Fastest finish. Any car.','Fastest finish. Any car.','Most cash won in one career: bets won in confirmed races, plus title bonuses. Losses are not taken off, and car sales do not count.'][boardTab];
  panel('Leaderboards',tabs(boardNames,boardTab,'pickBoard')+'<p class="note">'+rule+'</p><div id="onlineBox" class="board" aria-live="polite"><p class="note">Loading</p></div>'+
    bar('<span class="note">The service drives every ranked race again to confirm it.</span>',who),'Pacific County');
  fill('Leaderboards',async()=>{
    const {rows,me,review,reviews}=await online.call('GET','/boards/'+boardKeys[boardTab]);
    const top=(reviews==null?'':'<div class="row">'+btn('Scores to review ('+reviews+')',"openPage('Review')")+'</div><br>')+(review?reviewNote(review):'');
    if(!rows.length)return top+'<p class="note">Nobody here yet. '+(online.signedIn?'Go and race.':'Sign in to set the first mark.')+'</p>';
-   const head='<div class="boardRow boardHead"><span>#</span><span>Driver</span>'+(boardTab?'<span>Time</span>':'<span>Days</span>')+'<span>Power</span><span>'+(boardTab?'Car':'Final')+'</span></div>';
-   const show=x=>'<button class="boardRow'+(me&&x.player===me.player?' mine':'')+'" onclick="driverCard(\''+safe(x.player)+'\')"><span>'+x.rank+'</span><span>'+safe(x.name)+'</span><b>'+(boardTab?seconds(x.cs):x.days)+'</b><span>'+x.hp+' hp</span><span>'+(x.surplus?'! ':'')+(boardTab?models[x.car].name:seconds(x.cs))+'</span></button>';
+   const titles=boardTab===0,cash=boardTab===3;
+   const names=cash?['Earnings','Races','Titles']:titles?['Days','Power','Final']:['Time','Power','Car'];
+   const head='<div class="boardRow boardHead"><span>#</span><span>Driver</span>'+names.map(n=>'<span>'+n+'</span>').join('')+'</div>';
+   const cells=x=>cash?[money(x.money),x.races,x.titles]:titles?[x.days,x.hp+' hp',(x.surplus?'! ':'')+seconds(x.cs)]:[seconds(x.cs),x.hp+' hp',models[x.car].name];
+   const values=([main,...rest])=>'<b>'+main+'</b>'+rest.map(v=>'<span>'+v+'</span>').join('');
+   const show=x=>'<button class="boardRow'+(me&&x.player===me.player?' mine':'')+'" onclick="driverCard(\''+safe(x.player)+'\')"><span>'+x.rank+'</span><span>'+safe(x.name)+'</span>'+values(cells(x))+'</button>';
    return top+head+rows.map(show).join('')+(me&&!rows.some(x=>x.player===me.player)?show(me):'')
  })
 }
 // Honest players rarely see this, so it says what happened and that racing goes on.
 function reviewNote(x){
- const score='Your '+(boardTab?'time of '+seconds(x.cs):'title in '+x.days+' days');
+ const score='Your '+(boardTab===3?'total of '+money(x.money):boardTab?'time of '+seconds(x.cs):'title in '+x.days+' days');
  return '<p class="note" role="status">'+(x.rejected?score+' was reviewed and not accepted for this board.':
    score+' is under review and not on the board yet. Your garage is worth more than your winnings explain, so a moderator takes a look first. You can keep racing.')+'</p>'
 }
@@ -52,7 +56,7 @@ function reviewScores(){
    reviewList=[...waiting,...rejected];
    const card=(x,i)=>{
      const scores=(x.title?line('Beat Ray',x.title.days+' days · '+x.title.hp+' hp · '+models[x.title.car].name):'')+
-       x.best.map((b,t)=>b?line(boardNames[t+1],seconds(b.cs)+' · '+b.hp+' hp · '+models[b.car].name):'').join('');
+       x.best.map((b,t)=>b?line(boardNames[t+1],seconds(b.cs)+' · '+b.hp+' hp · '+models[b.car].name):'').join('')+(x.earnings?line('Total earnings',money(x.earnings.money)):'');
      const no=i<waiting.length;
      return '<h3>'+safe(x.name)+'</h3>'+scores+line('Unexplained',x.surplus>=1e6?'Garage unreadable':money(x.surplus))+line('Career',x.races+' races · '+x.wins+' wins')+
        '<div class="row">'+btn('Approve','decideScore('+i+',true)',no)+(no?btn('Reject','decideScore('+i+',false)'):'')+'</div><br>'
@@ -167,7 +171,7 @@ function useTheirs(career){
  online.adopt(career);openCareer(data);
  if(current()&&!state.pending&&!state.ticketOpen&&!state.season.crown?.pending){page='Welcome';panel('Welcome back','<p>'+safe(online.name)+', your account career is loaded.</p>'+careerLines(state)+bar('',btn('Garage','closePage()',true)),'Account')}
 }
-const careerLines=c=>line('Date','June '+Math.min(30,c.season.events.length+1)+', '+c.season.year)+line('Cash',money(c.cash))+line('Cars',c.cars.length)+line('Wins',c.wins);
+const careerLines=c=>line('Date',nowDate(c.season).join(' ')+', '+c.season.year)+line('Cash',money(c.cash))+line('Cars',c.cars.length)+line('Wins',c.wins);
 function choose2(local,theirs,from){
  choices={local,theirs,from};page='Choose';article.scrollTop=0;
  const remote=readCareer(theirs.save);

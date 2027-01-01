@@ -2,7 +2,7 @@
 (()=>{
 function ensure(condition, message) { if(!condition) throw Error(message) }
 ensure(models.length===8 && rivals[RAY][1].paint===BLACK, 'Car roster or Ray paint');
-ensure(remaining()===30 && state.cash===450,'New season');
+ensure(remaining()===60 && state.cash===450,'New season');
 ensure(landscapePlots(0).length>0 && landscapePlots(1).length>0, 'Scenery');
 const controls={gas:1,brake:0,steer:0,hand:0};
 for(let course=0;course<=1;course++){
@@ -37,7 +37,7 @@ console.log('Player countdown, launch, finish and rollout passed.');
 state=stock();wager=0;track=0;
 const startCash=state.cash;
 const event=recordStart(0);
-ensure(remaining()===29 && gallons()===14.5 && state.cash===startCash && event.testInProgress,'Free run accounting');
+ensure(remaining()===59 && gallons()===14.5 && state.cash===startCash && event.testInProgress,'Free run accounting');
 ensure(JSON.parse(localStorage.getItem(key)).season.events.length===1,'Save failed');
 console.log('Free run accounting and save passed.');
 })();

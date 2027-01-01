@@ -232,9 +232,38 @@ test('cheating', async t => {
   });
 });
 
+test('careers from 30 day seasons', async t => {
+  const win = (r, track = 0) => ({ o: 'W', r, t: track, w: 1, s: 10, c: 5, hp: 550, cs: 3000, v: 1 }), filler = { o: 'T', r: 0, t: 0, w: 0, s: 0, c: 5, hp: 550 };
+  const quick = [15, 0, 16, 6, 1, 7, 5, 2].flatMap(r => [win(r), win(r, 1)]), ray = { ...win(4) };
+  const fill = (log, n) => [...log, ...Array(n - log.length).fill(filler)];
+  // [name, log stored by the old game, finished short seasons, log after the update, status]
+  for (const [name, old, short, more, status] of [
+    ['mid-first', fill([], 18), 0, [filler], 200], ['season-over', fill([], 30), 0, [filler], 200],
+    ['long-first', fill(quick, 30), 0, [ray], 200], ['second', fill([], 41), 1, [filler], 200],
+    ['reset-wins', fill(quick, 30), 1, [ray], 422], ['too-few', fill([], 75), 0, [filler], 422], ['too-many', fill([], 18), 2, [filler], 422],
+    ['old-game', fill(quick, 31), undefined, [filler], 200], ['old-reset', fill(quick, 30), undefined, [ray], 422]
+  ]) await t.test(name, async () => {
+    const p = new Player(await signIn(name)); p.career.log = structuredClone(old);
+    assert.equal((await p.save()).status, 200);
+    if (short !== undefined) p.career.short = short;
+    p.career.log.push(...more); const got = await p.save();
+    assert.equal(got.status, status, JSON.stringify(got));
+    if (status === 200 && short !== undefined) {
+      p.cash++; assert.equal((await p.save()).status, 200);
+      p.career.short++; assert.equal((await p.save()).status, 422, 'the count is fixed');
+    }
+  });
+  await t.test('a new career has 60 day seasons', async () => {
+    const p = new Player(await signIn('newcomer')); p.career.short = 0;
+    p.career.log = [...fill(quick, 59), ray]; assert.equal((await p.save()).status, 200);
+    const q = new Player(await signIn('latecomer')); q.career.short = 0;
+    q.career.log = [...fill(quick, 60), ray]; assert.equal((await q.save()).status, 422);
+  });
+});
+
 test('titles', async t => {
   const order = [15, 0, 16, 6, 1, 7, 5, 2];
-  const again = async (p, ...race) => { let got; do { await db.prepare('UPDATE players SET uses=0').run(); got = await p.race(...race); } while (got.run && got.entry.o !== 'W' && p.career.log.length < 29); return got; };
+  const again = async (p, ...race) => { let got; do { await db.prepare('UPDATE players SET uses=0').run(); got = await p.race(...race); } while (got.run && got.entry.o !== 'W' && p.career.log.length < 59); return got; };
   const qualify = async (p, options) => { for (const r of order) for (const track of [0, 1]) await again(p, r, track, 1, options); };
   const champion = new Player(await signIn('champion'));
   await t.test('a full career ranks by its calendar days', { timeout: 120000 }, async () => {
@@ -248,11 +277,17 @@ test('titles', async t => {
     const totals = await api(null, 'GET', '/players/' + me.player);
     assert.equal(totals.titles, 1); assert.equal(totals.money, (champion.career.log.filter(e => e.o === 'W').length - 1) * 10 + 2000);
   });
+  await t.test('confirmed winnings rank on the earnings board', async () => {
+    const { me, rows } = await board('earnings', champion.key);
+    assert.equal(me.money, (champion.career.log.filter(e => e.o === 'W').length - 1) * 10 + 2000);
+    assert.equal(me.titles, 1); assert.equal(me.rank, 1); assert.deepEqual(rows.map(r => r.money), rows.map(r => r.money).sort((a, b) => b - a));
+    assert.equal(me.owed, undefined);
+  });
   await t.test('one unconfirmed win keeps the title off the board', async () => {
     const p = new Player(await signIn('shortcut')), log = structuredClone(champion.career.log);
     p.career.log = log; const got = await p.save();
     assert.equal(got.status, 200); assert.equal((await board('title', p.key)).me, null);
-    assert.equal((await board('strip', p.key)).me, null);
+    assert.equal((await board('strip', p.key)).me, null); assert.equal((await board('earnings', p.key)).me, null);
   });
   await t.test('a garage richer than its winnings is flagged for the moderator only', async () => {
     await db.prepare("UPDATE players SET admin=1 WHERE name='champion'").run();
@@ -329,6 +364,23 @@ test('scores under review', async t => {
     const p = await make('borrower'); await timed(p, { you: STRONG }); assert.ok(await surplusOf(p) > 2000);
     const q = await make('debtor', { cash: -6000, cars: [STRONG] }); await timed(q, { you: STRONG }); assert.ok(await surplusOf(q) > 2000);
     for (const x of [p, q]) assert.equal((await board('strip', x.key)).me, null);
+  });
+  await t.test('a stake no rival would offer does not explain a fortune', async () => {
+    const p = await make('roller'); let got;
+    do { await db.prepare('UPDATE players SET uses=0').run(); p.cars = [FIRST]; p.cash = 450; got = await p.race(0, 0, 1, { you: STRONG, stake: 50000 }); } while (got.entry.o !== 'W');
+    await db.prepare('UPDATE careers SET surplus=0 WHERE id=?').bind(p.career.id).run();
+    p.cash = 50450; await timed(p, { you: FIRST }); assert.ok(await surplusOf(p) > 45000);
+  });
+  await t.test('held earnings keep growing, and show once approved', async () => {
+    const p = await make('earner', { cash: 90000 }), log = () => p.career.log.filter(e => e.o === 'W').length * 10;
+    const win = async () => { const had = log(); while (log() === had) { await db.prepare('UPDATE players SET uses=0').run(); await p.race(15, 0, 1); } };
+    await win(); assert.equal((await board('earnings', p.key)).me, null); assert.equal((await board('earnings', p.key)).review.money, 10);
+    await win(); assert.equal((await board('earnings', p.key)).review.money, 20);
+    const row = find((await list()).waiting, p); assert.equal(row.earnings.money, 20); await decide(row, true);
+    assert.equal((await board('earnings', p.key)).me.money, 20);
+    await win(); const { me, review } = await board('earnings', p.key); assert.equal(me.money, 30); assert.equal(review, null);
+    await api(mod.key, 'POST', '/admin/hide', { what: 'earnings', id: me.player, hidden: true });
+    assert.ok(!(await board('earnings')).rows.some(r => r.name === 'earner'));
   });
   await t.test('a won car counts at its own value', async () => {
     // Jo's Marlin is worth under $1,000. It cannot explain a Stingray.

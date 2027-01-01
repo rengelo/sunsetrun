@@ -1,7 +1,7 @@
 // One active career per account. "rev" stops two copies from overwriting each
 // other, and "device" makes the latest device the only one that saves.
 import { HttpError, json, now, readJson } from './http.js';
-import { BadLog, continues, readLog } from './log.js';
+import { BadLog, continues, readLog, seasonOf } from './log.js';
 import { better, post } from './reviews.js';
 
 const LIMIT = 400_000, KEEP = 30 * 86_400_000, PER_MINUTE = 30;
@@ -45,11 +45,15 @@ function parse(text) {
   if (typeof text === 'string') try { data = JSON.parse(text); } catch { /* reported below */ }
   const career = data?.career;
   if (!career || !/^[\w-]{16,40}$/.test(career.id || '') || !Array.isArray(career.log)) throw new HttpError(400, 'Unreadable career.');
-  return { id: career.id, start: career.start, log: career.log };
+  return { id: career.id, start: career.start, short: career.short, log: career.log };
 }
 
 const refuse = message => new HttpError(409, message, 'version');
-const date = (start, i) => 'June ' + ((start + i) % 30 + 1) + ', ' + (1973 + Math.floor((start + i) / 30));
+// The game's calendar: race days run from July 1.
+const date = (career, i) => {
+  const { season, first } = seasonOf(career.start + i, career.short), n = career.start + i - first;
+  return (n < 31 ? 'July ' + (n + 1) : 'August ' + (n - 30)) + ', ' + (1973 + season);
+};
 
 export async function put(request, env, player) {
   const body = await readJson(request, LIMIT);
@@ -78,7 +82,7 @@ export async function put(request, env, player) {
       if (entry.cs !== undefined) {
         const { ok, why } = await referee().judge({ entry, setup: race.setup, seed: race.seed, tape: body.proof, elapsed: time - race.at });
         if (ok) proven.add(race.day);
-        else unproven = 'Your race on ' + date(next.start, race.day) + ' ' + why + ', so it does not count for the leaderboards.';
+        else unproven = 'Your race on ' + date(next, race.day) + ' ' + why + ', so it does not count for the leaderboards.';
       }
       race = null;
     }
@@ -99,7 +103,7 @@ export async function put(request, env, player) {
   const flagged = surplus > Math.max(0, stored?.cleared || 0);
   const held = flagged ? await better(env, player.id, score) : null;
 
-  const rev = (stored?.rev || 0) + 1, log = JSON.stringify({ start: next.start, log: next.log });
+  const rev = (stored?.rev || 0) + 1, log = JSON.stringify({ start: next.start, short: next.short, log: next.log });
   // The revision in the condition decides a race between two requests.
   const saved = await env.DB.prepare(
     `INSERT INTO careers (id,player,rev,save,log,races,wins,titles,money,updated,proven,race,surplus,won,held) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)
