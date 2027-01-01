@@ -146,7 +146,7 @@ footer{bottom:4%}
 .chip{width:30px;height:30px}}
 @media(max-height:1040px){
  .dialog{--gap:10px}
- .head h1{font-size:clamp(28px,5vh,48px)}
+ .head h1{font-size:min(clamp(28px,5vh,48px),9.6vw)}
  article>.grid .stat{padding-block:8px}
  .dialog .choice{padding-block:9px}
  .dialog .tabs{margin:5px 0 8px}
