@@ -49,7 +49,7 @@ function closePage(){
  if(state.pending&&!race){showDamage();return}
  if(race?.you.failure)return;
  if(race){if(race.paused)resume();return}
- talk=null;modal.hidden=true;page='';venue.inert=false;home();refreshVenue()
+ talk=null;modal.hidden=true;page='';venue.inert=false;clearWindshield();home();refreshVenue()
 }
 function openPage(p){
  if(race||launching)return;

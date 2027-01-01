@@ -1,0 +1,12 @@
+/* Broken windshield over the whole window, behind the result of a wreck */
+#windshield{position:absolute;inset:0;width:100%;height:100%;z-index:7;background:#090a10}
+#windshield[hidden]{display:none}
+#windshield.breaking{animation:glassSpread .15s cubic-bezier(.1,.7,.3,1),glassJolt .5s linear}
+@keyframes glassSpread{from{clip-path:circle(2% at var(--hitX,50%) var(--hitY,40%));filter:brightness(2.6)}to{clip-path:circle(125% at var(--hitX,50%) var(--hitY,40%))}}
+@keyframes glassJolt{0%{transform:scale(1.05) translate(-1%,1.1%)}14%{transform:scale(1.045) translate(1%,-1%)}30%{transform:scale(1.03) translate(-.7%,.6%)}48%{transform:scale(1.02) translate(.4%,-.35%)}70%{transform:scale(1.01) translate(-.2%,.15%)}100%{transform:none}}
+#windshield:not([hidden])+#modal{background:#05060c47;backdrop-filter:none}
+/* The result poster keeps its full window layout and is scaled down as one piece. */
+#windshield:not([hidden])+#modal.aftermath .dialog{transform:scale(.8);border:4px solid var(--gold);border-width:5px 0 0;box-shadow:0 2vh 9vh 2vh #000c;animation:wreckResult .3s cubic-bezier(.15,.83,.3,1)}
+@keyframes wreckResult{from{transform:scale(.9);opacity:0}}
+@media(max-width:900px),(max-height:560px){#windshield:not([hidden])+#modal.aftermath .dialog{transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){#windshield.breaking,#windshield:not([hidden])+#modal.aftermath .dialog{animation:none}}

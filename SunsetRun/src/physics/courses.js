@@ -1,6 +1,7 @@
 "use strict";
 
 const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
+const laneCentre=2.65; // Metres from the middle of the road, on both courses.
 // Raise a course's number when it changes, and both when car physics or rival
 // driving change. Its leaderboard then starts again and old times stay apart.
 const courseVersion=[1,2];

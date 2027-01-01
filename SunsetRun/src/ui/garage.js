@@ -4,7 +4,7 @@
 const venue=$('#venue');
 let locationView='title',parkedCar=null;
 function setVenue(view){
- locationView=view;page='';modal.hidden=true;trade=null;talk=null;
+ locationView=view;page='';modal.hidden=true;trade=null;talk=null;clearWindshield();
  venue.hidden=view==='title';venue.inert=venue.hidden;
  $('#garage').hidden=!venue.hidden;$('#garage').inert=!venue.hidden;
  venue.className=view;

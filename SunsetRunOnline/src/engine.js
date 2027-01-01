@@ -237,6 +237,7 @@ const square=x=>x*x;
 // physics/courses.js
 
 const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
+const laneCentre=2.65; // Metres from the middle of the road, on both courses.
 // Raise a course's number when it changes, and both when car physics or rival
 // driving change. Its leaderboard then starts again and old times stay apart.
 const courseVersion=[1,2];
@@ -307,6 +308,7 @@ function drive(d,dt,gas,brake,steer,auto,road,assist=false,hand=0,cpu=false){
  d.cut=Math.max(0,d.cut-dt);d.bump=Math.max(0,d.bump-dt);
  if(d.hit)d.hit.age+=dt;
  for(const k of ['contact','rail','cooldown','retaliate'])d[k]=Math.max(0,d[k]-dt);
+ // The verge costs grip and speed, and shakes the view. Only the rail does damage.
  d.off=Math.abs(d.x)>5.35;
  // The strip keeps its immediate throttle response.
  if(road){
@@ -422,7 +424,6 @@ function drive(d,dt,gas,brake,steer,auto,road,assist=false,hand=0,cpu=false){
  d.rollRate+=dt*(88*(d.ay/mu-d.roll)-13*d.rollRate);
  d.roll+=dt*d.rollRate;
  d.x+=d.vy*dt;
- if(d.off)damageCar(d,dt*(.46*v+.008*v*v),'Off road');
  if(!auto&&!d.failure){
    d.heat=clamp(d.heat+dt*(rpm>=6420&&gas>.7?1/3.2:-.55),0,1);
    if(d.heat>=1)d.failure={kind:'engine',cause:'Blown engine',speed:v};
@@ -475,11 +476,12 @@ function damageCar(d,amount,cause,speed=d.v){
  }
 }
 function hitCar(d,closing,side,cause,speed=d.v){
- const amount=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
+ const blow=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
  if(closing<.25&&speed<2)return;
- d.hit={age:0,side,force:clamp(amount/85,.09,1)};
+ d.hit={age:0,side,rail:cause==='Guardrail',speed,force:clamp(blow/85,.09,1)};
  d.bump=.48;
- damageCar(d,amount,cause,speed);
+ // The body takes half the blow. Sound and shake keep its full force.
+ damageCar(d,blow*.5,cause,speed);
 }
 function powerShift(d,step,throttle){
  const old=d.gear;
@@ -555,7 +557,7 @@ function rivalForm(skills,random=Math.random){
 // Lane offsets are measured from the road centre. Positive is right.
 // Read the next bend before turn in, then unwind towards the next straight.
 function racingLine(d,road,cornering,nerve=0){
- if(!road)return Math.sign(d.x||-1)*2.3;
+ if(!road)return Math.sign(d.x||-1)*laneCentre;
  const preview=d.s+d.v*.65;
  const apex=clamp(curvature(preview)*112,-1,1);
  const entry=clamp(curvature(preview+45)*112,-1,1);
@@ -925,7 +927,7 @@ function prepareRace({seed,course,you,entry,assist}){
  const random=raceRandom(seed);
  // Two regular amber intervals, then a fresh hold on all three. Quantize to physics ticks.
  const holdTicks=78+Math.floor(random()*217);
- const lane=random()<.5?-2.32:2.32;
+ const lane=random()<.5?-laneCentre:laneCentre;
  const r={you:driver(you,lane),cpu:driver(entry[1],-lane),holdTicks,time:-(120+216+holdTicks)/120,
    length:routes[course][2],auto:transmission(you).auto,assist,rival:entry,track:course,neutral:true,tick:0};
  assignPatrol(r,random);
@@ -1332,5 +1334,5 @@ function removeUpgrade(){
  save();home();workshop()
 }
 
-export const print='7c6c1774e64fd6ff';
+export const print='5f52f9034a7f06a8';
 export {replayRace,stats,missingParts,mounted,models,rivals,rivalPool,enginePaths,transmissions,courseVersion,resale,spareValue,car,firstCar,RAY};
