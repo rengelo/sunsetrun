@@ -24,7 +24,7 @@ function rivalForm(skills,random=Math.random){
 // Lane offsets are measured from the road centre. Positive is right.
 // Read the next bend before turn in, then unwind towards the next straight.
 function racingLine(d,road,cornering,nerve=0){
- if(!road)return Math.sign(d.x||-1)*2.3;
+ if(!road)return Math.sign(d.x||-1)*laneCentre;
  const preview=d.s+d.v*.65;
  const apex=clamp(curvature(preview)*112,-1,1);
  const entry=clamp(curvature(preview+45)*112,-1,1);

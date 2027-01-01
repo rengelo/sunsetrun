@@ -66,9 +66,11 @@ function loop(now){
      race.crashTime=now;updateHud();if(!d.hit||d.hit.age>.35)d.hit={age:0,side:0,force:.75};
    }
    d.hit.age=(now-race.crashTime)/1000;
-   if(d.hit.age>.52){settle();return}
+   if(d.hit.age>(d.failure.kind==='body'?wreckPause:.52)){settle();return}
  }
  renderRoad(race);soundFrame();impactAudio(d);
+ // Copy the picture in the same step as it was drawn. WebGL discards it afterwards.
+ if(d.failure?.kind==='body'&&windshield.hidden)breakWindshield(race);
  if(d.failure){frame=requestAnimationFrame(loop);return}
  if(race.finish){settle(false,true);if(race?.rollout)frame=requestAnimationFrame(loop);return}
  if((race.neutral&&race.count!==startSignal(race))||!race.hudTime||now-race.hudTime>45){updateHud();race.hudTime=now}

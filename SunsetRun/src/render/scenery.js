@@ -1,8 +1,11 @@
 "use strict";
 
-// Distances from the centreline in metres. The strip's slopes must support
+// Distances from the centreline in metres. The race stops the middle of a car at 6.65,
+// so the rail stands half a car's width farther out, where its side meets the steel.
+const railLine=7.85, signOffset=railLine+.9;
+// The strip's slopes must support
 // the whole row of bushes, including the outermost crown.
-const palmOffset=7.75, shrubOffset=8, shrubDrift=3, shrubCount=6, shrubSpacing=.55, shrubRadius=.8;
+const palmOffset=railLine+1, shrubOffset=8, shrubDrift=3, shrubCount=6, shrubSpacing=.55, shrubRadius=.8;
 const stripGroundEdge=Math.ceil(palmOffset+shrubOffset+shrubDrift+(shrubCount-1)*shrubSpacing+shrubRadius);
 
 // Small shrubs are stamped from a picture, which is far cheaper than an outline.
@@ -59,7 +62,7 @@ function queueScenery(stationPose,j,side,r,camera,g,back,enqueue,grow=1){
    })
  }
  if(!back&&r.track&&Math.abs(curvature(s))>.002&&side*curvature(s)<0){
-   const post=point(stationPose,side*6.25),{x:a,y}=post,z=post.k*grow;
+   const post=point(stationPose,side*signOffset),{x:a,y}=post,z=post.k*grow;
    enqueue(zoom/post.k,a-.64*z,a+.64*z,y-2.3*z,y,()=>{
      rect(g,'#241822',a,y-z*2,z*.09,z*2);rect(g,'#ffbf35',a-.64*z,y-2.25*z,1.28*z,1.23*z);
      polygon(g,'#201e23',a+side*z*.52,y-2.19*z,a+side*z*.04,y-2.19*z,a-side*z*.5,y-1.63*z,a+side*z*.04,y-1.09*z,a+side*z*.52,y-1.09*z,a,y-1.63*z)

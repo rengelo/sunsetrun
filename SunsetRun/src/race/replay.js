@@ -16,7 +16,7 @@ function prepareRace({seed,course,you,entry,assist}){
  const random=raceRandom(seed);
  // Two regular amber intervals, then a fresh hold on all three. Quantize to physics ticks.
  const holdTicks=78+Math.floor(random()*217);
- const lane=random()<.5?-2.32:2.32;
+ const lane=random()<.5?-laneCentre:laneCentre;
  const r={you:driver(you,lane),cpu:driver(entry[1],-lane),holdTicks,time:-(120+216+holdTicks)/120,
    length:routes[course][2],auto:transmission(you).auto,assist,rival:entry,track:course,neutral:true,tick:0};
  assignPatrol(r,random);

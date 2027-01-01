@@ -1,6 +1,6 @@
 "use strict";
 
-let sound,master,impactSamples,keys={},last,lag,frame;
+let sound,master,keys={},last,lag,frame;
 let motorBus=null,liveMix=null;
 const roadLoops=new Map();
 const motorRate=24000;
@@ -185,9 +185,7 @@ function engine(){
  if(!window.AudioContext)return;
  if(!sound){
   sound=new AudioContext();master=sound.createGain();master.gain.value=0;master.connect(sound.destination);
-  impactSamples=sound.createBuffer(1,sound.sampleRate,sound.sampleRate);
-  const channel=impactSamples.getChannelData(0);
-  for(let i=0;i<channel.length;i++)channel[i]=2*Math.random()-1;
+  prepareCrashes()
  }
  audioLevel()
 }
@@ -197,15 +195,4 @@ function tone(hz){
  if(!sound)return;
  const node=sound.createOscillator(),vol=sound.createGain();node.frequency.value=hz;
  vol.gain.value=.8;vol.gain.exponentialRampToValueAtTime(.001,sound.currentTime+.24);node.connect(vol);vol.connect(master);node.start();node.stop(sound.currentTime+.27)
-}
-
-function impactAudio(d){
- const h=d.hit;
- if(!h||h.played||!sound||!state.sound)return;
- h.played=true;
- const now=sound.currentTime,amp=sound.createGain(),filter=sound.createBiquadFilter(),noise=sound.createBufferSource();
- noise.buffer=impactSamples;filter.type='lowpass';filter.frequency.setValueAtTime(3800,now);filter.frequency.exponentialRampToValueAtTime(140,now+.29);
- amp.gain.setValueAtTime(.55+3.4*h.force,now);amp.gain.exponentialRampToValueAtTime(.001,now+.4);
- noise.connect(filter);filter.connect(amp);amp.connect(master);noise.start();noise.stop(now+.42);
- tone(68+42*h.force)
 }

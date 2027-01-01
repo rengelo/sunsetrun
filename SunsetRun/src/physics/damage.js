@@ -22,11 +22,12 @@ function damageCar(d,amount,cause,speed=d.v){
  }
 }
 function hitCar(d,closing,side,cause,speed=d.v){
- const amount=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
+ const blow=(1.1*exact.pow(closing,1.67)+.12*speed*closing+speed*.10)*(d.c.stripped?1.55:1);
  if(closing<.25&&speed<2)return;
- d.hit={age:0,side,force:clamp(amount/85,.09,1)};
+ d.hit={age:0,side,rail:cause==='Guardrail',speed,force:clamp(blow/85,.09,1)};
  d.bump=.48;
- damageCar(d,amount,cause,speed);
+ // The body takes half the blow. Sound and shake keep its full force.
+ damageCar(d,blow*.5,cause,speed);
 }
 function powerShift(d,step,throttle){
  const old=d.gear;

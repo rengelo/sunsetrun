@@ -109,10 +109,10 @@ function beams44(g,beam,poses,point,lo,hi,s){
  // still covers the road and the beam behind it.
  g.beginPath();
  for(let i=lo;i<=hi;i++){
-   const q=point(poses[i],-6.64);
+   const q=point(poses[i],-railLine);
    if(i===lo)g.moveTo(q.x,q.y);else g.lineTo(q.x,q.y)
  }
- for(let i=hi;i>=lo;i--){const q=point(poses[i],6.64);g.lineTo(q.x,q.y)}
+ for(let i=hi;i>=lo;i--){const q=point(poses[i],railLine);g.lineTo(q.x,q.y)}
  g.closePath();g.clip();
  g.globalCompositeOperation='lighter';
  g.transform(scale,bank*scale,(near.x-far.x)/256,(near.y-far.y)/256,far.x,far.y);

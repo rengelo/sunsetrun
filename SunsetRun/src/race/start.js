@@ -53,6 +53,9 @@ function pause(){
  panel('Paused','<p>'+instructions+' An early shift loses the race.</p><br><p>'+(wager===2?'Leaving forfeits your car.':wager===1?'Leaving forfeits '+money(race.event.stake)+'.':'The test day, fuel, wear and damage still count.')+'</p>'+bar(btn('Leave race','leave()'),btn('Resume','resume()',true)),routes[track][0],false,wager===1?{Bet:race.event.stake}:{})
 }
 function resume(){modal.hidden=true;race.paused=false;audioLevel();kick()}
-function stopRace(){
- cancelAnimationFrame(frame);race=null;audioLevel();keys={};$('#hud').hidden=true;$('#hud').classList?.remove('rolling');canvas.style.display='none';setVenue('workbay');paintGarage(false);home()
+// A wreck leaves the broken windshield up behind the result.
+function stopRace(wrecked=false){
+ const pane=wrecked&&!windshield.hidden;
+ cancelAnimationFrame(frame);race=null;audioLevel();keys={};$('#hud').hidden=true;$('#hud').classList?.remove('rolling');canvas.style.display='none';setVenue('workbay');paintGarage(false);home();
+ if(pane)holdWindshield()
 }
