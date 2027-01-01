@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sunset Run • Build 65</title>
+<title>Sunset Run • Build 66</title>
 <link rel="icon" href="data:,">
 
 <style>*{box-sizing:border-box}
@@ -274,11 +274,14 @@ footer{bottom:4%}
 .tank .btn{font:600 15px Bahnschrift,Arial,sans-serif;padding:7px 10px;min-height:36px;text-transform:none;letter-spacing:0}
 .raceTerms{font-size:15px}
 .month{background:#101721;padding:14px;border:1px solid var(--line)}
+.month .btn{font-size:14px;min-height:34px;padding:5px 9px;white-space:nowrap}
+.month .between b{white-space:nowrap}
 .dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:15px}
 .dates b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#bac5ce;padding-bottom:5px}
 .dates div{height:45px;padding:5px 0;background:#ffffff0b;line-height:1.15;font-weight:bold}
 .dates div span{display:block;font:11px/1.3 Arial,sans-serif;margin-top:2px}
 .dates .custody{background:repeating-linear-gradient(90deg,#422b2e 0 5px,#352329 5px 8px);color:#ffc991;border:1px solid #a57155}
+.dates .idle{background:none;opacity:.35}
 .dates .past{color:#c6d6e0;background:#354352}
 .dates .today{background:var(--gold);color:#191b24}
 .dates .deadline{border:1px solid #ffbd5b;color:#ffce80}
@@ -384,18 +387,16 @@ footer{bottom:4%}
 .benchTools{position:absolute;top:24%;right:5.7%}
 .benchTools .btn{font-size:clamp(15px,1.3vw,26px);border-bottom:3px solid #ffbd51}
 #venue .btn:hover,.lotFoot button:hover{background:#fff2cb;color:#141821}
-.bayVehicle{position:absolute;bottom:18.8%;width:min(69vw,119vh);left:50%;transform:translateX(-50%);isolation:isolate}
+.bayVehicle{--arrival-duration:1.24s;--arrival-delay:0s;--arrival-ease:cubic-bezier(.15,.55,.3,1);position:absolute;bottom:18.8%;width:min(69vw,119vh);left:50%;transform:translateX(-50%);isolation:isolate}
 .bayVehicle .carArt{transform:scaleX(-1);filter:drop-shadow(0 10px 8px #0008)}
-.wheelMask{position:absolute;overflow:hidden;border-radius:50%;transform:translate(-50%,-50%);animation:hideMask 1.28s forwards}
-.wheelMask i{position:absolute;inset:0;background-image:var(--rimSheet);animation:spinIn 1.24s cubic-bezier(.15,.55,.3,1) both}
+@property --spin{syntax:"<number>";inherits:false;initial-value:0}
+.wheelSpin{position:absolute;pointer-events:none;animation:spinIn var(--arrival-duration) var(--arrival-delay) var(--arrival-ease) both}
 .bayVehicle .shadow{height:20%;bottom:-1%;filter:blur(.9vw);opacity:.86}
-.bayVehicle.arrive{transform-origin:100% 100%;animation:rollIn 1.24s cubic-bezier(.15,.55,.3,1) both}
+.bayVehicle.arrive{transform-origin:100% 100%;animation:rollIn var(--arrival-duration) var(--arrival-delay) var(--arrival-ease) both}
 @keyframes rollIn{from{transform:translate(calc(-51vw - 100%),var(--driveway,-10vh)) scale(.82)}
 to{transform:translate(-50%,0) scale(1)}}
-@keyframes spinIn{from{transform:rotate(1080deg)}
-to{transform:rotate(0)}}
-@keyframes hideMask{0%,95%{opacity:1}
-100%{opacity:0}}
+@keyframes spinIn{from{--spin:1080}
+to{--spin:0}}
 .carPin{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);width:clamp(46px,9vw,160px);height:clamp(46px,8vw,130px);border-radius:50%;z-index:2}
 .carPin:not(:disabled):active{transform:translate(-50%,-50%) scale(.96)}
 .carPin i{width:clamp(14px,1.1vw,25px);aspect-ratio:1;border:3px solid #fffbe6;background:#ffa228;border-radius:50%;box-shadow:0 0 0 5px #131925bf,0 0 0 7px #fff8,0 4px 14px #000c;transition:scale .18s}
@@ -507,8 +508,7 @@ to{opacity:1}}
 .lotFoot button{padding:.4em}
 .lotPrompt{font-size:15px;bottom:3%}
 }
-@media(prefers-reduced-motion:reduce){.arrive,.arrive .carPin,.wheelMask i{animation:none!important}
-.wheelMask{display:none}}
+@media(prefers-reduced-motion:reduce){.arrive,.arrive .carPin,.wheelSpin{animation:none!important}}
 </style>
 <style>#meters{background:none;border:0;pointer-events:none;bottom:2.5%;top:auto;right:2%;padding:0;min-width:0;max-width:none;width:min(30vw,49vh,540px);font-size:clamp(14px,1.15vw,22px);filter:drop-shadow(0 3px 6px #000b)}
 #instruments{display:block;width:100%;height:auto;overflow:visible}
@@ -703,9 +703,7 @@ article.aftermath{width:100%;height:100%;max-height:none;padding:0;border:0;back
 .laurel44 h1{font:italic 400 min(9.7vw,13vh)/1 var(--title);letter-spacing:.007em;word-spacing:.06em;text-transform:uppercase;margin:1.2vh auto;color:#fff7e2;text-shadow:0 .038em #aa5034,0 .085em #501c20,0 .12em .22em #090b18}
 .laurel44 em{color:#ffcd61}
 .laurel44 p{font:600 clamp(14px,2.7vh,30px)/1.25 Arial;color:white;margin:1.9vh auto 0;animation:wake44 .7s .65s both}
-.crowned .trophy44{bottom:25%;width:min(74vw,126vh);animation:rollIn 2.45s .24s cubic-bezier(.12,.48,.28,1) both}
-.trophy44 .wheelMask,.trophy44 .wheelMask i{animation-duration:2.45s;animation-delay:.24s;animation-timing-function:cubic-bezier(.12,.48,.28,1)}
-.trophy44 .wheelMask{animation-timing-function:linear}
+.crowned .trophy44{--arrival-duration:2.45s;--arrival-delay:.24s;--arrival-ease:cubic-bezier(.12,.48,.28,1);bottom:25%;width:min(74vw,126vh)}
 .trophy44 .shadow{background:#01040c;opacity:.97}
 .gloss44{position:absolute;inset:0;background:linear-gradient(113deg,transparent 40%,#fff5 47%,#fff 49%,#fff3 52%,transparent 57%);background-size:380% 100%;mask:var(--model) center/100% 100%;animation:sheen44 6s 2s both infinite}
 .trophy44 b{position:absolute;width:10%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff 2%,#fff3c780 16%,transparent);animation:gleam44 5.4s 2.75s both infinite;left:77%;top:63%}
@@ -749,7 +747,7 @@ to{opacity:1;transform:none}}
 .actions44 .btn{padding:.95vh 2vw}
 .prizes44{font-size:4vh}}
 @media(prefers-reduced-motion:reduce){.crowned *{animation:none!important}
-.trophy44 .wheelMask,.gloss44,.trophy44 b{display:none}}
+.gloss44,.trophy44 b{display:none}}
 </style>
 <style>#alert44{position:absolute;top:min(17vh,10vw);left:50%;transform:translateX(-50%);background:#091121ec;color:white;text-align:center;border-left:5px solid #ff503a;border-right:5px solid #4799ff;border-radius:4px;padding:.7vh 1.3vw;box-shadow:0 3px 10px #0007;font:700 clamp(12px,2vh,21px)/1.2 Arial}
 #alert44 b{display:block;font:clamp(15px,2.65vh,28px)/1.2 var(--title);letter-spacing:.04em;color:#ffcf77;text-transform:uppercase}
@@ -782,14 +780,31 @@ button.boardRow:hover,button.boardRow:focus-visible{background:#ffffff14}
 #careers2 .btn{margin-top:.7em}
 @media(orientation:portrait){#menu:has(:nth-child(5)) button,#menu:has(:nth-child(5)) button:first-child{height:6vh}#menu>:nth-child(5){grid-column:1/-1}}
 </style>
+<style>.hints{display:flex;gap:1.6em;font-size:clamp(14px,1.15vw,22px)}
+.tribute{position:relative;padding:14px 24px;margin-bottom:14px;background:linear-gradient(100deg,#ffcc53,#ff6a35);color:#171717;clip-path:polygon(0 0,100% 0,97% 100%,0 100%)}
+.tribute small{color:inherit}
+.tribute h2{font-size:clamp(40px,7vw,78px);line-height:1;transform:skewX(-10deg);transform-origin:0 100%}
+.tribute b{position:absolute;right:7%;bottom:16px;font:clamp(22px,3vw,34px)/1 var(--title);letter-spacing:.05em}
+.story{margin-bottom:32px}
+.story p{color:#fff4d9}
+.story p:first-child{font-size:18px;color:#ffd184}
+.story~.grid h3{margin-bottom:6px}
+.story~.grid .stat{padding:8px 0}
+.story~.grid .stat span{white-space:nowrap}
+.story~.grid .stat b{text-align:right}
+.story .signed{margin-top:4px;font:19px/1.1 var(--title);letter-spacing:.04em;color:var(--gold);transform:skewX(-10deg);transform-origin:0 100%}
+.thanks{margin-top:14px;color:#ffd184}
+@media(max-aspect-ratio:1/1){#aboutLink{top:calc(4.4% + 30px)}}
+@media(max-width:600px){.tribute b{position:static;display:block;margin-top:6px}}
+</style>
 
 </head>
 <body><noscript><div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10131a;padding:25px;font:20px Arial">Download SunsetRun.html and open it in Chrome or Edge with JavaScript enabled.</div></noscript><main id="app">
 <div id="garage">
-<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 65</b></div>
+<header><div class="city"><i></i> PACIFIC COUNTY <span> / </span> <span id="seasonYear">1973</span> <span> / </span> <b>BUILD 66</b></div>
 <div class="account"><div id="wins"></div><div id="cash"></div>
 <button id="sound" aria-label="Toggle audio" onclick="toggle('sound')"></button>
-<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 65</div>
+<button id="opts" aria-label="Settings" onclick="openPage('Settings')"></button></div></header><div class="miniBuild">BUILD 66</div>
 <button id="calendarButton" onclick="openPage('Calendar')" aria-label="Championship calendar and fuel"></button>
 <div id="logo" aria-label="Sunset Run">
 <svg viewBox="0 0 420 203" aria-hidden="true">
@@ -802,7 +817,7 @@ button.boardRow:hover,button.boardRow:focus-visible{background:#ffffff14}
 <nav id="menu"></nav>
 <div id="stage" role="button" aria-label="Enter garage" tabindex="0" onclick="goGarage()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goGarage()}"><div class="shadow"></div><div class="carArt" id="hero"></div></div>
 <footer>
-<button class="hint" onclick="openPage('Guide')"></button><div id="spec"></div></footer>
+<div class="hints"><button class="hint" onclick="openPage('Guide')"></button><button class="hint" id="aboutLink" onclick="openPage('About')"></button></div><div id="spec"></div></footer>
 </div>
 <section id="venue" hidden aria-label="Pacific County"></section>
 <canvas id="road" aria-label="Race with live rearview mirror"></canvas>
@@ -814,12 +829,12 @@ button.boardRow:hover,button.boardRow:focus-visible{background:#ffffff14}
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),lerp=(a,b,k)=>a+(b-a)*k;
 const models=[
- {name:'Vandal 302',year:1969,kg:1460,hp:212,body:0,grip:.94,price:1600},
+ {name:'Vandal 302',year:1969,kg:1460,hp:212,body:0,grip:.94,price:1600,resale:.6},
  {name:'Marlin Six',year:1956,kg:1330,hp:163,body:1,grip:1.04,price:900},
  {name:'Marlin V8',year:1957,kg:1520,hp:278,body:1,grip:.96,price:1950},
- {name:'Vandal 440',year:1970,kg:1540,hp:360,body:0,grip:1,price:2500},
+ {name:'Vandal 440',year:1970,kg:1540,hp:360,body:0,grip:1,price:3100},
  {name:'Ford Mustang',year:1965,kg:1280,hp:225,body:2,grip:.96,price:1850,wheelbase:2.74},
- {name:'Corvette Stingray',year:1963,kg:1420,hp:340,body:3,grip:1.02,price:2750,wheelbase:2.49},
+ {name:'Corvette Stingray',year:1963,kg:1420,hp:340,body:3,grip:1.02,price:3400,wheelbase:2.49},
  {name:'Pontiac GTO',year:1966,kg:1590,hp:360,body:4,grip:.99,price:2125,wheelbase:2.92},
  {name:'Chevrolet Master De Luxe',year:1938,kg:1275,hp:150,body:5,grip:.89,price:425,wheelbase:2.85}
 ];
@@ -832,6 +847,8 @@ const swatches=['#d92224','#2787d4','#ffc534','#30cbaa','#9554d1','#dbdfe1'];
 
 const car=(id,paint=0,p=[0,0,0,0,0,0],health=100)=>({id,paint,p:[...p],health,fuel:16,final:3.55,tune:0});
 
+// The first ride: a Marlin Six with half its upgrades, 203 hp against 212 in a stock 302.
+const firstCar=()=>car(1,0,[1,1,1,0,0,0]);
 const listings=[car(1,3,[0,1,0,0,0,0],82),car(7,0),car(0,2,[0,0,0,1,0,0],92),car(2,1),car(3,5),car(4,1),car(6,4),car(5,0)];
 </script>
 <script>"use strict";
@@ -884,28 +901,31 @@ const shopPart=(c,g,l)=>g===0?enginePart(c.id,l):{g,l,q:100,make:l||g>=4?-1:mode
 <script>"use strict";
 
 // Ratings are out of 100. They stay with the driver through upgrades and car wagers.
-function driverSkills(reaction,cornering,braking,racecraft,consistency){
- return {reaction,cornering,braking,racecraft,consistency}
+// Nerve is for the top tier: how close to the limit they drive, and how hard they
+// attack and defend. Two brawlers go further than anyone: Dee Knox and Pearl West.
+// Drivers with none race exactly as the early rivals always have.
+function driverSkills(reaction,cornering,braking,racecraft,consistency,nerve=0,brawler=false){
+ return {reaction,cornering,braking,racecraft,consistency,nerve,...brawler&&{brawler}}
 }
 const rivals=[
  ['Jo Vega',car(1,3,[0,1,0,0,0,0]),100,driverSkills(62,62,60,58,66)],
  ['Cal Rivers',car(0,2,[0,1,1,0,0,0]),180,driverSkills(82,79,80,83,82)],
- ['Kit Lane',car(2,4,[0,1,1,1,1,1]),280,driverSkills(85,94,88,84,86)],
- ['Doc Quinn',car(3,1,[0,1,1,1,1,1]),420,driverSkills(89,84,91,93,91)],
- ['Ray Silva',car(5,BLACK,[1,1,2,1,2,2]),650,driverSkills(98,98,98,98,98)],
+ ['Kit Lane',car(2,4,[0,1,1,1,1,1]),280,driverSkills(85,94,88,84,86,64)],
+ ['Doc Quinn',car(3,1,[0,1,1,1,1,1]),420,driverSkills(89,84,91,93,91,68)],
+ ['Ray Silva',car(5,BLACK,[1,1,2,1,2,2]),650,driverSkills(98,98,98,98,98,100)],
  ['Eddie Pike',car(7,2,[2,2,2,2,2,2]),100,driverSkills(65,60,58,63,56)],
  ['June Park',car(0,5,[0,1,0,1,0,0]),155,driverSkills(73,74,71,70,76)],
  ['Lou Cruz',car(4,0,[0,1,0,0,1,0]),215,driverSkills(80,77,76,80,69)],
- ['Pearl West',car(6,0,[0,1,2,1,1,1]),440,driverSkills(90,89,82,87,85)],
- ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,driverSkills(96,74,76,75,92)],
- ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78)],
- ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73)],
- ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,driverSkills(94,95,96,94,95)],
- ['Dee Knox',car(3,2,[1,0,1,1,1,2]),490,driverSkills(91,87,94,96,89)],
- ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84)],
+ ['Pearl West',car(6,0,[0,1,2,1,2,1]),440,driverSkills(90,95,93,96,90,95,true)],
+ ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,driverSkills(96,74,76,75,92,60)],
+ ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78,60)],
+ ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73,60)],
+ ['Ken Sato',car(5,1,[1,0,2,2,1,1]),485,driverSkills(94,95,96,94,95,69)],
+ ['Dee Knox',car(3,2,[1,0,1,1,2,2]),490,driverSkills(91,95,97,97,92,99,true)],
+ ['Tex Ward',car(2,0,[2,2,0,3,1,2]),500,driverSkills(95,90,90,91,84,64)],
  ['Toby Nash',car(7,3),75,driverSkills(55,55,55,55,55)],
- ['Nell Brooks',car(7,0,[0,2,2,0,0,0],94),115,driverSkills(67,66,67,65,79)],
- ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,driverSkills(87,82,78,79,72)]
+ ['Nell Brooks',car(7,0,[1,1,0,0,0,0],94),115,driverSkills(56,55,56,55,67)],
+ ['Vic Moretti',car(6,1,[0,0,0,3,1,1],92),350,driverSkills(87,82,78,79,72,53)]
 ];
 // Append new IDs only. The display order can change independently of saved races.
 const RAY=4,TOBY=15,NELL=16,VIC=17;
@@ -1044,7 +1064,7 @@ const square=x=>x*x;
 const routes=[['Pier Strip','Rolling straight',1207.008],['Cliff Road','Coastal sprint',2150]];
 // Raise a course's number when it changes, and both when car physics or rival
 // driving change. Its leaderboard then starts again and old times stay apart.
-const courseVersion=[1,1];
+const courseVersion=[1,2];
 
 // Start, end and signed inverse radius in metres. Negative turns left.
 const bends=[
@@ -1359,13 +1379,18 @@ function rivalForm(skills,random=Math.random){
 
 // Lane offsets are measured from the road centre. Positive is right.
 // Read the next bend before turn in, then unwind towards the next straight.
-function racingLine(d,road,cornering){
+function racingLine(d,road,cornering,nerve=0){
  if(!road)return Math.sign(d.x||-1)*2.3;
  const preview=d.s+d.v*.65;
  const apex=clamp(curvature(preview)*112,-1,1);
  const entry=clamp(curvature(preview+45)*112,-1,1);
  const line=1.65*apex-1.08*(1-Math.abs(apex))*entry;
- return line*(.7+.3*(cornering-55)/43)
+ const usual=line*(.7+.3*(cornering-55)/43);
+ if(!nerve)return usual;
+ // The top tier uses the full road: out wide before the bend, then in to the apex.
+ const ahead=d.s+d.v*.95;
+ const turn=clamp(curvature(ahead)*112,-1,1),setup=clamp(curvature(ahead+46)*112,-1,1);
+ return lerp(usual,clamp(3.3*turn-3.3*(1-Math.abs(turn))*setup,-4.2,4.2),nerve/100)
 }
 function passingSide(d,x,inside,skill){
  let best=-Infinity,choice=0;
@@ -1383,11 +1408,18 @@ function tactics(d,r,dt,skills){
  const a=r.you,road=r.track;
  const plan=d.plan??={mode:'line',side:0,aim:d.x,hold:0,used:false};
  const level=(skills.racecraft-55)/43;
- const press=skills.racecraft>=70;
- const line=racingLine(d,road,skills.cornering);
+ const press=skills.racecraft>=70,nerve=road?(skills.nerve||0)/100:0;
+ // A brawler leaves less room, attacks from further back and never stops defending.
+ const brawl=road&&skills.brawler?1:0;
+ const line=racingLine(d,road,skills.cornering,skills.nerve);
  const inside=road?clamp(curvature(d.s+d.v*1.35+6)*112,-1,1):0;
  let aim=line,limit=100,avoid=0;
  plan.hold=Math.max(0,plan.hold-dt);
+ // Nerve buys another defensive move once the last one is over. Each move still picks one line.
+ if(nerve&&plan.used&&plan.mode==='line'){
+   plan.rest=(plan.rest||0)+dt;
+   if(plan.rest>(brawl?.25:3-2.2*nerve))plan.used=false
+ }else plan.rest=0;
  if(a&&!a.failure){
    const gap=a.s-d.s,lead=-gap,closing=d.v-a.v;
    const x=clamp(a.x+clamp(a.vy*.48,-1.25,1.25),-5.3,5.3);
@@ -1405,10 +1437,10 @@ function tactics(d,r,dt,skills){
    }
    if(plan.mode==='clear'&&!plan.hold)plan.mode='line';
    if(plan.mode==='defend'&&(lead>(press?39:34)||gap>0||(!plan.hold&&lead>8)))plan.mode='line';
-   const range=press?clamp(16+level*6+Math.max(0,closing)*2.85,18,65):clamp(11+level*5+Math.max(0,closing)*2.4,13,62);
+   const range=press?clamp(16+level*6+nerve*10+brawl*10+Math.max(0,closing)*2.85,18,65):clamp(11+level*5+Math.max(0,closing)*2.4,13,62);
    const abort=press?range+6:Math.max(26,closing*3+12);
    if(plan.mode==='pass'&&(lead>5.4||gap>abort||(gap>(press?16:12)&&closing<-2)))plan.mode='line';
-   if(gap>4.25&&gap<range&&plan.mode!=='pass'&&plan.mode!=='alongside'&&(closing>-.8||gap<(press?14:10))){
+   if(gap>4.25&&gap<range&&(!nerve||gap<14||Math.abs(inside)<.2)&&plan.mode!=='pass'&&plan.mode!=='alongside'&&(closing>-.8-nerve||gap<(press?14+6*nerve:10))){
      plan.mode='pass';plan.side=passingSide(d,x,inside,level);
      plan.hold=press ? .52 : .82;
    }
@@ -1427,15 +1459,22 @@ function tactics(d,r,dt,skills){
      const room=press&&road?3.4+.68*Math.max(0,-plan.side*inside):3.4;
      const lane=clamp(x+plan.side*room,-3.5,3.5);
      aim=plan.side*(d.x-x)>room?clamp(d.x,-3.5,3.5):lane;
+     // Nobody goes around the outside of a leader in mid bend. Stay on the racing line
+     // right behind them, then pull out as the road straightens.
+     const bend=road&&nerve?clamp(curvature(d.s+d.v*.45)*112,-1,1):0;
+     if(gap>13&&Math.abs(bend)>.25||-plan.side*bend>.3&&gap>4.25&&plan.side*(d.x-x)<2.1)aim=line;
    }
    if(plan.mode==='clear')aim=plan.aim;
    // One defensive move per challenge. No swerving in reaction to a feint
    // and no crossing in front of a car that has already drawn level.
    const eta=(lead-4.25)/Math.max(.1,-closing);
    const cover=Math.abs(inside)>.42?Math.sign(inside)*2.5:x;
-   const threat=press?lead<25+10*level&&(closing<-.22||lead<14&&closing<.25&&Math.abs(a.vy)>.6):lead<18+11*level&&closing<-.45;
-   const viable=press?Math.abs(cover-d.x)>.75&&eta>1.25:eta>1.35;
-   if(plan.mode==='line'&&!plan.used&&!d.cooldown&&lead>7&&threat&&viable&&d.v>9){
+   const threat=press?lead<25+10*level&&(closing<-.22+.2*nerve||lead<14+6*nerve&&closing<.25+nerve&&Math.abs(a.vy)>.6-.3*nerve):lead<18+11*level&&closing<-.45;
+   // Through a bend the racing line is the best defence unless the challenger is close.
+   const settled=nerve&&road&&lead>9&&Math.abs(curvature(d.s))*112>.3;
+   if(settled&&plan.mode==='defend')plan.mode='line';
+   const viable=press?Math.abs(cover-d.x)>.75&&eta>1.25-.3*nerve:eta>1.35;
+   if(plan.mode==='line'&&!settled&&!plan.used&&(!nerve||lead<22+6*brawl)&&!d.cooldown&&lead>7-1.4*nerve&&threat&&viable&&d.v>9){
      const reach=press?Math.min(5.3,(eta-.58)*(2.65+.95*level)):Math.min(5.3,(eta-.64)*(2.1+.85*level));
      plan.block=clamp(d.x+clamp(cover-d.x,-reach,reach),-2.95,2.95);
      plan.mode='defend';plan.hold=(press?3.2:2.7)+level*1.5;plan.used=true;
@@ -1450,7 +1489,7 @@ function tactics(d,r,dt,skills){
    if(plan.mode==='alongside'){
      // Following a sideswipe, reclaim the lane without targeting the other car.
      aim=plan.side*2.35;
-     const room=d.retaliate>0?2.45:3.04+Math.max(0,inside*plan.side)*.65;
+     const room=d.retaliate>0?2.45:3.04-.3*nerve-.3*brawl+Math.max(0,inside*plan.side)*.65;
      if(plan.side*(aim-x)<room)aim=clamp(x+plan.side*room,-3.8,3.8);
      // Reserve space for the other car's projected path as grip changes.
      const margin=plan.side*(d.x-a.x+.6*(d.vy-a.vy));
@@ -1468,7 +1507,7 @@ function tactics(d,r,dt,skills){
        const opening=press&&plan.mode==='pass'&&plan.side*(d.vy-a.vy)>.6&&plan.side*(d.x-a.x)>1.3;
        const space=Math.max(0,gap-(opening?5.25:5.8));
        const safe=Math.sqrt(2*Math.min(7,d.spec.stop*.78)*space);
-       limit=Math.max(0,a.v+Math.min(safe,space*(opening?1.02:.72))-Math.max(0,5.8-gap)*1.6);
+       limit=Math.max(0,a.v+Math.min(safe,space*(opening?1.02:.72+.3*nerve))-Math.max(0,5.8-gap)*1.6);
      }
    }
  }
@@ -1485,11 +1524,18 @@ function cornerPace(d,skills,form,attacking){
  }
  // Better braking lets a driver carry speed deeper into the approach.
  // A late brake risks running wide. An early one costs time before the apex.
- const braking=.46+.16*(skills.braking-55)/43+(attacking?.02:0)+.105*error;
+ const nerve=(skills.nerve||0)/100;
+ const braking=lerp(.46+.16*(skills.braking-55)/43+(attacking?.02:0),.6,nerve)+.105*error;
+ // Most drivers back off in traffic. Nerve keeps the pace up beside another car.
  const cornerSpeed=attacking?1.08:1.15;
  const reserve=d.plan.mode==='pass'?.965:attacking?.935:1;
  // pace takes lateral acceleration, which scales with the square of corner speed.
- const lateral=(.596+.0071*(skills.cornering-55))*reserve*square(cornerSpeed);
+ const usual=(.596+.0071*(skills.cornering-55))*reserve*square(cornerSpeed);
+ // Around the outside there is less road to use, so the same bend has to be taken slower.
+ const around=attacking?clamp(-Math.sign(curvature(d.s+d.v*.5))*d.plan.aim/3,0,1):0;
+ const now=curvature(d.s)*112;
+ const stuck=nerve?clamp(-Math.sign(now)*d.x/3,0,1)*clamp(Math.abs(now),0,1):0;
+ const lateral=lerp(usual,(d.plan.mode==='alongside'?1.12:attacking?1.24:1.3)-.0025*(98-skills.cornering)-.25*Math.max(around,stuck),nerve);
  return pace(d,lateral*(1-.09*Math.abs(error)),braking)
 }
 function ai(d,r,dt){
@@ -1501,23 +1547,31 @@ function ai(d,r,dt){
    return
  }
  if(d.launch===undefined)d.launch=d.rpm>=2800&&d.rpm<=4100;
- const road=r.track;
+ const road=r.track,nerve=(skills.nerve||0)/100,hands=road&&nerve?1:0;
  const {aim,limit,avoid}=tactics(d,r,dt,skills);
  const attacking=d.plan.mode==='pass'||d.plan.mode==='defend'||d.plan.mode==='alongside';
  const paceLimit=road?cornerPace(d,skills,form,attacking):100;
- const speed=Math.min(limit,paceLimit);
+ // Close to the limit a powerful car can run wide. Ease off before it reaches the edge.
+ const outside=-Math.sign(curvature(d.s+d.v*.2));
+ const wide=road&&nerve?clamp((outside*(d.x+d.vy*.5)-4.1)*.9,0,1):0;
+ // The same on the inside, where turning in too sharply would clip the verge.
+ const tight=hands?clamp(-outside*(d.x+d.vy*.35)-3.7,0,1.5):0;
+ const loose=hands?clamp((Math.abs(d.angle)-.19)*3.8,0,.8):0;
+ // On full lock and still drifting out, only less speed will bring it back.
+ const drift=hands&&Math.abs(d.steer)>.95?clamp((outside*(d.x+d.vy*.85)-3.6)*.6,0,1):0;
+ const speed=Math.min(limit,paceLimit*(1-Math.max(attacking?.16*wide:0,.14*drift)));
  // Shorter steering preview in traffic keeps the car in its lane on corner entry.
  const alongside=d.plan.mode==='alongside';
- const preview=alongside ? .18 : attacking ? .20 : .36;
+ const preview=alongside ? .18 : attacking ? .20 : lerp(.36,.54,hands);
  const need=road?curvature(d.s+d.v*preview)*square(d.v):0;
  // Correct drift sooner when another car occupies the other lane.
- const correction=alongside?(aim-d.x)*2.7-d.vy*2.35:(aim-d.x)*2.12-d.vy*2.02;
- const steering=((attacking?.84:.75)*need+correction)/(d.spec.grip*9.81);
+ const correction=alongside?(aim-d.x)*2.7-d.vy*2.35:(aim-d.x)*lerp(2.12,2.2,hands)-d.vy*lerp(2.02,1.7,hands)+outside*tight*6;
+ const steering=((attacking?.84:lerp(.75,.91,hands))*need+correction)/(d.spec.grip*9.81);
  // Keep enough front grip to hold a side by side line under power.
  const bend=clamp(Math.abs(need)/(9.81*d.spec.grip),0,1);
  const runningWide=clamp((aim-d.x-d.vy*.5)*Math.sign(need)*.58,0,1);
- const throttle=1-Math.max(clamp((bend-.43)*2.8,0,1)*runningWide*.96,Math.abs(avoid)*bend);
- const wheel=road?clamp(steering*.91+avoid*.18-d.angle*1.5-d.yaw*.18,-1,1):clamp((aim-d.x)*.51-d.vy*.22,-1,1);
+ const throttle=1-Math.max(clamp((bend-.43)*2.8,0,1)*runningWide*.96,Math.abs(avoid)*bend,wide,loose);
+ const wheel=road?clamp(steering*.91+avoid*.18-d.angle*lerp(1.5,3,hands)-d.yaw*lerp(.18,.33,hands),-1,1):clamp((aim-d.x)*.51-d.vy*.22,-1,1);
  drive(d,dt,clamp((speed-d.v)*.85,0,throttle),clamp((d.v-speed)*1.5,0,limit<paceLimit?1:.79),wheel,true,road,false,0,true);
 }
 </script>
@@ -2420,8 +2474,8 @@ function masterPaint(c){
  return paint
 }
 const masterMeshes=[];
-function masterShell(bare){
- const vertices=[],faces=[];
+function masterShell(bare,player){
+ const vertices=[],faces=[],treads=[];
  // s is a station in the side elevation. y is measured down from the sheet top.
  function v(x,s,y,u=s,t=y,wheel=0){
   vertices.push([x,(1310-y)/240,(s-25)/255,u,t,wheel]);return vertices.length-1
@@ -2522,16 +2576,23 @@ function masterShell(bare){
     const liner=(s,y)=>metal(.696,axleS+s,y,204,1223);
     quad(liner(-112,1125),liner(108,1125),liner(108,1237),liner(-112,1237),.49);
     // Tires have tread, two sidewalls and a recessed polished hub.
+    const tread=[];
     let prev;
     for(let i=0;i<=28;i++){
      const a=i*Math.PI/14,c=Math.cos(a),q=Math.sin(a);
      const ring=[[.626,0],[.626,77],[.65,84],[.894,84],[.92,79],[.929,57],[.934,42],[.941,0]].map(([x,r],j)=>{
        const outer=j>=4,rad=Math.min(80,r);
-       return v(sign*x,axleS+r*1.065*c,1226+r*q,outer?axleS+rad*c:axleS-74+j,outer?clamp(1226+rad*.97*q,1147,1306):1218,1)
+       return v(sign*x,axleS+r*1.065*c,1226+r*q,outer?axleS+rad*c:axleS-74+j,outer?clamp(1226+rad*.97*q,1147,1306):1218,player&&outer?axleS:1)
      });
-     if(prev)for(let k=1;k<ring.length;k++)quad(prev[k-1],prev[k],ring[k],ring[k-1],k===3?.6+(i%2)*.18:k<3?.55:1);
+     if(player)tread.push([ring[2],ring[3]]);
+     if(prev)for(let k=1;k<ring.length;k++){
+       if(player&&k===3)continue;
+       quad(prev[k-1],prev[k],ring[k],ring[k-1],k===3?.6+(i%2)*.18:k<3?.55:1)
+     }
      prev=ring
     }
+    // The side photo measures downwards, opposite to the other car models.
+    if(player)treads.push({axle,rings:tread.reverse()})
    }
    // Separate round headlamp pods beside the grille.
    let priorPod;
@@ -2564,16 +2625,21 @@ function masterShell(bare){
      previous=band
    }
  }
- return {vertices,faces}
+ return {vertices,faces,treads}
 }
-function masterFrame(f,d,yaw,art,D=13.8,mirrorView=false){
- const bare=+!!d.c.stripped,mesh=masterMeshes[bare]??=masterShell(bare);
+function masterFrame(f,d,yaw,art,D=13.8,mirrorView=false,wheels=null){
+ const bare=+!!d.c.stripped,key=bare+(wheels?2:0),mesh=masterMeshes[key]??=masterShell(bare,!!wheels);
+ const rotation=wheels?[wheels.rear,wheels.front].map(a=>[Math.cos(a),Math.sin(a)]):null;
  const co=Math.cos(yaw),si=Math.sin(yaw),scale=mirrorView?mirrorUnit/2.1:f.scale;
  const eye=mirrorView?1.32:2.48,origin=mirrorView?mirrorOrigin:f.w/2,floor=mirrorView?mirrorFloor:f.floor;
  function project(x,h,z,u,t,axle){
    const along=mirrorView?4.5-z:z-2.23;
    const depth=D+(mirrorView?0:2.23)+along*co-x*si,gain=D/depth;
    if(!axle)h+=d.roll*.048*x-d.pitch*.024*(z-2.23);
+   if(axle>1){
+     const [c,s]=rotation[axle===275?0:1],du=u-axle,dv=(t-1226)/.97;
+     u=axle+du*c+dv*s;t=1226+(dv*c-du*s)*.97
+   }
    return [origin+scale*gain*(x*co+along*si),floor+scale*((eye-h)*gain-eye),depth,u,t]
  }
  const points=mesh.vertices.map(p=>project(...p));
@@ -2581,18 +2647,46 @@ function masterFrame(f,d,yaw,art,D=13.8,mirrorView=false){
  // tread dark on rows where the original tire falls outside the photo.
  const enamel=4*(1103*art.master.width+567),rubber=4*(1223*art.master.width+204);
  for(const [a,b,c,light] of mesh.faces)panelTriangle(f,points[a],points[b],points[c],art.master,light,mesh.vertices[a][5]?rubber:enamel);
+ const treads=mesh.treads.map(({axle,rings})=>({front:axle,rings:rings.map(([a,b])=>[points[a],points[b]])}));
  const shadows=[];
  for(let i=0;i<=11;i++){
    const p=project(0,0,.46+i*.32,0,0,true),size=scale*D/p[2];
    shadows.push([p[0],p[1],size*.99,size*.15,.15])
  }
- return {lamps:[-1,1].map(s=>project(s*.805,.635,.29)),center:project(0,.37,0),shadows}
+ return {lamps:[-1,1].map(s=>project(s*.805,.635,.29)),center:project(0,.37,0),shadows,treads}
 }
 </script>
 <script>"use strict";
 
-function modelFrame(f,d,yaw,art,D=13.8){
- if(d.c.id===7)return masterFrame(f,d,yaw,art,D);
+// Two repeats let a tread block scroll past the texture seam. Both renderers
+// sample the same rubber, with longitudinal grooves and angled shoulder cuts.
+let treadAtlas;
+function playerTread(f,rings,spin){
+ if(!treadAtlas){
+   const width=64,data=new Uint8ClampedArray(width*65*4);
+   for(let y=0;y<65;y++)for(let x=0;x<width;x++){
+     const edge=Math.abs(x-31.5),row=(y+edge*.55)%32;
+     const groove=edge<2||Math.abs(edge-17)<2;
+     const shade=groove?8:row<6?12:row<10?67:39;
+     const light=shade*(1-.38*(edge/32)**4),p=(y*width+x)*4;
+     data[p]=light;data[p+1]=light;data[p+2]=light+3;data[p+3]=255
+   }
+   treadAtlas={width,data}
+ }
+ // The 28 facets span 14 tread blocks. Slide the texture, keeping the
+ // contact patch and silhouette steady as the wheel turns.
+ const offset=(spin*14/Math.PI%2)*16;
+ const uv=(p,u,v)=>[p[0],p[1],p[2],u,v];
+ for(let i=0;i<28;i++){
+   const v=offset+(i%2)*16,light=.85-.31*Math.abs(Math.sin((i+.5)*Math.PI/14));
+   const a=uv(rings[i][0],0,v),b=uv(rings[i][1],62,v);
+   const c=uv(rings[i+1][1],62,v+16),d=uv(rings[i+1][0],0,v+16);
+   panelTriangle(f,a,b,c,treadAtlas,light);panelTriangle(f,c,d,a,treadAtlas,light)
+ }
+}
+
+function modelFrame(f,d,yaw,art,D=13.8,wheels=null){
+ if(d.c.id===7)return masterFrame(f,d,yaw,art,D,false,wheels);
  const body=models[d.c.id].body,old=body===1,detail=classics[body-2],back=art.front,side=art.side;
  const cos=Math.cos(yaw),sin=Math.sin(yaw),roll=d.roll*.048,pitch=d.pitch*.024;
  const eye=2.48,scale=f.scale,z0=2.23,bodyWidth=2.07;
@@ -2686,6 +2780,7 @@ function modelFrame(f,d,yaw,art,D=13.8){
  const U0=old?40:43,U1=old?1493:1490,L=4.62;
  const sx=z=>U0+(U1-U0)*z/L;
  const frontZ=old?3.85:3.76,rearZ=old?1.04:1.05;
+ const treads=[];
  for(const sign of [-1,1]){
    for(const zc of [frontZ,rearZ]){
      const front=zc===frontZ;
@@ -2704,7 +2799,7 @@ function modelFrame(f,d,yaw,art,D=13.8){
      // angle changes. Its outside edge stays inside the tread.
      const liner=(z,h)=>V(sign*.78,h,zc+z,966,old?1192:545);
      dark(liner(-.54,.29),liner(.56,.29),liner(.56,.82),liner(-.54,.82),.43);
-     const spin=(d.hand>.6&&!front)?0:d.s/radius;
+     const spin=wheels?(front?wheels.front:wheels.rear):(d.hand>.6&&!front)?0:d.s/radius;
      function rimPoint(a,rad,tx){
        return point(a,sign*half,rad,U+tx*Math.cos(a+spin),V0-tx*Math.sin(a+spin))
      }
@@ -2716,16 +2811,19 @@ function modelFrame(f,d,yaw,art,D=13.8){
      // Project the camera onto the steered axle to select the visible cap.
      const alongAxle=sign*(dx*((D+z0)*sin-xx)-dz*((D+z0)*cos+zc-z0));
      const outside=alongAxle>half;
+     const rings=wheels?[]:null;
      for(let j=0;j<28;j++){
        const a=j*Math.PI/14,b=(j+1)*Math.PI/14;
        const l=tirePoint(a,-1),r=tirePoint(b,-1);
-       panel(l,tirePoint(a,1),tirePoint(b,1),r,back,.69-.21*Math.sin(a),rubber);
+       if(rings)rings.push([l,tirePoint(a,1)]);
+       else panel(l,tirePoint(a,1),tirePoint(b,1),r,back,.69-.21*Math.sin(a),rubber);
        if(outside){
          panelTriangle(f,hub,rimPoint(a,radius,old?101:107),rimPoint(b,radius,old?101:107),side,.94,tireSide)
        }else if(alongAxle < -half){
          panelTriangle(f,inner,l,r,back,.35,rubber)
        }
      }
+     if(rings){rings.push(rings[0]);treads.push({front,rings})}
    }
  }
  // Use the very same edge vertices for the roof, windscreen, hood
@@ -2817,7 +2915,7 @@ function modelFrame(f,d,yaw,art,D=13.8){
    const p=V(x,0,z,0,0,true);
    shadows.push([p[0],p[1],scale*.304,scale*.066,.31])
  }
- return {center,lamps,shadows}
+ return {center,lamps,shadows,treads}
 }
 </script>
 <script>"use strict";
@@ -2830,6 +2928,20 @@ function shadowStamp(alpha){
    for(let j=0;j<4;j++)oval(g,'#07040b',64,32,64*(.81+.16*j)/shadowReach[0],32*(.55+.33*j)/shadowReach[1])
  }));
  return shadowStamps.get(alpha)
+}
+// Keep visual rotation out of the replay state. Distance divided by the
+// tire radius gives the angle rolled, including during the finish rollout.
+function wheelRotation(view,d){
+ if(view.driver!==d){
+   view.driver=d;
+   view.wheels={s:d.s,front:0,rear:0}
+ }
+ const wheels=view.wheels,radius=d.c.id===7?.35:.379;
+ const step=(d.s-wheels.s)/radius;
+ wheels.s=d.s;
+ wheels.front+=step;
+ if(d.hand<=.6)wheels.rear+=step;
+ return wheels
 }
 function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
  const view=carViews[self?0:1];
@@ -2854,12 +2966,33 @@ function chaseCar(g,d,x,y,w,self,viewAngle,distance=13.8){
    }
  }
  const f=frameBuffer;
+ const wheels=self?wheelRotation(view,d):null;
  const straight=Math.abs(viewAngle)<.003&&Math.abs(d.lock)<.003&&Math.abs(d.roll)<.02;
  const key=straight?view.art.id+':'+Math.round(d.pitch*20)+':'+Math.round(distance*4):null;
- if(!straight||key!==f.key||direct&&!g.holds(f)){
+ const redraw=!straight||key!==f.key||direct&&!g.holds(f);
+ if(redraw){
    if(direct)f.mesh.length=0;else{f.pixels.fill(0);f.z.fill(Infinity)}
-   f.anchors=modelFrame(f,d,viewAngle,view.art,distance);
+   f.anchors=modelFrame(f,d,viewAngle,view.art,distance,wheels);
    f.key=key;
+   // Straight ahead only the tread moves. Retain the panels and their
+   // depth so the fenders still hide the upper part of each rolling tire.
+   if(wheels&&straight){
+     if(direct)f.bodyPanels=f.mesh.length;
+     else{
+       f.bodyDepth??=new Float32Array(f.z.length);
+       f.bodyDepth.set(f.z)
+     }
+   }
+ }
+ if(redraw||wheels&&wheels.front!==f.spin){
+   if(wheels){
+     if(!redraw){
+       if(direct)f.mesh.length=f.bodyPanels;
+       else f.z.set(f.bodyDepth)
+     }
+     for(const {front,rings} of f.anchors.treads)playerTread(f,rings,front?wheels.front:wheels.rear);
+     f.spin=wheels.front
+   }
    if(direct)g.model(f)
  }
  // Only cache the mesh calculation. Restage its retained pixels on every
@@ -4225,7 +4358,8 @@ function patrolCar(g,pos,age){
 
 // The race log is one entry per calendar day, from the first day of a career.
 // The leaderboards read nothing else, so days, wins and money come from here.
-const newCareer=(start=0,skip=0)=>({id:randomText(16),start,skip,past:[]});
+// "short" counts the seasons finished when a season had 30 days.
+const newCareer=(start=0,skip=0,short=0)=>({id:randomText(16),start,skip,short,past:[]});
 function randomText(size){
  const bytes=new Uint8Array(size);
  if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(bytes);
@@ -4378,7 +4512,7 @@ function startUnranked(){
 
 // Keep the old quarter mile record at index 0. The longer strip gets a separate best.
 const recordSlot=track=>track?2:3;
-const stock=()=>({cash:450,season:{year:1973,events:[]},cars:[car(0)],active:0,wins:0,races:0,badges:0,best:[0,0,0,0],sound:true,musicLevel:35,engineLevel:100,assist:false,claimed:0,career:newCareer()});
+const stock=()=>({cash:450,season:{year:1973,events:[]},cars:[firstCar()],active:0,wins:0,races:0,badges:0,best:[0,0,0,0],sound:true,musicLevel:35,engineLevel:100,assist:false,claimed:0,career:newCareer()});
 
 const key='sunsetRun.save.1';
 let state=stock(),saved=true;
@@ -4388,7 +4522,6 @@ function save(){try{localStorage.setItem(online.slot(),JSON.stringify(state))}ca
 const current=()=>state.cars[state.active];
 const paintFilter=c=>c.paint===BLACK?'grayscale(1) brightness(.82) contrast(1.46)':c.paint===5?'grayscale(1) brightness(1.7)':'hue-rotate('+hues[c.paint]+'deg)';
 
-// June is a fixed length season. The signed entry is saved before the launch.
 function migrateCareer(data){
  data.musicLevel??=35;data.engineLevel??=100;
  delete data.auto; // Shifting follows the fitted gearbox, even on older saves.
@@ -4400,7 +4533,10 @@ function migrateCareer(data){
    data.season={year:1973,events:[],legacy:true}
  }
  // Days raced before the log existed cannot be checked, so the log starts today.
- data.career??=newCareer((data.season.year-1973)*30+data.season.events.length,data.season.events.length);
+ // Seasons once had 30 days. Finished ones keep that length, the open one grows to 60.
+ const short=data.season.year-1973;
+ data.career??=newCareer(short*shortDays+data.season.events.length,data.season.events.length,short);
+ data.career.short??=short;
  // Older careers have course badges but no separate final stage. Keep earned titles.
  if(data.season.finalStep==null)data.season.finalStep=(data.badges&768)===768?2:(data.badges&256)?1:0;
  // Installed engines inherit the host model. Bind older loose engines once,
@@ -4460,6 +4596,7 @@ on:'M3 9h4l5-5v16l-5-5H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
 off:'M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5',
 opts:'M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M10 2h4l.7 2.4 2 .9 2.4-1 2.2 3.4-1.6 2 .1 3.5 1.7 2-2.2 3.5-2.5-.8-2 1.1-.8 3h-4l-.8-3-2-1.1-2.5.8-2.2-3.5 1.7-2 .1-3.5-1.6-2 2.2-3.4 2.4 1 2-.9Z',
 help:'M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
+about:'M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0M12 11v6m0-10h.1',
 close:'M5 5l14 14m0-14L5 19',pause:'M8 5v14m8 0V5',check:'M4 12l5 5L20 6'
 };
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[n]+'"/></svg>';
@@ -4512,8 +4649,9 @@ function carValue(c,rate,best){
  }
  return Math.max(0,value)
 }
+// A model can resell below book. Two 302s must not add up to a 440.
 function resale(c,best=false){
- return carValue(c,best ? .97 : .94,best)
+ return Math.round(carValue(c,best ? .97 : .94,best)*(models[c.id].resale??1))
 }
 function purchaseFloor(c){
  // Even a perfect negotiation must leave a gap above the best resale.
@@ -4686,7 +4824,7 @@ function lossPoster({title,course,opponentCar,who,stake,bet,ride,reason,details,
    actions:resultButtons(),remark:rayWon?rayRemark:'',details})
 }
 function mainMenu(){
- page='Main menu';panel('Sunset Run','<p>Your career ended with '+state.wins+' wins. Start a new career with a Vandal 302 and $450.</p>'+bar(btn('Results','emptyGarage()'),btn('New career','resetGame()',true)),'Pacific County',false)
+ page='Main menu';panel('Sunset Run','<p>Your career ended with '+state.wins+' wins. Start a new career with a Marlin Six and $450.</p>'+bar(btn('Results','emptyGarage()'),btn('New career','resetGame()',true)),'Pacific County',false)
 }
 function surrender(name){
  const c=current();removeCar(state.active);wager=0;
@@ -4771,7 +4909,7 @@ function parking(entering=false){
  const close=ratings.filter(r=>r.power<=player+12).map(r=>r.i);
  const challenge=ratings.filter(r=>r.power>=player+20).map(r=>r.i);
  function add(i){if(i!=null&&!ids.includes(i)&&ids.length<3)ids.push(i)}
- // The stock Vandal outranks all three beginners. Keep them in the early rotation.
+ // The starting car outranks all three beginners. Keep them in the early rotation.
  if(!tier){
    if(!day)add(0);
    const beginner=[TOBY,NELL,0][day%3];
@@ -4815,16 +4953,29 @@ function visitRay(lot,q,alreadyPresent=lot.ids.includes(RAY)){
 </script>
 <script>"use strict";
 
-function remaining(){return 30-state.season.events.length}
-function today(){return remaining()?'Jun '+(31-remaining()):'Jun 30'}
+// A season is 60 race days, July 1 to August 29. Seasons finished before this
+// rule had 30, and career.short counts them, so old race logs keep their dates.
+const seasonDays=60,shortDays=30;
+function remaining(){return seasonDays-state.season.events.length}
+// Calendar date of a race day, counted from 0.
+function raceDate(i){return i<31?['July',i+1]:['August',i-30]}
+const dateName=i=>raceDate(i).join(' ');
+const lastDate=dateName(seasonDays-1);
+function nowDate(season=state.season){return raceDate(Math.min(seasonDays-1,season.events.length))}
+// Race days since the career's first July, across all seasons.
+function careerDay({season,career}=state){
+ const years=season.year-1973;
+ return career.short*shortDays+(years-career.short)*seasonDays+season.events.length
+}
+function today(){const [month,day]=nowDate();return month.slice(0,3)+' '+day}
 function timeLeft(){return remaining()===0?'Season over':remaining()===1?'Final day':remaining()+' days left'}
 function calendarLine(){return today()+' · '+timeLeft()}
 function gallons(c=current()){return c.fuel??16}
 function fuelCost(){return track?3:1.5}
 function testWear(){return track?.2:.1}
 function dateChip(){
- const n=remaining();
- $('#calendarButton').innerHTML='<span class="tear">JUN<b>'+Math.min(30,31-n)+'</b></span><span class="when"><strong>Calendar</strong><span>'+timeLeft()+' · '+gallons()+' gal</span></span>';
+ const [month,day]=nowDate();
+ $('#calendarButton').innerHTML='<span class="tear">'+month.slice(0,3).toUpperCase()+'<b>'+day+'</b></span><span class="when"><strong>Calendar</strong><span>'+timeLeft()+' · '+gallons()+' gal</span></span>';
  $('#seasonYear').textContent=state.season.year
 }
 function recordStart(stake){
@@ -4853,30 +5004,32 @@ function refuel(n){
  c.fuel=Math.min(16,gallons()+n);state.cash-=n;save();home();show()
 }
 
-function calendar(){
+function calendar(month=+(nowDate()[0]==='August')){
  const {year,events}=state.season,n=remaining(),won=champion();
- const start=(new Date(Date.UTC(year,5,1)).getUTCDay()+6)%7;
+ const start=(new Date(Date.UTC(year,6+month,1)).getUTCDay()+6)%7;
  let grid=['Mo','Tu','We','Th','Fr','Sa','Su'].map(day=>'<b>'+day+'</b>').join('')+'<i></i>'.repeat(start);
- for(let i=0;i<30;i++){
+ const first=month*31;
+ for(let i=first;i<first+31;i++){
+   if(i>=seasonDays){grid+='<div class="idle" title="No racing">'+raceDate(i)[1]+'</div>';continue}
    const e=events[i],now=i===events.length;
-   const tag=e?e.result:now?'Today':i===29?'Final':'';
+   const tag=e?e.result:now?'Today':i===seasonDays-1?'Final':'';
    const hint=e?.result==='Jail'?'County jail / Unpaid speeding ticket':e?(e.jumped?'False start / ':'')+routes[e.track][0]+' / '+rivals[e.rival][0]+' / '+(e.night?'Night / ':'')+(e.ticket?(e.ticket.short?'Jail in place of ':'Ticket ')+money(e.ticket.fine):e.wager?e.result:'Car test')+(e.wager===2?' / Cars':e.stake?' / '+money(e.stake):''):'';
-   grid+='<div class="'+(now?'today':e?.result==='Jail'?'custody':e?'past':i===29?'deadline':'')+'" title="'+hint+'">'+(i+1)+'<span>'+tag+'</span></div>'
+   grid+='<div class="'+(now?'today':e?.result==='Jail'?'custody':e?'past':i===seasonDays-1?'deadline':'')+'" title="'+hint+'">'+raceDate(i)[1]+'<span>'+tag+'</span></div>'
  }
- const stage='<div class="month"><div class="between"><h3>June '+year+'</h3><b>'+timeLeft()+'</b></div><div class="dates">'+grid+'</div></div>';
+ const stage='<div class="month"><div class="between"><h3>'+raceDate(first)[0]+' '+year+'</h3><b>'+timeLeft()+'</b>'+btn(month?'‹ July':'August ›','calendar('+(1-month)+')')+'</div><div class="dates">'+grid+'</div></div>';
  const q=standingsForSeason();
  const mark=won=>won?'<b class="earned">Won</b>':'<span>Open</span>';
  const standings='<div class="qualRows"><div class="qualLine qualHead"><span>Rival</span><span>Pier Strip</span><span>Cliff Road</span></div>'+
    drivers.map(i=>'<div class="qualLine"><span>'+rivals[i][0]+'</span>'+q.scores[i].map(mark).join('')+'</div>').join('')+'</div>';
  const status=won?'Defeated':!n?'Season over':!qualified(q)?(q.ready?'Needs 400 hp':'Locked'):roadFinal()?'Road final':'Drag final';
  const ray='<div class="rayRow"><div class="stat"><span>'+rivals[4][0]+'</span><b>'+status+'</b></div><em class="rayAdvice">“'+rayAdvice(q)+'”</em></div>';
- const message=n?(won?'Title secured. The rest of June is yours to race.':qualified(q)?'Ray usually stops by. Beat him for cash on Pier Strip, then for cars on Cliff Road. He returns for the road final and the last two days. The title pays '+money(titleBonus)+'.':rayRequirements+' Bet cash on the strip and cash or cars on the road.'):
+ const message=n?(won?'Title secured. The rest of the summer is yours to race.':qualified(q)?'Ray usually stops by. Beat him for cash on Pier Strip, then for cars on Cliff Road. He returns for the road final and the last two days. The title pays '+money(titleBonus)+'.':rayRequirements+' Bet cash on the strip and cash or cars on the road.'):
  (won?'You won the county title.':'The championship deadline passed without a title.')+' Start the next season with your cars, spares, cash and records. Qualification starts over.';
  const right='<div class="standings"><small>'+seasonGoal(q)+'</small>'+ray+'<p class="note plan">'+message+'</p>'+standings+'</div>';
- const left='<div>'+stage+'<p class="note plan">One day per start. Tests give no credit. Out means a crash or retirement. Jail costs the next three days of June.</p></div>';
+ const left='<div>'+stage+'<p class="note plan">One day per start. Tests give no credit. Out means a crash or retirement. Jail costs the next three race days.</p></div>';
  const tank='<div class="tank"><div><small>'+models[current().id].name+' / Fuel</small><b>'+gallons()+' of 16 gal</b></div><div class="row">'+fuelButtons()+'</div></div>';
  panel(n?'Championship calendar':won?'Season won':'Season over','<div class="grid">'+left+right+'</div>'+tank+
- bar(btn('Garage','closePage()'),n?btn('Race night',"openPage('Race')",true):btn('Start June '+(year+1),'nextSeason()',true)),'Deadline June 30, '+year,true,fuelQuote());
+ bar(btn('Garage','closePage()'),n?btn('Race night',"openPage('Race')",true):btn('Start July '+(year+1),'nextSeason()',true)),'Deadline '+lastDate+', '+year,true,fuelQuote());
 }
 function nextSeason(){
  if(remaining()||race||state.pending)return;
@@ -4924,11 +5077,10 @@ function seasonGoal(q=standingsForSeason()){
 }
 function rayAdvice(q){
  if(champion())return 'You got me. The county’s yours.';
- if(!remaining())return 'Summer’s over. Find me next June.';
+ if(!remaining())return 'Summer’s over. Find me next July.';
  if(qualified(q))return roadFinal()?'Cliff Road. Your keys against mine.':raySetup(current());
  if(q.ready){
    const c=current();
-   if(c?.id===0)return 'Bring 400 hp. The 440 conversion is open at the workshop.';
    if(c&&enginePaths[c.id].limit<rayHP)return 'Bring a different car with at least 400 hp.';
    return 'Bring a car with at least 400 hp.'
  }
@@ -4953,7 +5105,6 @@ function raceBlock(){
  if(!current())return 'Choose a car first.';
  const missing=missingNotice(current());
  if(missing)return missing;
- if(!track&&wager===2)return 'Pier Strip is cash only. Race for cars on Cliff Road.';
  if(!remaining())return 'The season is over.';
  if(rival===RAY&&!qualified())return rayRequirements;
  const rule=finalRule();if(rule)return rule;
@@ -4976,13 +5127,163 @@ function showCrown(){
  const banner='<div class="laurel44"><div class="county44"><i></i>Pacific County &nbsp; / &nbsp; '+state.season.year+'<i></i></div><h1>County <em>Champion</em></h1><p>You beat Ray on Cliff Road. The Stingray is yours.</p></div>';
  const plate='<div class="prizes44"><div><small>Cliff Road</small>'+award.time.toFixed(2)+' s</div><div><small>Pink slip</small>'+label(car)+'</div><div><small>Title bonus</small>+'+money(titleBonus)+'</div></div>';
  const buttons='<div class="actions44">'+btn('Replay','showCrown()')+btn('Garage','dismissCrown(false)')+btn('Drive Stingray','dismissCrown(true)',true)+'</div>';
- venue.innerHTML='<div class="spot44"></div>'+banner+paintGarage(true,car)+'<div class="award44">'+plate+buttons+'</div>'
+ venue.innerHTML='<div class="spot44"></div>'+banner+paintGarage(true,car)+'<div class="award44">'+plate+buttons+'</div>';
+ rollWheels(venue,car)
 }
 function dismissCrown(drive){
  const award=state.season.crown;
  if(!award?.pending)return;
  if(drive&&state.cars[award.index])state.active=award.index;
  delete award.pending;radioCue=null;save();goGarage(false);home()
+}
+</script>
+<script>"use strict";
+
+// Garage wheels that turn while the car rolls in. The art shows each wheel at
+// an angle, set deep inside its rim, so turning a crop of the picture would
+// bend it. Here the tyre, rim and centre cap stay as painted. Only the spokes
+// turn, on the tilted face they belong to, and the rim lip hides their ends.
+//
+// All numbers are pixels of the 1536 px wide car art, one row per body, front
+// wheel first:
+//  face [centre x, y, first spoke x, y, a quarter turn on x, y, hub offset x, y]
+//  lip  [centre x, y, radius x, y] the opening in the rim
+//  cap  [centre x, y, radius x, y] the centre cap
+//  arch [y, x] the bodywork above a wheel that sits partly under it
+//  copy the only spoke that shows completely, when it is not the first
+// The Master De Luxe has smooth mirror caps. Turning does not change how they
+// look, so it has no row.
+const wheelFaces=[
+ [{face:[798.1,376.5,53.8,-27.9,22.7,75.3,6.1,-.9],lip:[817.5,374.8,64.1,99.5],cap:[810,379,12.5,17]},
+  {face:[1325.1,372,32.2,-33.9,17.1,62.6,2.4,-.2],lip:[1357.9,371.6,44.2,89.7],cap:[1334.5,371,8.5,15]}],
+ [{face:[715.5,897.3,43.7,-39.6,22.9,59.5,4.1,-7.2],lip:[734,893.5,52,79.5],cap:[727,896,10,14.5]},
+  {face:[1303.3,889.6,32.2,-24.5,19.5,53.6,6.6,1.5],lip:[1338.1,897.2,51.4,76],cap:[1315,894,9,13],arch:[867,1320],copy:1}],
+ [{face:[791.2,380.7,50.7,-31.6,24.8,71.7,4.4,-4],lip:[814.3,380,67.3,93.3],cap:[804,380,12,17]},
+  {face:[1312.4,354.1,33.5,-27.4,17.4,66.5,5.3,-.5],lip:[1347.4,359.3,51.9,88],cap:[1324,359.5,9.5,15.5]}],
+ [{face:[831.6,370.4,54.2,-32.8,25.9,78.8,6.1,-4.1],lip:[853.9,367.6,67,101.3],cap:[845.5,371,12.5,18]},
+  {face:[1329.6,348.8,38.5,-25.3,19.2,75.5,5.9,-.9],lip:[1362.2,350.4,51.3,97.5],cap:[1342.5,353,9.5,17.5]}],
+ [{face:[770.9,390.5,49.3,-30.9,23.5,72,5.7,-2.4],lip:[794.9,388,64.4,93],cap:[783,392,11.5,17.5]},
+  {face:[1295.9,376.9,31.6,-29.4,18.1,66.6,6.1,-1.8],lip:[1326.4,376.3,48.1,91.2],cap:[1308.5,380,9,17],arch:[301,1321]}]
+];
+const FACE=256,FIFTH=Math.PI*2/5;
+
+function wheelTags(c){
+ return (wheelFaces[models[c.id].body]||[]).map(({lip:[x,y,w,h]})=>{
+   // Both compact cars share one sheet; .carArt shows one half of it.
+   const top=(y-h)%512;
+   return '<canvas class="wheelSpin" width="'+Math.ceil(w*2)+'" height="'+Math.ceil(h*2)+'" style="left:'+(x-w)/15.36+'%;top:'+top/5.12+'%;width:'+Math.ceil(w*2)/15.36+'%;height:'+Math.ceil(h*2)/5.12+'%"></canvas>'
+ }).join('')
+}
+
+const inEllipse=([cx,cy,rx,ry],x,y,grow=0)=>((x-cx)/(rx+grow))**2+((y-cy)/(ry+grow))**2;
+
+// Flatten the spokes seen in the art into a round, head-on picture of the face.
+// Spokes half hidden by the rim borrow a copy of one that shows completely, and
+// what the centre cap hides comes from the spokes on its other side.
+function flattenFace(art,wheel){
+ const [cx,cy,ax,ay,bx,by,hx,hy]=wheel.face,out=new Float32Array(FACE*FACE*3),dot=new Float32Array(3);
+ const seen=(x,y)=>inEllipse(wheel.lip,x,y,-2.5)<1&&(!wheel.arch||y>wheel.arch[0]+2+.004*(x-wheel.arch[1])**2);
+ const first=wheel.copy||0;
+ for(let j=0;j<FACE;j++)for(let i=0;i<FACE;i++){
+   const u=(i+.5)/FACE*2.2-1.1,v=(j+.5)/FACE*2.2-1.1,r=Math.hypot(u,v),at=(j*FACE+i)*3;
+   const angle=Math.atan2(v,u),fifth=Math.round(angle/FIFTH),off=angle-fifth*FIFTH;
+   // Past the spoke ends, and between them near the rim, the wheel is open.
+   const solid=clamp((1.045-r)/.02,0,1)*Math.max(clamp((.86-r)/.06,0,1),clamp((.33-Math.abs(off))/.05,0,1));
+   const lift=1-Math.min(r*r,1.1);
+   let left=1;
+   if(solid>0)for(const pick of [[first,1,1,first,first][(fifth+5)%5],1,0,2,3,4]){
+     const a=off+pick*FIFTH,s=r*Math.cos(a),t=r*Math.sin(a);
+     const x=cx+ax*s+bx*t+hx*lift,y=cy+ay*s+by*t+hy*lift;
+     if(!seen(x,y))continue;
+     const share=left*clamp((inEllipse(wheel.cap,x,y,1)-1)/.6,0,1);
+     if(!share)continue;
+     sample(art,x-art.x,y-art.y,dot);
+     for(let k=0;k<3;k++)out[at+k]+=dot[k]*share;
+     left-=share;
+     if(left<.01)break
+   }
+   for(let k=0;k<3;k++)out[at+k]=(left<1?out[at+k]/(1-left):40)*solid+6*(1-solid)
+ }
+ return out
+}
+function sample(art,x,y,out){
+ const {data,width,height}=art;
+ x=clamp(x-.5,0,width-1.01);y=clamp(y-.5,0,height-1.01);
+ const i=x|0,j=y|0,p=x-i,q=y-j,o=(j*width+i)*4,n=o+width*4;
+ for(let k=0;k<3;k++)out[k]=(data[o+k]*(1-p)+data[o+4+k]*p)*(1-q)+(data[n+k]*(1-p)+data[n+4+k]*p)*q
+}
+
+// For each canvas pixel over the spokes, find its place on the flat face.
+function wheelPixels(wheel,width,height){
+ const [cx,cy,ax,ay,bx,by,hx,hy]=wheel.face,det=ax*by-ay*bx,list=[];
+ const [lx,ly,rx,ry]=wheel.lip,soft=(limit,value,band)=>clamp((limit-value)/band,0,1);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+   const x=lx-rx+i+.5,y=ly-ry+j+.5;
+   let lift=0,u=0,v=0;
+   for(let n=0;n<14;n++){
+     const dx=x-cx-hx*lift,dy=y-cy-hy*lift;
+     u=(by*dx-bx*dy)/det;v=(ax*dy-ay*dx)/det;
+     lift=(lift+1-Math.min(u*u+v*v,1.1))/2
+   }
+   // On the near side the lip covers the painted spoke ends only while parked,
+   // so darkness has to reach all the way out to it.
+   const far=Math.hypot(u,v),near=u<-.5*far;
+   if(near&&far>1.05){u*=1.05/far;v*=1.05/far}
+   let a=(near?1:soft(1.045,far,.03))*soft(1,inEllipse(wheel.lip,x,y,-1),.04)*soft(-1,-inEllipse(wheel.cap,x,y),.12);
+   if(wheel.arch)a*=soft(y,wheel.arch[0]+.004*(x-wheel.arch[1])**2,2);
+   if(a>0)list.push((j*width+i)*4,u/2.2*FACE,v/2.2*FACE,a)
+ }
+ return new Float32Array(list)
+}
+
+function paintWheel(w,turn,blur){
+ const {face,pixels,image}=w,out=image.data,n=1+Math.min(7,Math.ceil(blur/5));
+ // The last degrees fade into the parked art, so nothing jumps as it stops.
+ const show=Math.min(1,turn/8)*255,turns=[];
+ for(let k=0;k<n;k++){const a=(turn+blur*k/n)*Math.PI/180;turns.push(Math.cos(a),Math.sin(a))}
+ for(let p=0;p<pixels.length;p+=4){
+   const o=pixels[p],u=pixels[p+1],v=pixels[p+2];
+   let r=0,g=0,b=0;
+   for(let k=0;k<n*2;k+=2){
+     const x=u*turns[k]+v*turns[k+1]+FACE/2-.5,y=v*turns[k]-u*turns[k+1]+FACE/2-.5;
+     const i=x|0,j=y|0,s=x-i,t=y-j,c=(j*FACE+i)*3,d=c+FACE*3;
+     const e=(1-s)*(1-t),f=s*(1-t),h=(1-s)*t,m=s*t;
+     r+=face[c]*e+face[c+3]*f+face[d]*h+face[d+3]*m;
+     g+=face[c+1]*e+face[c+4]*f+face[d+1]*h+face[d+4]*m;
+     b+=face[c+2]*e+face[c+5]*f+face[d+2]*h+face[d+5]*m
+   }
+   out[o]=r/n;out[o+1]=g/n;out[o+2]=b/n;out[o+3]=pixels[p+3]*show
+ }
+ w.g.putImageData(image,0,0)
+}
+
+// Follows --spin, which CSS runs from three turns to 0 along with the car.
+async function rollWheels(box,c){
+ const tags=[...box.querySelectorAll?.('.wheelSpin')||[]];
+ if(!tags.length)return;
+ const spin=tag=>parseFloat(getComputedStyle(tag).getPropertyValue('--spin'))||0;
+ if(!spin(tags[0]))return;
+ const url=getComputedStyle(tags[0].parentNode).backgroundImage.match(/url\("?(.*?)"?\)/)?.[1];
+ if(!url)return;
+ const sheet=new Image();sheet.src=url;
+ try{await sheet.decode()}catch{return}
+ const wheels=tags.map((tag,i)=>{
+   const wheel=wheelFaces[models[c.id].body][i],[x,y,w,h]=wheel.lip,g=tag.getContext('2d');
+   const part=document.createElement('canvas'),left=Math.floor(x-w),top=Math.floor(y-h);
+   part.width=tag.width+2;part.height=tag.height+2;
+   const pen=part.getContext('2d',{willReadFrequently:true});
+   pen.drawImage(sheet,-left,-top);
+   const art=pen.getImageData(0,0,part.width,part.height);
+   return {g,face:flattenFace({data:art.data,width:part.width,height:part.height,x:left,y:top},wheel),pixels:wheelPixels(wheel,tag.width,tag.height),image:g.createImageData(tag.width,tag.height)}
+ });
+ let last=spin(tags[0]);
+ (function step(){
+   if(!tags[0].isConnected)return;
+   const turn=spin(tags[0]);
+   for(const w of wheels)paintWheel(w,turn,clamp((last-turn)*.7,0,36));
+   last=turn;
+   if(turn>0)requestAnimationFrame(step)
+ })()
 }
 </script>
 <script>"use strict";
@@ -5031,11 +5332,7 @@ function paintGarage(roll=false,prize=null){
  }
  const body=models[c.id].body,old=body===1,special=body>=2;
  const [fx,fy,rx,ry]=classics[body-2]?.rims||[old?47:52.4,old?76.7:74.8,old?85:87.3,old?76:74.7];
- const wheel=(x,y,w,h)=>{
-   const rows=special?100:200;
-   return '<div class="wheelMask" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"><i style="background-image:var(--model,var(--rimSheet));background-size:'+10000/w+'% '+rows*100/h+'%;background-position:'+(x-w/2)*100/(100-w)+'% '+((old?100:0)+y-h/2)*100/(rows-h)+'%"></i></div>'
- };
- const rims=roll?wheel(fx,fy,special?8:old?9.5:9.6,old?33:34)+wheel(rx,ry,special?4.7:6.3,30):'';
+ const rims=roll?wheelTags(c):'';
  if(prize)return '<div class="bayVehicle arrive trophy44"><div class="shadow"></div><div class="carArt" style="'+paintStyle(c)+'">'+rims+'<i class="gloss44"></i></div><b></b><b></b><b></b></div>';
  const carBody='<div class="bayVehicle'+(roll?' arrive':'')+'"><div class="shadow"></div><div class="carArt" style="'+paintStyle(c)+'">'+rims+'</div>'+
  garagePin('motorPin','Engine bay','inspectZone(0)',body===5?29:21,38)+
@@ -5046,7 +5343,8 @@ function paintGarage(roll=false,prize=null){
  const bench='<div class="benchTools">'+btn('Workbench','bench(0,0)')+btn('Spares · '+spares().length,'openMarket(2)')+'</div>';
  const missing=c.p.indexOf(null);
  const actions='<div class="garageActions">'+btn('My cars',"openPage('My cars')")+btn('Classifieds',"openPage('Classifieds')")+(missing>=0?btn('Fit missing parts','bench(0,'+missing+')',true):btn('Race ›',"openPage('Race')",true))+'</div>';
- venue.innerHTML=header+bench+carBody+'<div class="bayFoot">'+actions+'</div>'
+ venue.innerHTML=header+bench+carBody+'<div class="bayFoot">'+actions+'</div>';
+ if(roll)rollWheels(venue,c)
 }
 function bench(tab,part){
  if(!current())return;
@@ -5100,17 +5398,17 @@ function paintDiner(){
 
 function raceTabs(names,selected,action,isBet=false){
  const final=titleRace();
- if(!final&&(!isBet||track))return tabs(names,selected,action);
+ if(!final)return tabs(names,selected,action);
  const course=roadFinal()?1:0;
  return '<div class="tabs">'+names.map((name,i)=>{
-   const locked=final?(isBet?i>0&&i!==course+1:wager&&i!==course):i===2;
+   const locked=isBet?i>0&&i!==course+1:wager&&i!==course;
    return '<button class="'+(selected===i?'selected':'')+'" onclick="'+action+'('+i+')" '+(locked?'disabled':'')+'>'+name+'</button>'
  }).join('')+'</div>'
 }
 function raceGoal(){
  if(!wager)return 'Free tests never count toward the title.';
  if(champion())return 'County title secured. No second bonus this season.';
- if(titleRace())return roadFinal()?'Win Ray’s car and the '+money(titleBonus)+' title bonus. Lose your car if he wins.':'Beat Ray for cash to unlock the road final. '+(current()?.id===0?'The 440 conversion is available in Workshop under Engine.':'');
+ if(titleRace())return roadFinal()?'Win Ray’s car and the '+money(titleBonus)+' title bonus. Lose your car if he wins.':'Beat Ray for cash to unlock the road final.';
  if(qualified())return parking().includes(RAY)?'Ray is at the diner.':'You qualify. Look for Ray on another visit.';
  if(standingsForSeason().ready)return 'Bring at least 400 hp to race Ray.';
  const q=standingsForSeason();
@@ -5154,7 +5452,7 @@ function meet(){
  const right='<div class="rivalStand"><canvas width="600" height="202" tabindex="0" id="rivalPreview" aria-label="Rotate '+label(c)+' with arrow keys or drag"></canvas><div><b>'+label(c)+'</b><span>Drag to rotate</span></div></div><small>'+routes[track][1]+' / '+distanceLeft(routes[track][2])+' / '+(nightOut()?'Night':'Sunset')+' / '+roadLimit(track)+' mph limit</small>'+raceTabs(['Pier Strip','Cliff Road'],track,'pickTrack')+'<small>Stakes</small>'+raceTabs(['Free run','Cash','For cars'],wager,'pickBet',true)+line('Your gearbox',gearbox?.name??'Empty')+'<p class="note">On green, press E for '+(gearbox?.auto?'Drive. Shifts are automatic.':'first gear. Lift to shift with E or Q.')+' An early start loses the race.</p><p class="note">Patrols can stop you for speeding. Fines cost $20 to $75. If you cannot pay, you spend three days in jail.</p>';
  const reason=raceBlock();
  const bet=wager===1&&!reason?bettingLine().open:0;
- const desc=reason||(wager===2?(titleRace()?'Pink slips. ':'Ask for pink slips. ')+wagerTerms():wager===1?'Bet '+money(bet)+(track?'. Accept, counter or walk away.':'. Cash only on Pier Strip.'):'No prize or title progress. Damage and repair costs still apply.');
+ const desc=reason||(wager===2?titleRace()?'Pink slips. '+wagerTerms():track?'Ask for pink slips. '+wagerTerms():'Keys change hands on Cliff Road. Ask here and expect a cash offer.':wager===1?'Bet '+money(bet)+(track?'. Accept, counter or walk away.':'. Cash only on Pier Strip.'):'No prize or title progress. Damage and repair costs still apply.');
  const goal=raceGoal();
  const overview='<button class="raceDate" onclick="openPage(\'Calendar\')"><b>'+calendarLine()+'</b><span>'+seasonGoal()+' ›</span></button>';
  const tank='<div class="tank"><div><small>Cost per start</small><b>'+costLine()+'</b></div><div class="row"><b>'+gallons()+' gal left</b>'+fuelButtons()+'</div></div>';
@@ -5225,7 +5523,9 @@ function show(){
  case 'Classifieds':case 'My cars':return lot();
  case 'Settings':return settings();
  case 'Guide':return guide();
+ case 'About':return about();
  case 'Leaderboards':return leaderboards();
+ case 'Review':return reviewScores();
  case 'Account':return account();
  }
 }
@@ -5240,7 +5540,20 @@ function settings(){
 function resetAsk(){panel('Reset career?','<p>This erases your cars, spares, records and cash'+(online.account?'. Your account keeps the old career for 30 days.':' in this browser.')+'</p>'+bar(btn('Cancel','settings()'),btn('Erase progress','resetGame()',true)))}
 function resetGame(){adFilter='all';folio=0;state=stock();save();rival=track=0;wager=1;goGarage()}
 function guide(){
- panel('How to play',`<div class="grid"><div><h3>Garage</h3><p>Click the hood, wheels, gearbox or body to inspect your car. Use the workbench to fit parts and the shelf to manage spares.</p><h3>Race night</h3><p>Choose Race to visit the diner. Select a parked car or its driver. Three rivals stop by each race day. Their cars, your recent results and the drivers you still need to beat shape the lineup. Going home costs nothing.</p><h3>Highway patrol</h3><p>Speeding can start a chase on either course, even on free runs. Brake to the posted limit right away for a $20 fine or outrun the patrol. Get caught later and pay up to $75. A police stop cancels the wager. Wrecking the car during a chase costs you both the wager and the fine. If you cannot pay, you spend three days in jail instead. You keep your cash and miss the next three race dates, up to June 30.</p><h3>Win the coast</h3><p>Open Calendar to see your progress. You have June 1 through June 30. Each start consumes a day and fuel, even if you leave or crash. A full tank holds 16 gallons. Pier Strip uses 1.5 gallons per start. Cliff Road uses 3. Refuel in Calendar or Race Night.</p><p>Choose Cash to hear a rival’s opening bet. Win or lose the amount you agree on. Offer a different amount or walk away for free. Each driver has a limit that depends on the course, your cars and recent results. Push too hard and the driver may walk away on your first offer. A driver who refuses to bet a car may offer cash instead. Check the final terms before you race. Quitting or reloading a race costs you the wager.</p><p>Beat 8 different opponents on each course. The two groups can differ. Bring a car with at least 400 hp to race Ray. After 5 wins against different drivers on each course he may drop in just to talk. Once you qualify, Ray usually visits and stays for the day. He always returns for the road final and the last two days of June while you qualify. Race for cash on Pier Strip. On Cliff Road you can bet cash or cars. A rematch against the same driver on the same course still pays but gives no extra qualifying win, even if the driver changes cars. Check the calendar for Ray’s advice. Beat him for cash on the strip, then race for cars on the road to claim the title and ${money(titleBonus)}. Lose the final and you lose your car, but you keep the strip win.</p><p>Free runs are car tests. They pay nothing and give no trophies. They cause light part wear. Body damage carries over. Wrecks require repairs or scrapping, even in a test. The workshop estimate only calculates performance.</p><br><h3>Auto parts</h3><p>Open Classifieds to inspect parts. Ads change after each race. Engines fit one exact model. Compare performance before you buy. Removing a part to the shelf is free. Refit all six parts before racing. Store spares for any car or fit them in the workshop. Staked races wear out upgrades. Cliff Road costs twice as much wear. Servicing restores the car, not worn parts. Negotiate prices in Classifieds, My cars, Spares and the workshop. Enter a price or choose an offer. Each buyer and seller has a different limit. A low bid or a high asking price can end talks on the first try. A seller who walks away blocks that listing or workshop upgrade until your next run. Other listings remain available. Confirm the final deal to exchange money and ownership. Walking away costs nothing. In Classifieds, select Sell parts to sell spares or fitted parts. A fitted upgrade uses a factory spare when available, otherwise the workshop charges for a replacement. Keep a compatible spare to sell a fitted factory part. Tires have no resale value.</p><br><h3>Damage</h3><p>Damage starts at 100% minus garage condition. Each point of damage costs one point of condition. At zero condition the run ends. Only servicing or repairs restore condition. A crash costs the wager. You can bet your only car. If you lose your last car, you must afford a listed replacement or your career ends. A repaired car gets stock tires. Severe crashes or a fourth wreck can cost you the car.</p><p>The fitted gearbox controls shifting. Change it in the workshop. With a manual, lift to shift. Shifting under power strains the gearbox. Holding redline can blow the engine.</p></div><div><h3>Controls</h3>${line('Accelerate','W or ↑')}${line('Brake','S or ↓')}${line('Steer','A D or ← →')}${line('Handbrake','Space')}${line('Drive or first','E on green')}${line('Manual up / down','E / Q')}${line('Pause','Esc or P')}<br><p>Start in neutral. The last amber holds for a different time each race. Rev freely with W or ↑. Wait for green and GO, then press E, the right bumper or the screen button to engage Drive or first gear. Shift early and you lose the race and your bet immediately. Aim for 2,800 to 4,100 RPM when you engage. In manual, shift up near 6,000 RPM.</p><br><p>Gamepad controls use the left stick for steering, triggers for throttle and brake, the bottom face button for the handbrake and bumpers for shifting.</p></div></div>`+bar(btn('Settings',"openPage('Settings')"),btn('Choose race',"openPage('Race')",true)),'Pacific County  /  '+state.season.year)
+ panel('How to play',`<div class="grid"><div><h3>Garage</h3><p>Click the hood, wheels, gearbox or body to inspect your car. Use the workbench to fit parts and the shelf to manage spares.</p><h3>Race night</h3><p>Choose Race to visit the diner. Select a parked car or its driver. Three rivals stop by each race day. Their cars, your recent results and the drivers you still need to beat shape the lineup. Going home costs nothing.</p><h3>Highway patrol</h3><p>Speeding can start a chase on either course, even on free runs. Brake to the posted limit right away for a $20 fine or outrun the patrol. Get caught later and pay up to $75. A police stop cancels the wager. Wrecking the car during a chase costs you both the wager and the fine. If you cannot pay, you spend three days in jail instead. You keep your cash and miss the next three race dates, up to ${lastDate}.</p><h3>Win the coast</h3><p>Open Calendar to see your progress. You have 60 race days, from July 1 through ${lastDate}. Each start consumes a day and fuel, even if you leave or crash. A full tank holds 16 gallons. Pier Strip uses 1.5 gallons per start. Cliff Road uses 3. Refuel in Calendar or Race Night.</p><p>Choose Cash to hear a rival’s opening bet. Win or lose the amount you agree on. Offer a different amount or walk away for free. Each driver has a limit that depends on the course, your cars and recent results. Push too hard and the driver may walk away on your first offer. Check the final terms before you race. Quitting or reloading a race costs you the wager.</p><p>Beat 8 different opponents on each course. The two groups can differ. Bring a car with at least 400 hp to race Ray. After 5 wins against different drivers on each course he may drop in just to talk. Once you qualify, Ray usually visits and stays for the day. He always returns for the road final and the last two days of the season while you qualify. Race for cash on Pier Strip. On Cliff Road you can bet cash or cars. A driver bets a car only when yours is a fair match and you already beat them there for cash this season. Otherwise they offer cash. A rematch against the same driver on the same course still pays but gives no extra qualifying win, even if the driver changes cars. Check the calendar for Ray’s advice. Beat him for cash on the strip, then race for cars on the road to claim the title and ${money(titleBonus)}. Lose the final and you lose your car, but you keep the strip win.</p><p>Free runs are car tests. They pay nothing and give no trophies. They cause light part wear. Body damage carries over. Wrecks require repairs or scrapping, even in a test. The workshop estimate only calculates performance.</p><br><h3>Auto parts</h3><p>Open Classifieds to inspect parts. Ads change after each race. Engines fit one exact model. Compare performance before you buy. Removing a part to the shelf is free. Refit all six parts before racing. Store spares for any car or fit them in the workshop. Staked races wear out upgrades. Cliff Road costs twice as much wear. Servicing restores the car, not worn parts. Negotiate prices in Classifieds, My cars, Spares and the workshop. Enter a price or choose an offer. Each buyer and seller has a different limit. A low bid or a high asking price can end talks on the first try. A seller who walks away blocks that listing or workshop upgrade until your next run. Other listings remain available. Confirm the final deal to exchange money and ownership. Walking away costs nothing. In Classifieds, select Sell parts to sell spares or fitted parts. A fitted upgrade uses a factory spare when available, otherwise the workshop charges for a replacement. Keep a compatible spare to sell a fitted factory part. Tires have no resale value.</p><br><h3>Damage</h3><p>Damage starts at 100% minus garage condition. Each point of damage costs one point of condition. At zero condition the run ends. Only servicing or repairs restore condition. A crash costs the wager. You can bet your only car. If you lose your last car, you must afford a listed replacement or your career ends. A repaired car gets stock tires. Severe crashes or a fourth wreck can cost you the car.</p><p>The fitted gearbox controls shifting. Change it in the workshop. With a manual, lift to shift. Shifting under power strains the gearbox. Holding redline can blow the engine.</p></div><div><h3>Controls</h3>${line('Accelerate','W or ↑')}${line('Brake','S or ↓')}${line('Steer','A D or ← →')}${line('Handbrake','Space')}${line('Drive or first','E on green')}${line('Manual up / down','E / Q')}${line('Pause','Esc or P')}<br><p>Start in neutral. The last amber holds for a different time each race. Rev freely with W or ↑. Wait for green and GO, then press E, the right bumper or the screen button to engage Drive or first gear. Shift early and you lose the race and your bet immediately. Aim for 2,800 to 4,100 RPM when you engage. In manual, shift up near 6,000 RPM.</p><br><p>Gamepad controls use the left stick for steering, triggers for throttle and brake, the bottom face button for the handbrake and bumpers for shifting.</p></div></div>`+bar(btn('Settings',"openPage('Settings')"),btn('Choose race',"openPage('Race')",true)),'Pacific County  /  '+state.season.year)
+}
+</script>
+<script>"use strict";
+
+// SR070. Release details checked against Wikipedia and the MobyGames credits for the DOS version.
+function about(){
+ panel('About Sunset Run',`<section class="tribute"><small>A tribute to</small><h2>Street Rod</h2><b>1989</b></section>
+<div class="story"><p>Buy your car, fix it up and race it for cash and fame. Win enough races and you earn a shot at Ray Silva, the local champion.</p>
+<p>Sunset Run is a tribute to one of my favorite childhood games. As a petrolhead, I spent hours playing it along with other racing games, but the vintage cars from Street Rod and the game mechanics had a special place in my heart.</p>
+<p>I've been looking for a remake for a while, and as I couldn't find any, I decided to spin up one. Sunset Run takes the adventure to Pacific County back in 1973.</p>
+<p>I hope you enjoy it.</p><p class="signed">Overdrive</p></div>
+<div class="grid"><div><h3>The original</h3>${line('Published by','California Dreams')}${line('Developed by','P.Z.Karen Co. and Logical Design Works')}${line('Original concept','Magic Partners')}<p class="thanks">Thank you to everyone who made it.</p></div>
+<div><h3>This game</h3><p>Sunset Run is an independent hobby project. It is not affiliated with or endorsed by the makers or owners of Street Rod.</p><p>Car names and trademarks belong to their owners, who are not connected to this game.</p></div></div>`+bar(btn('How to play',"openPage('Guide')"),btn('Back to the coast','closePage()',true)),'Credits');
 }
 </script>
 <script>"use strict";
@@ -5328,6 +5641,8 @@ function issue(){
 }
 function spares(){return state.spares??=[]}
 const partTitle=p=>itemSpec(p.model,p.g,p.l)[0]+(p.g===4?' tires':'');
+// The 331 Stroker is not for sale. Rivals run it, and older saves keep theirs.
+const engineSold=(model,l)=>model!==0||l<2;
 const catalogPrice=p=>itemSpec(p.model,p.g,p.l)[1];
 const fits=(p,c)=>p.g===0?p.model===c.id:p.make===-1||models[c.id].body===p.make;
 const modelTags=['Vandal 302','Marlin Six','Marlin V8','Vandal 440','Mustang','Stingray','GTO','Master De Luxe'];
@@ -5340,7 +5655,7 @@ function partAd(i){
    let p={g,l,q,make};
    if(g===0){
      const id=side<2?(n*2+side)%models.length:make===0?(Math.floor(n/2)%2?3:0):make===1?(Math.floor(n/2)%2?2:1):make+2;
-     p=enginePart(id,l,q)
+     p=enginePart(id,engineSold(id,l)?l:1,q)
    }
    return {...p,price:Math.ceil(catalogPrice(p)*rate*q/100)}
  }
@@ -5664,7 +5979,7 @@ function tradeItem(kind,id,mood=Math.random()){
    if(!part||!spareValue(part))return;
    base=spareValue(part)
  }else if(kind==='shop'){
-   if(id<=0||!itemSpec(owner.id,group,id)||id===owner.p[group]||shopBlocked(group,id))return;
+   if(id<=0||!itemSpec(owner.id,group,id)||group===0&&!engineSold(owner.id,id)||id===owner.p[group]||shopBlocked(group,id))return;
    part=shopPart(owner,group,id);base=catalogPrice(part);
    credit=owner.p[group]?spareValue(mounted(owner,group)):0
  }else return;
@@ -5801,7 +6116,7 @@ function selectGroup(i){group=i;workshop()}
 function partPrice(c,i,l){return (l?itemSpec(c.id,i,l)[1]:refitCost(c,i))-(c.p[i]?spareValue(mounted(c,i)):0)}
 function fit(l,price=partPrice(current(),group,l)){
  let c=current();
- if(price>state.cash||l===c.p[group]||shopBlocked(group,l))return;
+ if(price>state.cash||l===c.p[group]||shopBlocked(group,l)||group===0&&!engineSold(c.id,l))return;
  state.cash-=price;
  if(group===4||!c.p[group])shelve(mounted(c,group));
  replacePart(c,group,l?shopPart(c,group,l):takeStock(c,group)??shopPart(c,group,0));save();home();workshop()
@@ -5824,33 +6139,9 @@ function estimate(c){
  }
  return [sixty.toFixed(2), (steps/120).toFixed(2),Math.round(car.v*2.23694)]
 }
-const conversionCost=950;
-function canConvert(c){return c?.id===0&&(standingsForSeason().ready||champion())&&!race&&!state.pending}
-function convertedBuild(c){
- const build={...c,id:3,converted440:true,p:[...c.p],mount:[...(c.mount||[])]};
- replacePart(build,0,enginePart(3,0));
- return build
-}
-function conversionQuote(){
- const c=current();
- if(!canConvert(c)||page!=='Workshop')return;
- const build=convertedBuild(c),left=state.cash-conversionCost;
- const summary=preview(c)+preview(build);
- const cost=left<0?money(-left)+' short':money(left)+' left after conversion';
- const note='<p class="note">The shop fits a stock 440 V8 and stores your old engine on the shelf. Other parts, paint and tuning stay. This change is permanent.</p>';
- article.scrollTop=0;
- panel('440 conversion','<div class="grid">'+summary+'</div>'+note+bar(cost,btn('Back','workshop()')+btn('Convert for '+money(conversionCost),'convert440()',true,left<0)),label(c),true,{Conversion:conversionCost})
-}
-function convert440(){
- const c=current();
- if(page!=='Workshop'||!canConvert(c)||state.cash<conversionCost)return;
- state.cash-=conversionCost;shelve(mounted(c,0));Object.assign(c,convertedBuild(c));
- save();home();workshop('<p class="note">440 fitted. Check the gearing under Tune.</p>')
-}
 function raySetup(c){
  if(!c)return 'Bring a car to Pier Strip.';
  if(missingParts(c).length)return missingNotice(c);
- if(c.id===0)return 'Try the 440 conversion in Workshop, under Parts and Engine.';
  if(enginePaths[c.id].limit<rayHP)return 'Try a Vandal 440, a GTO or a Corvette from the classifieds.';
  if(c.health<94)return 'Service that car before you race me.';
  if(c.p[4]<2||mounted(c,4).q<75)return 'Bring fresh competition tires. You’ll need the grip.';
@@ -5885,7 +6176,7 @@ function workshop(receipt=''){
    return row(name+'<br><em>'+(p?p.q+'% part life':'Missing')+'</em>',p?partTitle(p):'Empty','selectGroup('+i+')',i===group)
  }).join('');
  let right=art(c)+'<br><small>'+partNames[group]+' / '+partEffect(c,group)+'</small>';
- const order=group===3?[0,1,3,2]:group===0?[0,1,2]:parts[group].map((_,i)=>i);
+ const order=group===3?[0,1,3,2]:group===0?[0,1,2].filter(l=>engineSold(c.id,l)||c.p[0]===l):parts[group].map((_,i)=>i);
  right+=order.map(l=>{
    let [name,price,v]=itemSpec(c.id,group,l);
    let fee=partPrice(c,group,l),on=c.p[group]===l;
@@ -5897,7 +6188,7 @@ function workshop(receipt=''){
  }).join('')+'<p class="note">Select an upgrade to negotiate. '+(!installed?'Fit a compatible spare for free or buy a replacement.':group===4?'Removed tires go on your shelf. Tires have no resale value.':installed.l?'Prices include '+money(spareValue(installed))+' for trading in your fitted part. Remove it first to keep it.':'Your factory part goes on the shelf. Check the paper for deals.')+'</p>';
  left+='<div class="row shopLinks">'+btn('Auto parts','turnPaper(0)')+btn('Spares ('+spares().length+')','openMarket(2)')+btn('Sell parts','openMarket(3)')+'</div>';
  if(group===0&&c.id===0){
-   right+=canConvert(c)?row('440 conversion<br><em>Stock 440 V8. Compare both builds.</em>',money(conversionCost),'conversionQuote()'):'<p class="note">Beat 8 different rivals on each course to unlock the 440 conversion for '+money(conversionCost)+'.</p>';
+   right+='<p class="note">The shop sells no bigger V8 for the 302. Ray only races cars with at least '+rayHP+' hp, so plan your next car.</p>';
  }
  if(installed)right+='<div class="row shopLinks">'+btn('Remove to shelf','removeUpgrade()')+saleButton(installed,true)+'</div>';
  body='<div class="grid"><div>'+left+'</div><div>'+right+'</div></div>'
@@ -5936,12 +6227,25 @@ const bettors=[
  {min:.56,extra:.28,pinks:.49,road:1.22,voice:'The Pontiac drinks premium. Make it '}
 ];
 let talk=null;
+// Rivals risk their car only in a fair match, and only after losing to you for
+// cash on Cliff Road this season. Otherwise they put up cash instead.
+const fairMatch=.9;
+const roadCashWin=i=>state.season.events.some(e=>e.rival===i&&e.track===1&&e.wager===1&&e.result==='Win'&&!e.jumped);
+function carBetRefusal(car,you){
+ if(!track)return 'Keys change hands on Cliff Road. Down here it’s cash.';
+ if(!roadCashWin(rival))return 'Beat me for cash up here first. Then we can talk about keys.';
+ // The rating counts weight, grip and gearbox. Say so when it disagrees with the horsepower on screen.
+ const ratio=carRating(you)/carRating(car),power=stats(you).hp-stats(car).hp;
+ if(ratio<fairMatch)return power>0?'You’ve got the power, but mine is the quicker car. Bring one that can run with it.':'My keys against that? Bring a car that can run with mine.';
+ if(ratio>1/fairMatch)return power<0?'I’ve got more power, but yours is the quicker car up here. I’m keeping my keys.':'Your car is quicker than mine. I’m keeping my keys.';
+ return ''
+}
 // Scale each cash offer once, after the original $5 rounding.
 const cashBet=x=>Math.max(10,Math.round(Math.round(x/5)*7/10)*5);
 function bettingLine(){
  const [name,car,base]=opponent(rival),style=bettors[rival],you=current();
- const {events,year}=state.season;
- const day=(year-1973)*30+events.length;
+ const {events}=state.season;
+ const day=careerDay();
  const form=events.filter(e=>e.rival===rival&&e.wager&&e.result!=='Start'&&e.result!=='Ticket').slice(-3);
  const beaten=form.filter(e=>e.result==='Win').length;
  const their=stats(car),our=stats(you);
@@ -5957,10 +6261,8 @@ function bettingLine(){
  const min=cashBet(baseOffer*style.min);
  const max=cashBet(baseOffer*(1+style.extra+.15*roll(8)));
  const chance=clamp(style.pinks+(track?.16:0)+.17*(1-advantage)-.15*beaten,.12,.95);
- let refusal='';
- if(!track)refusal='Cash only on Pier Strip.';
- else if(resale(you)<.27*resale(car))refusal='Your car is worth too little for me to risk mine.';
- else if(roll(13)>chance)refusal=beaten?'You already beat me. I’m keeping my keys this time.':'I need this car to get home tonight.';
+ let refusal=carBetRefusal(car,you);
+ if(!refusal&&roll(13)>chance)refusal='Not tonight. I need this car to get home.';
  if(titleRace()&&roadFinal()&&track===1)refusal='';
  return {name,car,style,baseOffer,open,min,max,refusal,strict:roll(21)<.46}
 }
@@ -6048,7 +6350,6 @@ function pickRival(i){
 function pickTrack(i){
  if(titleRace()&&wager&&i!==(roadFinal()?1:0))return;
  track=i;
- if(!track&&wager===2)wager=1;
  meet()
 }
 function pickBet(i){
@@ -6057,7 +6358,6 @@ function pickBet(i){
    if(i!==required+1)return;
    track=required
  }
- if(!track&&i===2)return;
  wager=i;meet()
 }
 </script>
@@ -6347,7 +6647,7 @@ function chaseMessage(r){
 // The ticket date already counts as a race. Jail only uses future days in this season.
 function serveJail(season,ticket){
  if(ticket.jailDays!=null)return;
- ticket.jailDays=Math.min(3,Math.max(0,30-season.events.length));
+ ticket.jailDays=Math.min(3,Math.max(0,seasonDays-season.events.length));
  for(let d=0;d<ticket.jailDays;d++)season.events.push({result:'Jail'})
 }
 function chargeTicket(ev,t){
@@ -6370,15 +6670,15 @@ function settleTicket(){
 }
 function showTicket(){
  const events=state.season.events,ev=events.findLast(e=>e.ticket),t=ev.ticket;
- const issued=events.indexOf(ev)+1;
- const release=remaining()?'You can race again on June '+(events.length+1)+'.':'The season is over. You can race again next June.';
+ const issued=events.indexOf(ev);
+ const release=remaining()?'You can race again on '+dateName(events.length)+'.':'The season is over. You can race again next July.';
  page='Ticket';
  const note=t.short?'You could not pay the '+money(t.fine)+' fine. You served three days in jail instead. '+release:
   t.early?'You slowed to the posted limit when the siren sounded.':'The patrol caught you after a pursuit.';
  const bet=ev.wager===2?'You keep your car.':ev.wager?'Your '+money(ev.stake)+' wager is cancelled.':'No wager.';
  const action=btn(!remaining()?'Season results':t.short?'View calendar':'Garage','dismissTicket()',true);
  const slip='<section class="citation44"><div class="policeSeal">★</div><small>Pacific County &nbsp; / &nbsp; Traffic Division</small><h2>Speeding ticket</h2>'+
-   line('Issued','June '+issued+', '+state.season.year)+line('Course',routes[ev.track][0])+line('Limit',t.limit+' mph')+line('Peak speed',t.peak+' mph')+
+   line('Issued',dateName(issued)+', '+state.season.year)+line('Course',routes[ev.track][0])+line('Limit',t.limit+' mph')+line('Peak speed',t.peak+' mph')+
    '<div class="amount44"><span>'+(t.short?'Fine waived':'Fine paid')+'</span><strong>'+money(t.fine)+'</strong></div></section>';
  panel(t.short?'County jail':'Pulled over','<div class="grid">'+slip+'<div class="verdict44"><small>'+(t.short?'Time served':'Race called off')+'</small><h2>'+(t.short?'Three days in jail':t.early?'You pulled over':'Caught speeding')+'</h2><p>'+note+'</p><p>'+bet+' No win or time recorded.</p>'+line('Fuel used',ev.used+' gal')+line('Cash',money(t.balance))+'</div></div>'+bar('<span class="note">'+calendarLine()+'</span>',action),'Highway patrol &nbsp; / &nbsp; '+(ev.night?'Night':'Sunset'),false,{[t.short?'Waived':'Fine paid']:t.fine})
 }
@@ -6829,7 +7129,7 @@ function input(k,down){
 <script>"use strict";
 
 const safe=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const boardNames=['Beat Ray','Pier Strip','Cliff Road'],boardKeys=['title','strip','road'];
+const boardNames=['Beat Ray','Pier Strip','Cliff Road','Total earnings'],boardKeys=['title','strip','road','earnings'];
 let boardTab=0,signInKey=null,choices=null;
 const seconds=cs=>(cs/100).toFixed(2)+' s';
 
@@ -6841,16 +7141,27 @@ async function fill(name,work){
 }
 function leaderboards(){
  const who=online.signedIn?btn(safe(online.name||'Profile'),"openPage('Account')"):btn('Sign in',"openPage('Account')",true);
- const rule=['Fewest career days from June 1 to the title. Ties go to the lower horsepower, then the faster Cliff Road final.','Fastest finish. Any car.','Fastest finish. Any car.'][boardTab];
+ const rule=['Fewest career days from July 1 to the title. Ties go to the lower horsepower, then the faster Cliff Road final.','Fastest finish. Any car.','Fastest finish. Any car.','Most cash won in one career: bets won in confirmed races, plus title bonuses. Losses are not taken off, and car sales do not count.'][boardTab];
  panel('Leaderboards',tabs(boardNames,boardTab,'pickBoard')+'<p class="note">'+rule+'</p><div id="onlineBox" class="board" aria-live="polite"><p class="note">Loading</p></div>'+
    bar('<span class="note">The service drives every ranked race again to confirm it.</span>',who),'Pacific County');
  fill('Leaderboards',async()=>{
-   const {rows,me}=await online.call('GET','/boards/'+boardKeys[boardTab]);
-   if(!rows.length)return '<p class="note">Nobody here yet. '+(online.signedIn?'Go and race.':'Sign in to set the first mark.')+'</p>';
-   const head='<div class="boardRow boardHead"><span>#</span><span>Driver</span>'+(boardTab?'<span>Time</span>':'<span>Days</span>')+'<span>Power</span><span>'+(boardTab?'Car':'Final')+'</span></div>';
-   const show=x=>'<button class="boardRow'+(me&&x.player===me.player?' mine':'')+'" onclick="driverCard(\''+safe(x.player)+'\')"><span>'+x.rank+'</span><span>'+safe(x.name)+'</span><b>'+(boardTab?seconds(x.cs):x.days)+'</b><span>'+x.hp+' hp</span><span>'+(x.surplus?'! ':'')+(boardTab?models[x.car].name:seconds(x.cs))+'</span></button>';
-   return head+rows.map(show).join('')+(me&&!rows.some(x=>x.player===me.player)?show(me):'')
+   const {rows,me,review,reviews}=await online.call('GET','/boards/'+boardKeys[boardTab]);
+   const top=(reviews==null?'':'<div class="row">'+btn('Scores to review ('+reviews+')',"openPage('Review')")+'</div><br>')+(review?reviewNote(review):'');
+   if(!rows.length)return top+'<p class="note">Nobody here yet. '+(online.signedIn?'Go and race.':'Sign in to set the first mark.')+'</p>';
+   const titles=boardTab===0,cash=boardTab===3;
+   const names=cash?['Earnings','Races','Titles']:titles?['Days','Power','Final']:['Time','Power','Car'];
+   const head='<div class="boardRow boardHead"><span>#</span><span>Driver</span>'+names.map(n=>'<span>'+n+'</span>').join('')+'</div>';
+   const cells=x=>cash?[money(x.money),x.races,x.titles]:titles?[x.days,x.hp+' hp',(x.surplus?'! ':'')+seconds(x.cs)]:[seconds(x.cs),x.hp+' hp',models[x.car].name];
+   const values=([main,...rest])=>'<b>'+main+'</b>'+rest.map(v=>'<span>'+v+'</span>').join('');
+   const show=x=>'<button class="boardRow'+(me&&x.player===me.player?' mine':'')+'" onclick="driverCard(\''+safe(x.player)+'\')"><span>'+x.rank+'</span><span>'+safe(x.name)+'</span>'+values(cells(x))+'</button>';
+   return top+head+rows.map(show).join('')+(me&&!rows.some(x=>x.player===me.player)?show(me):'')
  })
+}
+// Honest players rarely see this, so it says what happened and that racing goes on.
+function reviewNote(x){
+ const score='Your '+(boardTab===3?'total of '+money(x.money):boardTab?'time of '+seconds(x.cs):'title in '+x.days+' days');
+ return '<p class="note" role="status">'+(x.rejected?score+' was reviewed and not accepted for this board.':
+   score+' is under review and not on the board yet. Your garage is worth more than your winnings explain, so a moderator takes a look first. You can keep racing.')+'</p>'
 }
 function pickBoard(i){boardTab=i;leaderboards()}
 const totalLines=p=>line('Races',p.races)+line('Wins',p.wins)+line('Titles',p.titles)+line('Money won',money(p.money));
@@ -6863,6 +7174,29 @@ function driverCard(id){
    const hide=online.player?.admin?'<br><small>Moderator</small><div class="row">'+btn('Hide this score',"hideScore('"+boardKeys[boardTab]+"','"+id+"')")+btn('Hide this driver',"hideScore('player','"+id+"')")+'</div>':'';
    return '<h2 class="gold">'+safe(p.name)+'</h2>'+totalLines(p)+hide
  })
+}
+// Moderators decide per career, because the garage is what looks wrong.
+let reviewList=[];
+function reviewScores(){
+ panel('Scores to review','<p class="note">These careers hold more money, cars and parts than their winnings explain. Their scores stay off the boards until you approve them.</p><br><div id="onlineBox" aria-live="polite"><p class="note">Loading</p></div>'+bar(btn('Leaderboards',"openPage('Leaderboards')"),''),'Moderator');
+ fill('Review',async()=>{
+   const {waiting,rejected}=await online.call('GET','/admin/reviews');
+   reviewList=[...waiting,...rejected];
+   const card=(x,i)=>{
+     const scores=(x.title?line('Beat Ray',x.title.days+' days · '+x.title.hp+' hp · '+models[x.title.car].name):'')+
+       x.best.map((b,t)=>b?line(boardNames[t+1],seconds(b.cs)+' · '+b.hp+' hp · '+models[b.car].name):'').join('')+(x.earnings?line('Total earnings',money(x.earnings.money)):'');
+     const no=i<waiting.length;
+     return '<h3>'+safe(x.name)+'</h3>'+scores+line('Unexplained',x.surplus>=1e6?'Garage unreadable':money(x.surplus))+line('Career',x.races+' races · '+x.wins+' wins')+
+       '<div class="row">'+btn('Approve','decideScore('+i+',true)',no)+(no?btn('Reject','decideScore('+i+',false)'):'')+'</div><br>'
+   };
+   return (waiting.length?waiting.map(card).join(''):'<p>Nothing to review.</p>')+
+     (rejected.length?'<br><small>Rejected</small>'+rejected.map((x,i)=>card(x,i+waiting.length)).join(''):'')
+ })
+}
+async function decideScore(i,approve){
+ const x=reviewList[i];if(!x)return;
+ try{await online.call('POST','/admin/review',{career:x.career,surplus:x.surplus,approve});openPage('Review')}
+ catch(error){$('#onlineBox').innerHTML='<p class="note">'+safe(error.message)+'</p>'}
 }
 async function hideScore(what,id){
  try{await online.call('POST','/admin/hide',{what,id,hidden:true});openPage('Leaderboards')}
@@ -6965,7 +7299,7 @@ function useTheirs(career){
  online.adopt(career);openCareer(data);
  if(current()&&!state.pending&&!state.ticketOpen&&!state.season.crown?.pending){page='Welcome';panel('Welcome back','<p>'+safe(online.name)+', your account career is loaded.</p>'+careerLines(state)+bar('',btn('Garage','closePage()',true)),'Account')}
 }
-const careerLines=c=>line('Date','June '+Math.min(30,c.season.events.length+1)+', '+c.season.year)+line('Cash',money(c.cash))+line('Cars',c.cars.length)+line('Wins',c.wins);
+const careerLines=c=>line('Date',nowDate(c.season).join(' ')+', '+c.season.year)+line('Cash',money(c.cash))+line('Cars',c.cars.length)+line('Wins',c.wins);
 function choose2(local,theirs,from){
  choices={local,theirs,from};page='Choose';article.scrollTop=0;
  const remote=readCareer(theirs.save);
@@ -7027,7 +7361,7 @@ function useFile(){if(choices?.file){const {file}=choices;choices=null;openCaree
 
 try{let data=JSON.parse(localStorage.getItem(online.slot()));if(data?.cars?.length||data?.noRide&&data?.cars?.length===0)state=migrateCareer(data)}catch{saved=false}
 
-$('#opts').innerHTML=icon('opts');$('#pause').innerHTML=icon('pause');$('.hint').innerHTML=icon('help')+' How to play';
+$('#opts').innerHTML=icon('opts');$('#pause').innerHTML=icon('pause');$('.hint').innerHTML=icon('help')+' How to play';$('#aboutLink').innerHTML=icon('about')+' About';
 const links=['Garage','Race','Classifieds','My cars'].concat(online.address?['Leaderboards']:[]);
 $('#menu').innerHTML=links.map(n=>`<button onclick="openPage('${n}')">${icon(n==='Garage'?'Workshop':n)}${n==='Garage'?'<span>Garage<small>Inspect &amp; upgrade</small></span>':n==='Classifieds'?'<span>Classifieds<small>Auto parts &amp; cars</small></span>':n}</button>`).join('');
 // Build 44 left unpaid tickets on a permanent game over screen.
