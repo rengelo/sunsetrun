@@ -77,7 +77,7 @@ const shopPart=(c,g,l)=>g===0?enginePart(c.id,l):{g,l,q:100,make:l||g>=4?-1:mode
 
 // Ratings are out of 100. They stay with the driver through upgrades and car wagers.
 // Nerve is for the top tier: how close to the limit they drive, and how hard they
-// attack and defend. One brawler goes further than anyone: Dee Knox.
+// attack and defend. Two brawlers go further than anyone: Dee Knox and Pearl West.
 // Drivers with none race exactly as the early rivals always have.
 function driverSkills(reaction,cornering,braking,racecraft,consistency,nerve=0,brawler=false){
  return {reaction,cornering,braking,racecraft,consistency,nerve,...brawler&&{brawler}}
@@ -91,7 +91,7 @@ const rivals=[
  ['Eddie Pike',car(7,2,[2,2,2,2,2,2]),100,driverSkills(65,60,58,63,56)],
  ['June Park',car(0,5,[0,1,0,1,0,0]),155,driverSkills(73,74,71,70,76)],
  ['Lou Cruz',car(4,0,[0,1,0,0,1,0]),215,driverSkills(80,77,76,80,69)],
- ['Pearl West',car(6,0,[0,1,2,1,1,1]),440,driverSkills(90,89,82,87,85,64)],
+ ['Pearl West',car(6,0,[0,1,2,1,2,1]),440,driverSkills(90,95,93,96,90,95,true)],
  ['Hank Mills',car(4,3,[2,2,2,3,1,1]),455,driverSkills(96,74,76,75,92,60)],
  ['Ruby Bell',car(2,3,[2,1,0,1,1,2]),460,driverSkills(93,81,86,88,78,60)],
  ['Mack Reed',car(3,4,[0,2,1,3,1,2]),470,driverSkills(92,93,83,86,73,60)],
@@ -1332,5 +1332,5 @@ function removeUpgrade(){
  save();home();workshop()
 }
 
-export const print='438280175d26b232';
+export const print='4f9bd73a0dd4b7f4';
 export {replayRace,stats,missingParts,mounted,models,rivals,rivalPool,enginePaths,transmissions,courseVersion,resale,spareValue,car,firstCar,RAY};
