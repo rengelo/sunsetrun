@@ -2,7 +2,8 @@
 
 // The race log is one entry per calendar day, from the first day of a career.
 // The leaderboards read nothing else, so days, wins and money come from here.
-const newCareer=(start=0,skip=0)=>({id:randomText(16),start,skip,past:[]});
+// "short" counts the seasons finished when a season had 30 days.
+const newCareer=(start=0,skip=0,short=0)=>({id:randomText(16),start,skip,short,past:[]});
 function randomText(size){
  const bytes=new Uint8Array(size);
  if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(bytes);

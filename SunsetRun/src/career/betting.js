@@ -42,8 +42,8 @@ function carBetRefusal(car,you){
 const cashBet=x=>Math.max(10,Math.round(Math.round(x/5)*7/10)*5);
 function bettingLine(){
  const [name,car,base]=opponent(rival),style=bettors[rival],you=current();
- const {events,year}=state.season;
- const day=(year-1973)*30+events.length;
+ const {events}=state.season;
+ const day=careerDay();
  const form=events.filter(e=>e.rival===rival&&e.wager&&e.result!=='Start'&&e.result!=='Ticket').slice(-3);
  const beaten=form.filter(e=>e.result==='Win').length;
  const their=stats(car),our=stats(you);

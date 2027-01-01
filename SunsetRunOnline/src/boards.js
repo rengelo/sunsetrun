@@ -8,6 +8,7 @@ const TITLE = 'days,hp,cs,at';
 
 function board(kind) {
   if (kind === 'title') return { from: 'titles', where: 'b.hidden=0', order: TITLE, pick: 'days,hp,cs,races,car,at,surplus', bind: [] };
+  if (kind === 'earnings') return { from: 'earnings', where: 'b.hidden=0', order: 'owed,at', pick: 'money,races,titles,owed,at', bind: [] };
   const track = ['strip', 'road'].indexOf(kind);
   if (track < 0) throw new HttpError(404, 'No such board.');
   return { from: 'times', where: 'b.hidden=0 AND b.track=? AND b.version=?', order: 'cs,at', pick: 'cs,hp,car,at', bind: [track, COURSE[track]] };
@@ -20,7 +21,7 @@ export async function read(env, kind, player) {
     `SELECT p.id AS player,p.name,${columns(b.pick)} FROM ${b.from} b JOIN players p ON p.id=b.player
      WHERE ${b.where} AND p.hidden=0 ORDER BY ${columns(b.order)} LIMIT ${TOP}`).bind(...b.bind).all();
   // Only a moderator sees the garage check.
-  const rows = results.map(({ at, surplus, ...row }, i) => ({ rank: i + 1, ...row, ...(player?.admin && surplus ? { surplus } : {}) }));
+  const rows = results.map(({ at, owed, surplus, ...row }, i) => ({ rank: i + 1, ...row, ...(player?.admin && surplus ? { surplus } : {}) }));
   let me = null;
   if (player) {
     me = rows.find(row => row.player === player.id) || null;
@@ -31,7 +32,7 @@ export async function read(env, kind, player) {
         const ahead = await env.DB.prepare(
           `SELECT COUNT(*) AS n FROM ${b.from} b JOIN players p ON p.id=b.player WHERE ${b.where} AND p.hidden=0 AND (${columns(b.order)})<(${keys.map(() => '?')})`
         ).bind(...b.bind, ...keys.map(k => mine[k])).first('n');
-        const { at, surplus, ...row } = mine;
+        const { at, owed, surplus, ...row } = mine;
         me = { rank: ahead + 1, player: player.id, name: player.name, ...row };
       }
     }
@@ -65,7 +66,7 @@ export async function rename(request, env, player) {
 export async function remove(env, player) {
   // A copied key alone must not be able to erase an account.
   if (now() - player.since > 15 * 60_000) throw new HttpError(403, 'Sign in again to delete your account.', 'fresh');
-  await env.DB.batch(['sessions', 'claims', 'titles', 'times', 'careers'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE player=?`).bind(player.id))
+  await env.DB.batch(['sessions', 'claims', 'titles', 'times', 'earnings', 'careers'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE player=?`).bind(player.id))
     .concat(env.DB.prepare('DELETE FROM players WHERE id=?').bind(player.id)));
   return json({ deleted: true });
 }
@@ -77,8 +78,8 @@ export async function hide(request, env, player) {
   if (what === 'player') await env.DB.prepare('UPDATE players SET hidden=? WHERE id=?').bind(value, id).run();
   else {
     const b = board(what);
-    await (what === 'title'
-      ? env.DB.prepare('UPDATE titles SET hidden=? WHERE player=?').bind(value, id)
+    await (what === 'title' || what === 'earnings'
+      ? env.DB.prepare(`UPDATE ${b.from} SET hidden=? WHERE player=?`).bind(value, id)
       : env.DB.prepare('UPDATE times SET hidden=? WHERE player=? AND track=? AND version=?').bind(value, id, ...b.bind)).run();
   }
   return json({ hidden: !!value });

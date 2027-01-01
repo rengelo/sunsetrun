@@ -866,7 +866,7 @@ function chaseMessage(r){
 // The ticket date already counts as a race. Jail only uses future days in this season.
 function serveJail(season,ticket){
  if(ticket.jailDays!=null)return;
- ticket.jailDays=Math.min(3,Math.max(0,30-season.events.length));
+ ticket.jailDays=Math.min(3,Math.max(0,seasonDays-season.events.length));
  for(let d=0;d<ticket.jailDays;d++)season.events.push({result:'Jail'})
 }
 function chargeTicket(ev,t){
@@ -889,15 +889,15 @@ function settleTicket(){
 }
 function showTicket(){
  const events=state.season.events,ev=events.findLast(e=>e.ticket),t=ev.ticket;
- const issued=events.indexOf(ev)+1;
- const release=remaining()?'You can race again on June '+(events.length+1)+'.':'The season is over. You can race again next June.';
+ const issued=events.indexOf(ev);
+ const release=remaining()?'You can race again on '+dateName(events.length)+'.':'The season is over. You can race again next July.';
  page='Ticket';
  const note=t.short?'You could not pay the '+money(t.fine)+' fine. You served three days in jail instead. '+release:
   t.early?'You slowed to the posted limit when the siren sounded.':'The patrol caught you after a pursuit.';
  const bet=ev.wager===2?'You keep your car.':ev.wager?'Your '+money(ev.stake)+' wager is cancelled.':'No wager.';
  const action=btn(!remaining()?'Season results':t.short?'View calendar':'Garage','dismissTicket()',true);
  const slip='<section class="citation44"><div class="policeSeal">★</div><small>Pacific County &nbsp; / &nbsp; Traffic Division</small><h2>Speeding ticket</h2>'+
-   line('Issued','June '+issued+', '+state.season.year)+line('Course',routes[ev.track][0])+line('Limit',t.limit+' mph')+line('Peak speed',t.peak+' mph')+
+   line('Issued',dateName(issued)+', '+state.season.year)+line('Course',routes[ev.track][0])+line('Limit',t.limit+' mph')+line('Peak speed',t.peak+' mph')+
    '<div class="amount44"><span>'+(t.short?'Fine waived':'Fine paid')+'</span><strong>'+money(t.fine)+'</strong></div></section>';
  panel(t.short?'County jail':'Pulled over','<div class="grid">'+slip+'<div class="verdict44"><small>'+(t.short?'Time served':'Race called off')+'</small><h2>'+(t.short?'Three days in jail':t.early?'You pulled over':'Caught speeding')+'</h2><p>'+note+'</p><p>'+bet+' No win or time recorded.</p>'+line('Fuel used',ev.used+' gal')+line('Cash',money(t.balance))+'</div></div>'+bar('<span class="note">'+calendarLine()+'</span>',action),'Highway patrol &nbsp; / &nbsp; '+(ev.night?'Night':'Sunset'),false,{[t.short?'Waived':'Fine paid']:t.fine})
 }
@@ -1332,5 +1332,5 @@ function removeUpgrade(){
  save();home();workshop()
 }
 
-export const print='4f9bd73a0dd4b7f4';
+export const print='7c6c1774e64fd6ff';
 export {replayRace,stats,missingParts,mounted,models,rivals,rivalPool,enginePaths,transmissions,courseVersion,resale,spareValue,car,firstCar,RAY};

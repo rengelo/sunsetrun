@@ -33,7 +33,7 @@ function seasonGoal(q=standingsForSeason()){
 }
 function rayAdvice(q){
  if(champion())return 'You got me. The county’s yours.';
- if(!remaining())return 'Summer’s over. Find me next June.';
+ if(!remaining())return 'Summer’s over. Find me next July.';
  if(qualified(q))return roadFinal()?'Cliff Road. Your keys against mine.':raySetup(current());
  if(q.ready){
    const c=current();

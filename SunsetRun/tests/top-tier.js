@@ -1,4 +1,4 @@
-// SR057. Sample all 30 days, including qualification and reloading the draw.
+// SR057. Sample 30 days, including qualification and reloading the draw.
 function verifyTop(ok,message){if(!ok)throw Error('SR057: '+message)}
 let seed=570057;
 Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

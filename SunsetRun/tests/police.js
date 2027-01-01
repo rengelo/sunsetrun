@@ -34,7 +34,7 @@ for(let t of [0,1]){
   check44(!race.finish&&race.patrol.mode==='escaped'&&state.cash===450,'escape');stopRace();
  }
 }
-for(const date of [1,3,26,27,28,29,30])for(const cash of [0,19,20,75]){
+for(const date of [1,3,30,31,32,56,57,58,59,60])for(const cash of [0,19,20,75]){
  state=stock();state.cash=cash;state.sound=false;rival=0;track=1;wager=2;goGarage(false);
  state.season.events=Array.from({length:date-1},()=>({rival:1,track:1,result:'Win',wager:1}));
  // Pick a driver in today's diner rotation before testing the ticket date.
@@ -42,17 +42,17 @@ for(const date of [1,3,26,27,28,29,30])for(const cash of [0,19,20,75]){
  const oldCar=current(),oldFuel=gallons(),before=standingsForSeason().road;
  launchRace(0);check44(race,'start '+date);race.neutral=false;race.time=12;race.you.s=410;race.patrol={station:409,mode:'watch'};
  race.you.v=34;chaseStep(race,1/120);race.you.v=22;chaseStep(race,1/120);settle(false,true);
- const lost=cash<20?Math.min(3,30-date):0;
+ const lost=cash<20?Math.min(3,60-date):0;
  check44(state.cash===(cash<20?cash:cash-20)&&state.races===1&&current()===oldCar&&gallons()===oldFuel-3,'money or car');
  check44(state.season.events.length===date+lost&&state.season.events.filter(e=>e.result==='Jail').length===lost&&standingsForSeason().road===before,'date or score');
- check44(article.html.includes('June '+date+', 1973'),'ticket date');
+ check44(article.html.includes((date<32?'July '+date:'August '+(date-31))+', 1973'),'ticket date');
  closePage();check44(!state.ticketOpen&&!state.jailed,'unlock');
  if(remaining()===0){
   check44(page==='Calendar','season results');
-  nextSeason();check44(remaining()===30&&state.season.year===1974&&current()===oldCar&&state.cash===(cash<20?cash:cash-20),'next June')
+  nextSeason();check44(remaining()===60&&state.season.year===1974&&current()===oldCar&&state.cash===(cash<20?cash:cash-20),'next July')
  }
 }
-console.log('PASS date boundaries, paid and unpaid fines, fuel, car, standings, June rollover')
+console.log('PASS date boundaries, paid and unpaid fines, fuel, car, standings, season rollover')
 
 for(const course of [0,1])for(const bet of [0,1,...(course?[2]:[])]){
  for(const chase of [false,true]){
@@ -82,7 +82,7 @@ for(const course of [0,1])for(const bet of [0,1,...(course?[2]:[])]){
 }
 fresh44(0,1,20);race.you.v=40;chaseStep(race,1/120);
 damageCar(race.you,105,'Impact',25);settle();
-check44(state.cash===10&&state.pending.ticket.short&&remaining()===26,'Unpaid pursuit crash');
+check44(state.cash===10&&state.pending.ticket.short&&remaining()===56,'Unpaid pursuit crash');
 state=migrateCareer(JSON.parse(localStorage.getItem(key)));recoverInterruptedBet();showDamage();
-check44(remaining()===26&&state.cash===10,'Duplicate jail time');
+check44(remaining()===56&&state.cash===10,'Duplicate jail time');
 console.log('PASS pursuit wrecks, wagers, repair bills, unpaid tickets and reloads')
