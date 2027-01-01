@@ -119,13 +119,6 @@ p+p{margin-top:12px}
 .rpm div{background:#ffb32a;height:100%}
 #count{left:50%;transform:translateX(-50%);text-align:center}
 #count{top:22%;font:italic 16vh var(--title);text-transform:uppercase;white-space:nowrap;text-shadow:0 6px 0 #0a111c}
-#pedals{display:none;left:3%;right:3%;bottom:4%;justify-content:space-between;align-items:flex-end}
-#pedals button{min-width:11vw;min-height:12vh;border:1px solid #fff8;background:#101620ca;touch-action:none;font-size:17px;font-weight:700;padding:10px}
-#pedals button.down{background:#b15714}
-@media(pointer:coarse),(max-width:760px){#pedals{display:flex}
-#meters{right:13%;top:4%;bottom:auto;font-size:12px;padding:5px 8px;min-width:10em}
-#meters strong{font-size:1.7em}
-#meters .gear{font-size:1.4em;margin:0}}
 @media(max-aspect-ratio:1/1){#garage{background-size:cover,cover,auto 100%;background-position:center,center,70% center}
 #stage{width:94%;right:3%;bottom:35%}
 #logo{top:13%;width:46%}
@@ -142,8 +135,7 @@ header{justify-content:flex-end}
 .hint svg{height:22px;width:22px}
 footer{bottom:4%}
 #timing{font-size:12px;padding:8px}
-#meters{right:17%}
-#pedals button{min-height:9vh;min-width:16vw}}
+#meters{right:17%}}
 @media(max-width:660px){.grid{grid-template-columns:1fr;gap:15px}
 .preview .carArt{max-width:245px}
 .choice{padding:10px}
@@ -179,12 +171,6 @@ footer{bottom:4%}
 
 .turn{height:5px;margin:12px 0 7px;position:relative;background:linear-gradient(90deg,#ffffff38 49%,#fff 49%,#fff 51%,#ffffff38 51%)}
 .turn i{position:absolute;background:var(--gold);width:9px;height:11px;top:-3px;transform:translateX(-50%);border:1px solid #111}
-@media (max-width:760px),(pointer:coarse){#pedals .row{gap:4px}
-#pedals button{min-width:11vw;padding:8px 6px;font-size:15px}
-#meters .turn{margin:7px 0 5px}}
-@media(max-aspect-ratio:1/1){#pedals button{min-width:12vw;font-size:14px}
-#pedals{left:1.5%;right:1.5%}}
-
 
 .damage{display:flex;justify-content:space-between;font-size:.76em;text-transform:uppercase;letter-spacing:.07em;margin:9px 0 4px;gap:.45em}
 .damageBar{background:#ffffff30;height:5px}
