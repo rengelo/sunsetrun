@@ -1,5 +1,8 @@
 "use strict";
 
+const touchLayout=window.matchMedia?.('(pointer:coarse), (max-width:760px)');
+const touchRace=()=>touchLayout?.matches&&!race.pad;
+
 function startSignal(r){
  if(r.time>=0)return 0;
  const ticks=Math.round(-r.time*120);
@@ -9,9 +12,9 @@ function updateHud(){
  chaseMessage(race);
  const r=race,d=r.you,t=r.time,gap=d.s-r.cpu.s,ct=startSignal(r);
  if(ct!==r.count){if(ct>0&&ct<4)tone(480);r.count=ct}
- const staged=t<0,engage=r.auto?'Drive':'1st',hint=r.pad?'RB':'E';
- const sign=d.failure?'DNF':staged?'WAIT':r.neutral?'GO · '+hint+' for '+engage:t<.62?'GO':'';
- const msg=sign+(r.neutral&&staged?'<small>'+hint+' for '+engage+' on green. Early shift loses.</small>':'');
+ const staged=t<0,engage=r.auto?'Drive':'1st',hint=touchRace()?'Tap '+engage:(r.pad?'RB':'E')+' for '+engage;
+ const sign=d.failure?'DNF':staged?'WAIT':r.neutral?'GO · '+hint:t<.62?'GO':'';
+ const msg=sign+(r.neutral&&staged?'<small>'+hint+' on green. Early shift loses.</small>':'');
  if(msg!==r.signal||r.lamps!==ct){
    r.signal=msg;r.lamps=ct;
    const lamps='<div class="lights" aria-hidden="true">'+[3,2,1].map(n=>'<i class="'+(staged&&ct<=n?'lit':'')+'"></i>').join('')+'<i class="'+(staged?'':'green')+'"></i></div>';

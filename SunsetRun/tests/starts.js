@@ -21,3 +21,29 @@ for(const course of [0,1])for(const bet of [0,1])for(const draw of [.49,.51]){
  stopRace()
 }
 console.log('PASS both lanes, courses, free and cash starts, pause and countdown through green');
+
+touchLayout.matches=true;
+for(const auto of [true,false]){
+ state=stock();state.sound=false;current().p[3]=auto?0:3;
+ goGarage(false);goDiner();pickRival(parking()[0]);pickTrack(1);pickBet(0);launchRace(0);
+ const pedals=$('#pedals').html,engage=$('#engage'),label=auto?'Drive':'1st';
+ verifyLane($('#count').html.includes('Tap '+label+' on green'),'Missing touch start hint');
+ verifyLane(pedals.split('</div>')[0].includes('data-k="KeyE">'+label),'Launch button outside steering group');
+ verifyLane(pedals.includes('data-k="KeyQ"')===!auto,'Incorrect manual controls');
+ engage.hidden=false; // The test DOM defaults every queried element to hidden.
+ race.time=0;updateHud();
+ input('ArrowUp',true);input('KeyE',true);input('KeyE',false);
+ verifyLane(!race.neutral&&controls().gas===1&&race.tape.shifts.length===1,'Launch while holding gas');
+ input('ArrowUp',false);
+ verifyLane(engage.hidden,'Launch button still visible after launch');
+ if(!auto){
+   verifyLane(pedals.split('class="braking">')[1].includes('id="shifts"')&&!$('#shifts').hidden,'Missing manual shifts above pedals');
+   input('ArrowLeft',true);
+   input('KeyE',true);input('KeyE',false);
+   verifyLane(race.you.gear===1&&controls().steer===-1,'Upshift interrupted steering');
+   race.you.cut=0;input('KeyQ',true);input('KeyQ',false);
+   verifyLane(race.you.gear===0&&controls().steer===-1,'Downshift interrupted steering')
+ }
+ stopRace()
+}
+console.log('PASS touch launch with held throttle and manual shift buttons');

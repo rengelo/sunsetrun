@@ -75,10 +75,12 @@
  .ending:before,.bankrupt:before{background:linear-gradient(0deg,#12111b 40%,#12111bda 51%,transparent 66%)}
  .loss .endArt:before,.wreck .endArt:before{opacity:.35}
  .ending{padding:4vh 5vw;gap:2.5vh}
- .endCopy h1,.endCopy h1[aria-label="False start"]{font-size:min(19vw,12vh);margin:.18em 0 .3em}
+ .endCopy h1,.endCopy h1[aria-label="False start"]{font-size:min(14.8vw,12vh);margin:.18em 0 .3em}
+ /* One line. Phones without Impact draw these titles in Arial, which is much wider. */
  .endCopy h1 span{display:inline}
- .endCopy h1[aria-label="False start"]{font-size:16.5vw}
- .endCopy h1[aria-label="Race forfeited"],.endCopy h1[aria-label="Race forfeited"] span+span,.wreck .endCopy h1{font-size:13vw}
+ .endCopy h1[aria-label="False start"]{font-size:min(13.8vw,12vh)}
+ .endCopy h1[aria-label="Race forfeited"],.endCopy h1[aria-label="Race forfeited"] span+span{font-size:10.4vw}
+ .wreck .endCopy h1{font-size:11.1vw}
  .endKicker{width:fit-content;background:#141220bf;padding:.38em .6em}
  .endActions .btn{flex:1;white-space:nowrap;padding:.68em .47em}
 }

@@ -4,8 +4,6 @@
 #gaugeStatus{margin:-1% 7% 0;padding:4px 12px 8px;background:#0e131ae8;border:1px solid #d5c7ac66;border-radius:4px 4px 13px 13px}
 #gaugeStatus .damage{margin:3px 0;line-height:1.1;font-size:.81em}
 #meters #gaugeStatus .turn{margin:5px 0 7px}
-@media(pointer:coarse),(max-width:760px){#meters{bottom:18%;right:1.8%;width:min(32vw,44vh);font-size:12px}
-#gaugeStatus{padding:3px 6px;margin:0}}
 @media(max-aspect-ratio:1/1){#meters{bottom:18%;right:1%;width:43vw;font-size:12px}}
 #stage{cursor:pointer}
 #stage:focus-visible{outline:2px solid var(--gold)}
@@ -24,6 +22,78 @@
 @media(max-aspect-ratio:1/1){#count{top:30%}}
 @media(max-height:460px){#count{top:26%;font-size:12px}
 .lights i{width:19px}}
-#pedals button[data-k="KeyE"]{color:#ffda8a;white-space:nowrap}
 #meter{position:fixed;left:8px;bottom:8px;z-index:20;padding:5px 8px;background:#000b;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap;max-width:46vw;pointer-events:none}
 #meter[hidden]{display:none}
+
+#pedals{display:none}
+@media(pointer:coarse),(max-width:760px){
+ #app{
+  --pad-left:max(2.5vw,env(safe-area-inset-left));
+  --pad-right:max(2.5vw,env(safe-area-inset-right));
+  --pad-bottom:max(3%,env(safe-area-inset-bottom));
+  --pad-gap:clamp(8px,1.2vmin,14px);
+  --key-width:clamp(48px,min(16vw,18vh),100px);
+  --key-height:clamp(48px,14vh,84px);
+  --shift-height:clamp(48px,12vh,68px);
+ }
+ #pedals{display:flex;justify-content:space-between;left:var(--pad-left);right:var(--pad-right);bottom:var(--pad-bottom)}
+ #pedals>div,#shifts{position:relative;display:flex;gap:var(--pad-gap)}
+ #pedals button{
+  width:var(--key-width);height:var(--key-height);
+  border:1px solid #fff1d38c;border-radius:12px;background:#0b101bd6;box-shadow:inset 0 2px #fff1d31a,0 2px 4px #0005;
+  font-size:clamp(15px,3.8vmin,22px);font-weight:700;touch-action:none;-webkit-tap-highlight-color:transparent;transition:none
+ }
+ #pedals .steering [data-k^="Arrow"]{font-size:clamp(22px,5vmin,32px)}
+ /* Launch opposite Gas. Once moving, lift the gas thumb to shift without releasing steering. */
+ #engage,#pedals #shifts{position:absolute;bottom:calc(100% + var(--pad-gap));right:0}
+ #pedals #engage,#shifts button{height:var(--shift-height);color:#ffcf74;border-color:#ffc563;background:#0b101ba8;text-shadow:0 1px 3px #000}
+ #count:has(.green) + #pedals #engage{background:#114b34;border-color:#86ffc3;color:white;box-shadow:0 0 12px #38ffb1ab}
+ #shifts button{font:700 clamp(24px,5vmin,32px)/1 Arial,sans-serif}
+ #shifts button:before{content:"Shift";display:block;font:700 11px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+ #pedals [data-k="Space"]{width:var(--shift-height)}
+ #pedals [data-k="ArrowDown"]{color:#ffab91;border-color:#ff8a6c}
+ #pedals [data-k="ArrowUp"]{color:#bcffd4;border-color:#7ee5a9}
+ #pedals button.down{background:#a94810;box-shadow:0 0 0 3px #ffd68a,0 0 14px #ffa826;transform:scale(.97)}
+
+ #hud{--top:max(2.5vh,env(safe-area-inset-top))}
+ #pause{top:var(--top);right:var(--pad-right);width:48px;height:48px;border-radius:12px}
+ #timing{top:var(--top);left:var(--pad-left);max-width:calc(30vw - var(--pad-left));padding:5px 8px;font-size:clamp(12px,2.4vmin,16px)}
+ #tele small{letter-spacing:.04em;font-size:.85em}
+ #split{font-size:.92em}
+ #meters{top:var(--top);bottom:auto;right:calc(var(--pad-right) + 56px);width:clamp(108px,min(42vh,30vw - var(--pad-right) - 56px),260px);font-size:clamp(13px,2.4vmin,17px)}
+ #gearWindow{font-size:36px}
+ #gaugeStatus{padding:2px 5px 4px;margin:0}
+ #gaugeStatus .damage{letter-spacing:0}
+ #meters #gaugeStatus .turn{margin:4px 0 6px}
+ #count{top:20%;white-space:normal;width:40%;font-size:clamp(13px,2.6vmin,20px)}
+ #count small{font-size:.9em}
+ #hud #alert44{top:20%;max-width:40%;white-space:normal}
+ @media(min-aspect-ratio:3/2){
+  #pedals #engage{position:static;width:max(52px,var(--shift-height));height:var(--key-height)}
+ }
+ @media(orientation:landscape) and (max-aspect-ratio:6/5){#app{--key-width:clamp(48px,14vw,100px)}}
+ @media(orientation:landscape) and (max-width:740px){
+  #hud{display:grid;place-content:start;justify-items:start;gap:8px;padding:var(--top) var(--pad-left)}
+  #timing,#pause{position:static}
+  #meters{right:var(--pad-right);width:min(42vh,30vw - var(--pad-right))}
+ }
+ @media(orientation:portrait){
+  /* Reserve the bottom row for thumbs, leaving the full car above the controls. */
+  #app{--key-height:clamp(48px,9vh,84px);--shift-height:clamp(48px,7vh,68px)}
+  #road{top:env(safe-area-inset-top);height:calc(100% - var(--key-height) - var(--pad-bottom) - env(safe-area-inset-top))}
+  #pedals:before{content:"";position:absolute;inset:auto -10vw 0;height:calc(var(--key-height) + 9vh);background:linear-gradient(transparent,#10131a 9vh);z-index:-1}
+  #hud{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;gap:8px;
+   padding:calc(env(safe-area-inset-top) + 2.5vh + max(48px,min(15vw,11.5vh)) + 8px) var(--pad-right) 0 var(--pad-left)}
+  #timing,#meters,#count,#hud #alert44{position:static;transform:none;max-width:none}
+  #timing{grid-area:1/1;max-width:260px}
+  #meters{grid-area:1/2;width:min(100%,26vh,260px);justify-self:end}
+  #count,#hud #alert44{grid-area:2/1/3/3;width:auto;justify-self:center}
+  #count .lights i{width:clamp(20px,7vw,34px)}
+  @media(max-height:700px),(min-aspect-ratio:2/3){
+   #count:not(:empty){display:flex;align-items:center;gap:5px}
+   #count .lights{margin:0}
+   #count .lights i{width:clamp(17px,3.8vh,30px)}
+   #hud #alert44 b{display:inline;margin-right:8px}
+  }
+ }
+}
