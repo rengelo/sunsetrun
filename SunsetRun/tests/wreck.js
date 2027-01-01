@@ -22,4 +22,12 @@ for(const kind of ['body','box'])for(const bet of [0,1,2]){
  if(state.pending)resolveDamage(false);else closePage();
  checkWreck(modal.hidden&&windshield.hidden,'Windshield stayed after the result')
 }
+// Sparks fly off the rail above 40 mph only, and the rail stands at the side of the car.
+{
+ checkWreck(railLine>6.65+1.05&&railLine<6.65+1.35,'Rail is not at the side of the car');
+ const count=(v,cause)=>{const d=driver(car(0),0);let drawn=0;d.v=v;hitCar(d,4,1,cause);d.hit.age=.15;
+   const pen=new Proxy({},{get:(_,name)=>name==='fill'?()=>{drawn++}:()=>{},set:()=>true});
+   railSparks(pen,d,700,600,75,1280,290,1060);return drawn};
+ checkWreck(count(17,'Guardrail')===0&&count(18.5,'Guardrail')>20&&count(40,'Front impact')===0,'Sparks')
+}
 console.log('PASS halved damage, harmless verge and broken windshield')

@@ -7,7 +7,7 @@ for(const course of [0,1])for(const bet of [0,1])for(const draw of [.49,.51]){
  verifyLane(article.html.includes(routes[course][1]+' / '+lengthLabel+' / '),'Diner shows wrong course length');
  raceRandom=()=>()=>draw;
  try{launchRace(bet?50:0)}finally{raceRandom=seededDraw}
- const side=draw<.5?-2.32:2.32;
+ const side=draw<.5?-laneCentre:laneCentre;
  verifyLane(race?.track===course&&race.time<0,'Missing staging');
  verifyLane($('#tele').html.endsWith(lengthLabel),'Starting distance differs from diner');
  const staged=()=>race.you.x===side&&race.cpu.x===-side;

@@ -118,7 +118,7 @@ function drawScene(r,g,w,h,back){
      g.closePath();g.fillStyle=ground;g.fill()
    }
    ribbon(-edge,edge,ground,lo,hi);
- ribbon(-7,7,r.night?'#1f2745':'#915643',lo,hi);
+ ribbon(-railLine-.25,railLine+.25,r.night?'#1f2745':'#915643',lo,hi);
  ribbon(-6,6,r.night?'#822c33':'#bc4933',lo,hi);
  ribbon(-5.56,5.56,tint,lo,hi);
  if(beam)beams44(g,beam,poses,point,lo,hi,a.s);
@@ -167,12 +167,13 @@ function drawScene(r,g,w,h,back){
  }
  const carPos=point(proj(a.s),a.x),cx=carPos.x,cy=carPos.y,cw=2.1*carPos.k;
  drawCar(a,cx,cy,cw,true);
- if(hit&&hit.age<.48){
+ railSparks(g,a,cx,cy,carPos.k,w,H,zoom);
+ if(hit&&hit.age<.48&&!(hit.rail&&!a.failure)){
    const t=hit.age/.48,side=hit.side;
    g.save();
    if(!a.failure||a.failure.kind==='body'){
      g.globalAlpha=shock*.27;rect(g,'#ffab63',0,0,w,h);
-     g.globalAlpha=1-t*t;
+     g.globalAlpha=hit.rail?0:1-t*t;
      for(let i=0;i<6+hit.force*29;i++){
        const sign=side||(i%2?1:-1),f=.16+Math.abs(Math.sin(i*28.3))*.75;
        const sx=cx+sign*cw*((side?.44:.21)+f*t*.69);
@@ -246,7 +247,7 @@ function railBatch(g,night){
 // Road surfaces stay connected. Composite upright objects, both guardrails,
 // vehicles and distant scenery in one camera space, clipped by nearer ground.
 function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
- const {proj,point,zoom,yaw}=camera,a=r.you,b=r.cpu;
+ const {proj,point,zoom,yaw,H}=camera,a=r.you,b=r.cpu;
  const items=visibleLandscape(r,w,h,back,camera);
  function enqueue(depth,left,right,top,bottom,paint,margin=1){
    if(depth>.5&&left<=w&&right>=0)items.push({depth,left,right,top,bottom,paint,margin})
@@ -256,7 +257,7 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
  for(let i=0;i<Math.min(near-1,painter?230:162);i++){
    const p=poses[i],q=poses[i+1],n=(first+i)*(back?-1:1);
    for(const v of [-1,1]){
-     const start=point(p,v*6.75),end=point(q,v*6.75);
+     const start=point(p,v*railLine),end=point(q,v*railLine);
      const {x,y,k}=start,xx=end.x,yy=end.y,kk=end.k;
      if(y>h*1.8&&yy>h*1.8)continue;
      const depth=(zoom/k+zoom/kk)*.5,left=Math.min(x,xx)-1,right=Math.max(x+.16*k,xx)+1;
@@ -276,7 +277,7 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
    for(const v of [-1,1]){
      const board=!back&&v===1&&s>=0&&s%280===70;
      if(board){
-       const sign=point(p,7.15);
+       const sign=point(p,signOffset);
        enqueue(zoom/sign.k,sign.x-sign.k,sign.x+sign.k,sign.y-2.7*sign.k,sign.y,
          ()=>speedBoard(g,{...sign,k:sign.k*grow},r.limit??roadLimit(r.track),r.night))
      }
@@ -285,7 +286,7 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
  }
  const from=poses[0].s,to=poses.at(-1).s;
  if(!back&&from<=r.length&&to>r.length){
-   const gate=proj(r.length),left=point(gate,-6),right=point(gate,6),mid=point(gate,0);
+   const gate=proj(r.length),left=point(gate,-railLine),right=point(gate,railLine),mid=point(gate,0);
    enqueue(gate.z,left.x,right.x+right.k,Math.min(left.y-6*left.k,right.y-6*right.k)-1,Math.max(left.y,right.y),()=>{
      for(const t of [left,right])rect(g,'#231e28',t.x,t.y-6*t.k,.26*t.k,t.k*6);
      polygon(g,'#181821',left.x,left.y-6*left.k,right.x,right.y-6*right.k,right.x,right.y-4.52*right.k,left.x,left.y-4.52*left.k);
@@ -310,11 +311,16 @@ function drawRoadObjects(r,g,w,h,back,camera,poses,near,first,terrain,ground){
      },3)
    }
  }else if(b.s>=from&&b.s<to){
-   const pos=point(proj(b.s),b.x),size=2.1*pos.k;
-   if(pos.y<h*6)enqueue(zoom/pos.k,pos.x-1.5*size,pos.x+1.5*size,-Infinity,pos.y+size*.3,()=>{
-     const sightline=yaw+Math.atan2(pos.x-w*.5,zoom);
+   // The car model turns around its middle, so place the middle on the road. Placing the
+   // rear there instead pushes a car alongside out of its lane.
+   const pos=point(proj(b.s),b.x),pivot=2.23,mid=point(proj(b.s+pivot),b.x);
+   const reach=clamp(zoom/mid.k-pivot,6,320),size=2.1*mid.k*(reach+pivot)/reach;
+   const floor=mid.y+size/2.1*2.48*pivot/(reach+pivot);
+   if(pos.y<h*6)enqueue(zoom/pos.k,mid.x-1.5*size,mid.x+1.5*size,-Infinity,Math.max(pos.y,floor)+size*.3,()=>{
+     const sightline=yaw+Math.atan2(mid.x-w*.5,zoom);
      const roadHeading=r.track?station(heading,b.s):0;
-     drawCar(b,pos.x,pos.y,size,false,sightline-roadHeading,clamp(zoom/pos.k-2.23,6,320))
+     drawCar(b,mid.x,floor,size,false,sightline-roadHeading,reach);
+     railSparks(g,b,pos.x,pos.y,pos.k,w,H,zoom)
    },4)
  }
  items.sort((a,b)=>b.depth-a.depth);
