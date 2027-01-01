@@ -3,7 +3,7 @@
 const $=q=>document.querySelector(q);
 const canvas=$('#road'),painter=glPainter(canvas),ctx=painter||canvas.getContext('2d',{alpha:false});
 const mirror=surface(640,136),glass=painter?painter.offscreen(mirror):mirror.getContext('2d',{alpha:false});
-let width,height,horizon,focal,sky,mirrorSky,trees=[],rear=new Image(),sprites=new Map();
+let width,height,horizon,focal,sky,sunset,mirrorSky,trees=[],rear=new Image(),sprites=new Map();
 rear.src='assets/rear.png';
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function gradient(g,y,h,colors){
@@ -60,13 +60,22 @@ function resizeRoad(){
  if(!painter)ctx.imageSmoothingQuality=glass.imageSmoothingQuality='medium'; // Distant trees stay soft, not speckled.
  horizon=height*.407;focal=Math.min(height*1.35,Math.max(height*.83,width*.83));
  const w=width,h=horizon,night=race?.night;
- sky=sceneryLayer(w,Math.ceil(h+3),g=>{
+ const deep=Math.ceil(h+3),r=h*.25;
+ // The sky picture repeats, mirrored, as the road turns. The sun stands behind it
+ // at one fixed heading, so a turn never brings a second one into view.
+ const glow=sceneryLayer(w,deep,g=>rect(g,gradient(g,0,h,['#326077','#947583','#fb7750','#ffa14c','#ffda7e']),0,0,w,h+4));
+ const sun=sceneryLayer(Math.ceil(r*5),deep,g=>{
+ const halo=g.createRadialGradient(r*2.5,h*.65,r*.7,r*2.5,h*.65,r*2.5);
+ halo.addColorStop(0,'#ffd95799');halo.addColorStop(1,'#ffb93300');rect(g,halo,0,0,r*5,h);
+ oval(g,'#fff1a7',r*2.5,h*.65,r,r);
+ });
+ sunset=night?null:(g,pan,tall)=>{
+   glow(g,0,0,w,tall);
+   const x=w*.69-r*2.5-pan;
+   if(x<w&&x>-r*5)sun(g,x,0,Math.ceil(r*5),tall)
+ };
+ sky=sceneryLayer(w,deep,g=>{
  if(night)return midnight(g,w,h,false);
- rect(g,gradient(g,0,h,['#326077','#947583','#fb7750','#ffa14c','#ffda7e']),0,0,w,h+4);
- const sx=w*.69,sy=h*.65,r=h*.25;
- const halo=g.createRadialGradient(sx,sy,r*.7,sx,sy,r*2.5);
- halo.addColorStop(0,'#ffd95799');halo.addColorStop(1,'#ffb93300');rect(g,halo,0,0,w,h);
- oval(g,'#fff1a7',sx,sy,r,r);
  for(let i=0;i<26;i++){
   const x=(Math.sin(i*12.98)*.62+.5)*w,y=h*(.22+.56*(.5+.5*Math.sin(i*5)));
   polygon(g,'#feac7777',x,y,x+w*.084,y-h*.017,x+w*.12,y-h*.012,x+w*.27,y-h*.022,x+w*.09,y+h*.008);
